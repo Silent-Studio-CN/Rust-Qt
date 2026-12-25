@@ -2,28 +2,30 @@
 
 **Rust-Qt — Rust bindings for Qt.** 让 Rust 开发者用最优雅的方式写出漂亮的 Qt 桌面应用。
 
-A small, hand-written **Qt 6 Widgets** binding for Rust. Not a binding for QML. Q-prefixed widgets, Qt-style signal/slot idiom, the same QSS you already know, and only the API surface this project needs.
+Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by QML-first Rust/Qt projects: Rust users deserve first-class access to the classic Qt Widgets toolkit — Q-prefixed widgets, Qt-style signal/slot, and the same QSS you already know.
 
-> Status: **0.1 · alpha**. This is a working minimal binding used by the WebTool Rust-Qt demo; coverage is intentionally partial.
+Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
 
-## Why a new binding?
+> Status: **0.1 · alpha**. The API is growing with WebTool; the goal is a proper Rust Qt Widgets binding, not a toy.
+
+## The gap
 
 The mature Rust/Qt projects are QML-first:
 
 - **cxx-qt** — great QObject/QML/CMake integration, but no QWidgets API
 - **qmetaobject-rs** — QML-oriented
-- **qtrs** — a young Qt6 Widgets binding
-- **qt_widgets / rust-qt-binding-generator** — Qt5 era
+- **qtrs** — a young Qt6 Widgets binding by the community (builder-style API); a related experiment
+- **qt_widgets / rust-qt-binding-generator** — Qt5 era, effectively dead
 
-There is still a gap for a small, readable, **QWidgets-first** Rust binding built around Qt's signal/slot model. Rust-Qt is that experiment: we bind only what we use, understand every line, and stay free to follow the Qt idioms rather than force Rust idioms on top of Qt.
+Qt itself ships official C++ and Python (PySide) bindings — no official Rust binding. There is still a gap for a **Qt 6 Widgets-first**, QSS-aware Rust binding built around Qt's signal/slot model. Rust-Qt is that project.
 
 ## Principles
 
 - **Qt should feel like Qt**: `QPushButton`, `QLabel`, `QLineEdit`, `QVBoxLayout`, object names, QSS, signal/slot.
-- **Slots are first-class**: connect a Rust closure/method to a signal with the Qt-style `on_clicked`, `on_text_edited`, `on_toggled` names.
-- **Safe on the outside, raw inside**: public API does not expose `unsafe`; FFI is hidden inside the binding crate.
-- **Qt 6 only** — choose a supported Qt version, not a museum piece.
-- **Small**: we add classes only when a demo needs them.
+- **Slots are first-class**: connect a Rust closure/method to a signal with Qt-style `on_clicked`, `on_text_edited`, `on_toggled` names.
+- **Safe on the outside, raw inside**: the public API does not expose `unsafe`; FFI stays inside the binding crate.
+- **Qt 6 only** — target a supported Qt version, not a museum piece.
+- **Demand-driven**: WebTool is the first consumer. Start with what it needs, then broaden the binding for the ecosystem.
 
 ## Current coverage (0.1)
 
@@ -74,7 +76,7 @@ fn main() {
 }
 ```
 
-The Q-prefixed widget/slot facade is being added on top of the current FFI (see `docs/DESIGN.md`). The FFI layer underneath can already run a complete main window (see the WebTool Rust-Qt demo).
+The Q-prefixed widget/slot facade is being added on top of the current FFI (see `docs/DESIGN.md`). The FFI layer underneath can already run the complete WebTool Rust-Qt window — including QSS theme, tabs, inputs and actions.
 
 ## Roadmap
 
@@ -87,9 +89,10 @@ The Q-prefixed widget/slot facade is being added on top of the current FFI (see 
 - [ ] Windows/Linux build instructions
 - [ ] Custom paint hooks (QPainter)
 - [ ] Documentation site / API reference
+- [ ] WebTool 8.0 fully ported to Rust-Qt (first consumer, ongoing)
 
 ## License
 
 MIT OR Apache-2.0.
 
-This project is part of the SilentStudio experiments around making Qt first-class from other languages (see JQt, the Java counterpart).
+Rust-Qt is part of SilentStudio's experiments around making Qt first-class from other languages (see **JQt**, the Java counterpart).
