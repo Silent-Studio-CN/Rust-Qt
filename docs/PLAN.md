@@ -10,6 +10,8 @@
 - Windows x64 test host: Windows 10 Pro 22H2, Rust 1.97.1 (x86_64-pc-windows-msvc), Qt 6.11.2 msvc2022_64, VS 18 Insiders MSVC 14.51, Win SDK 10.0.26100.0. WinRM is the test channel.
 - Windows build: **not wired yet** (build.rs is macOS-framework-only).
 
+See **[BINDING-PLAN.md](BINDING-PLAN.md)** for the per-class tiering (L1/L2/L3), P0–P4 batches, and industrial-module list.
+
 ## Gaps
 
 1. build.rs only knows macOS frameworks; no Windows include/lib/LIBS or Linux path

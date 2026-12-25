@@ -1,0 +1,87 @@
+# Rust-Qt Binding Plan — 分级、批次与工业模块
+
+Status: 2026-12-25 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
+
+## Scope
+
+**In:** Qt Core, Qt Gui, Qt Widgets, and selected add-on ("industrial") modules.
+**Out (for now):** Qt Quick / QML, Qt3D, QtGraphs. These are separate bindings or separate worlds.
+
+## 1. Method tiering (JQt-style L1 / L2 / L3)
+
+| Tier | Meaning | Rust API shape |
+|---|---|---|
+| **L1** | 80% of apps / 80% of use | Direct methods on the Q-prefixed type, autocomplete-friendly |
+| **L2** | Situational, important when needed | Small grouped accessors: `.window()`, `.style()`, `.focus()`, `.event()`, `.model()` |
+| **L3** | Rare / low-level | `.native()` escape hatch (winId, nativeEvent, paintEngine, setMask, …), documented as advanced |
+
+Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObjectName`, `setWindowTitle`, `setStyleSheet`), signals `on_clicked` / `on_text_edited` / `on_toggled`, setters chainable where sensible, parent arguments implicit via layouts.
+
+## 2. Build order: P0 → P4
+
+### P0 — Foundation (current; mostly landed)
+
+- QApplication: `exec`, `quit`, `processEvents`, application name, style sheet, window icon, clipboard
+- QObject/QWidget base: object name, property, show/hide, resize/move, fixed/min sizes, enabled, tooltip, style sheet, layout
+- Layouts: QVBoxLayout, QHBoxLayout, QGridLayout, `addWidget`, `addLayout`, `addStretch`
+- Core widgets: QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QFrame
+- Signals: clicked, textChanged, textEdited, toggled, valueChanged, currentIndexChanged, currentTabChanged
+- QTimer (single-shot), QSS
+- **Status:** 94 public functions, macOS smoke ok; Windows x64 smoke = M0 in progress
+
+### P1 — Everyday application (next big batch)
+
+- **Dialogs**: QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
+- **Window shell**: QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar, QSystemTrayIcon
+- **Controls**: QRadioButton, QSlider, QProgressBar, QGroupBox, QSplitter, QDialogButtonBox, QFormLayout, QDoubleSpinBox, QDateTimeEdit, QScrollBar
+- **Simple text/views**: QTextEdit, QTextBrowser, QListWidget, QTableWidget, QTreeWidget
+- **Value types**: QColor, QFont, QPoint, QSize, QRect, QKeySequence
+- **Small services**: QSettings, QShortcut, clipboard (complete)
+
+### P2 — Painting, events, animation
+
+- QPainter, QPen, QBrush, QPainterPath, QLinearGradient, QPixmap, QImage, QIcon
+- Widget subclass hooks: paintEvent, mouse/key/focus/resize/wheel events, event filter
+- QPropertyAnimation, QEasingCurve, QGraphicsOpacityEffect (focus underline / press feel)
+- Focus policy/chains, drag & drop, QMimeData
+
+### P3 — Async, threads, system integration
+
+- QThread, QThreadPool, queued signal delivery, main-thread dispatch
+- QProcess, QFileSystemWatcher, QFile/QDir/QFileInfo, QStandardPaths
+- QJsonDocument/QJsonObject (or serde bridge), QSaveFile
+- QDateTime, QTimer (repeating)
+
+### P4 — Industrial / add-on modules (opt-in features)
+
+Built as optional Cargo features; build.rs links the module only if present. These are the Qt "industrial" modules JQt calls out, plus network.
+
+| Module | Classes | Why | Priority |
+|---|---|---|---|
+| QtNetwork | QNetworkAccessManager, QNetworkRequest, QNetworkReply, QSslSocket, QTcpSocket, QUdpSocket, QHostInfo | HTTP/network tools; WebTool's whole reason | 1 |
+| QtSql | QSqlDatabase, QSqlQuery, QSqlRecord, QSqlError, QSqlTableModel | SQLite history, local data | 2 |
+| QtSerialPort | QSerialPort, QSerialPortInfo | serial devices / hardware | 2 |
+| QtPrintSupport | QPrinter, QPrintDialog, QPrintPreviewDialog | reports/printing | 3 |
+| QtCharts | QChart, QChartView, QAbstractSeries | charts | 3 |
+| QtSvg | QSvgRenderer, QSvgWidget | SVG icons (currently linked for icon support) | 3 |
+| QtOpenGLWidgets | QOpenGLWidget | custom GPU views | 4 |
+| QtBluetooth / QtWebSockets / QtMultimedia / QtWebEngine | ... | by demand | 4/later |
+
+Not planned: QML/QtQuick integration (different binding model), Qt3D, QtGraphs (unless needed).
+
+## 3. First slices
+
+1. **M0 (now)**: dual-platform smoke (macOS arm64 + Windows x64)
+2. **M1**: Q-prefixed facade + slots over the existing P0 surface (no new classes)
+3. **P1 slice 1**: QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
+4. **P1 slice 2**: QFormLayout/QSplitter/QGroupBox/QSplitter/QRadioButton/QSlider/QProgressBar + value types
+5. **M3 / rq-gen**: mechanical bindings generated after the facade is stable (Qt7/8/9)
+6. **P4 industrial**: QtNetwork first (network tool), then QtSql, QtSerialPort
+
+## 4. Definition of done
+
+- macOS arm64 and Windows x64 smoke both pass for every change
+- Public API has no `unsafe`; raw pointers stay inside the crate
+- Qt naming first; QSS object names keep working
+- Each batch gets a compile-only smoke and a runnable demo
+- 191-class QtWidgets table follows JQt's model: ✅ implemented · ✍️ hand-written · 🤖 generated + hand-fixed · ⬜ not planned

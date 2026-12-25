@@ -80,6 +80,8 @@ The Q-prefixed widget/slot facade is being added on top of the current FFI (see 
 
 ## Roadmap
 
+See **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules).
+
 - [x] Minimal Qt 6 Widgets C++ shim + Rust FFI
 - [x] Layouts, core widgets, signals
 - [x] QSS theme compatibility (Fluent theme, 10 KB QSS)
