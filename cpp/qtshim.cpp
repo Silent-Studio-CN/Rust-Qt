@@ -1,0 +1,202 @@
+#include <QApplication>
+#include <QWidget>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QGridLayout>
+#include <QLabel>
+#include <QPushButton>
+#include <QLineEdit>
+#include <QPlainTextEdit>
+#include <QTextBrowser>
+#include <QTabWidget>
+#include <QStackedWidget>
+#include <QCheckBox>
+#include <QSpinBox>
+#include <QComboBox>
+#include <QScrollArea>
+#include <QFrame>
+#include <QScrollBar>
+#include <QTimer>
+#include <QStyle>
+#include <QClipboard>
+#include <QAbstractButton>
+#include <QSvgRenderer>
+#include <QIcon>
+#include <QPixmap>
+#include <QColor>
+#include <cstdlib>
+#include <cstring>
+
+using Cb = void (*)(void*);
+
+static inline QWidget* W(void* p) { return static_cast<QWidget*>(p); }
+static inline QLayout* L(void* p) { return static_cast<QLayout*>(p); }
+static inline QBoxLayout* BL(void* p) { return static_cast<QBoxLayout*>(p); }
+static inline QGridLayout* GL(void* p) { return static_cast<QGridLayout*>(p); }
+
+static char* to_utf8(const QString& s) {
+    QByteArray b = s.toUtf8();
+    char* out = static_cast<char*>(std::malloc(static_cast<size_t>(b.size()) + 1));
+    if (out) { std::memcpy(out, b.constData(), static_cast<size_t>(b.size())); out[b.size()] = 0; }
+    return out;
+}
+static QString from_utf8(const char* s) { return QString::fromUtf8(s ? s : ""); }
+
+extern "C" {
+
+void rq_app_init() {
+    static int argc = 1;
+    static char arg0[] = "webtool";
+    static char* argv[] = { arg0, nullptr };
+    static QApplication* app = new QApplication(argc, argv);
+    Q_UNUSED(app);
+}
+int rq_app_exec() { return qApp ? qApp->exec() : 0; }
+void rq_app_quit() { if (qApp) qApp->quit(); }
+void rq_app_set_name(const char* name) { qApp->setApplicationName(from_utf8(name)); }
+void rq_app_set_org(const char* name) { qApp->setOrganizationName(from_utf8(name)); }
+void rq_app_set_style_sheet(const char* css) { qApp->setStyleSheet(from_utf8(css)); }
+void rq_app_set_icon(const char* path) { qApp->setWindowIcon(QIcon(from_utf8(path))); }
+
+void rq_free(void* p) { std::free(p); }
+void rq_clipboard_set_text(const char* text) { QApplication::clipboard()->setText(from_utf8(text)); }
+void rq_timer_single_shot(int ms, Cb cb, void* ctx) {
+    QTimer::singleShot(ms, qApp, [cb, ctx]() { if (cb) cb(ctx); });
+}
+
+void* rq_widget_new() { return new QWidget(); }
+void rq_widget_show(void* w) { W(w)->show(); }
+void rq_widget_hide(void* w) { W(w)->hide(); }
+void rq_widget_resize(void* w, int ww, int hh) { W(w)->resize(ww, hh); }
+void rq_widget_move(void* w, int x, int y) { W(w)->move(x, y); }
+void rq_widget_set_window_title(void* w, const char* t) { W(w)->setWindowTitle(from_utf8(t)); }
+void rq_widget_set_object_name(void* w, const char* n) { W(w)->setObjectName(from_utf8(n)); }
+void rq_widget_set_style_sheet(void* w, const char* ss) { W(w)->setStyleSheet(from_utf8(ss)); }
+void rq_widget_set_enabled(void* w, int on) { W(w)->setEnabled(on != 0); }
+void rq_widget_set_fixed_width(void* w, int v) { W(w)->setFixedWidth(v); }
+void rq_widget_set_fixed_height(void* w, int v) { W(w)->setFixedHeight(v); }
+void rq_widget_set_min_width(void* w, int v) { W(w)->setMinimumWidth(v); }
+void rq_widget_set_min_height(void* w, int v) { W(w)->setMinimumHeight(v); }
+void rq_widget_set_max_width(void* w, int v) { W(w)->setMaximumWidth(v); }
+void rq_widget_set_property_bool(void* w, const char* name, int value) {
+    QWidget* ww = W(w);
+    ww->setProperty(name, value != 0);
+    ww->style()->unpolish(ww);
+    ww->style()->polish(ww);
+    ww->update();
+}
+void rq_widget_set_tooltip(void* w, const char* t) { W(w)->setToolTip(from_utf8(t)); }
+void rq_widget_set_contents_margins(void* w, int l, int t, int r, int b) { W(w)->setContentsMargins(l,t,r,b); }
+void rq_widget_set_layout(void* w, void* l) { W(w)->setLayout(L(l)); }
+
+void* rq_vbox_new() { return new QVBoxLayout(); }
+void* rq_hbox_new() { return new QHBoxLayout(); }
+void* rq_grid_new() { return new QGridLayout(); }
+void rq_layout_set_margins(void* l, int a, int b, int c, int d) { L(l)->setContentsMargins(a,b,c,d); }
+void rq_layout_set_spacing(void* l, int s) { L(l)->setSpacing(s); }
+void rq_layout_add_widget(void* l, void* w) { L(l)->addWidget(W(w)); }
+void rq_layout_add_layout(void* l, void* sub) {
+    if (QBoxLayout* b = dynamic_cast<QBoxLayout*>(L(l))) b->addLayout(L(sub));
+}
+void rq_layout_add_stretch(void* l) { static_cast<QBoxLayout*>(l)->addStretch(1); }
+void rq_layout_add_spacing(void* l, int s) { static_cast<QBoxLayout*>(l)->addSpacing(s); }
+void rq_grid_add_widget(void* l, void* w, int row, int col, int rs, int cs) { GL(l)->addWidget(W(w), row, col, rs, cs); }
+void rq_grid_set_column_stretch(void* l, int col, int stretch) { GL(l)->setColumnStretch(col, stretch); }
+void rq_grid_set_row_stretch(void* l, int row, int stretch) { GL(l)->setRowStretch(row, stretch); }
+
+void* rq_label_new(const char* text) { return new QLabel(from_utf8(text)); }
+void rq_label_set_text(void* w, const char* t) { static_cast<QLabel*>(w)->setText(from_utf8(t)); }
+char* rq_label_text(void* w) { return to_utf8(static_cast<QLabel*>(w)->text()); }
+void rq_label_set_word_wrap(void* w, int on) { static_cast<QLabel*>(w)->setWordWrap(on != 0); }
+void rq_label_set_center(void* w, int on) { static_cast<QLabel*>(w)->setAlignment(on ? Qt::AlignCenter : (Qt::AlignLeft | Qt::AlignVCenter)); }
+void rq_label_set_pixmap(void* w, const char* path, int ww, int hh) {
+    QPixmap pm(from_utf8(path));
+    if (!pm.isNull()) static_cast<QLabel*>(w)->setPixmap(pm.scaled(ww, hh, Qt::KeepAspectRatio, Qt::SmoothTransformation));
+}
+
+void* rq_button_new(const char* text) { return new QPushButton(from_utf8(text)); }
+void rq_button_set_text(void* w, const char* t) { static_cast<QPushButton*>(w)->setText(from_utf8(t)); }
+void rq_button_set_icon(void* w, const char* path, int size) {
+    QPixmap pm(from_utf8(path));
+    if (!pm.isNull()) static_cast<QPushButton*>(w)->setIcon(QIcon(pm.scaled(size, size, Qt::KeepAspectRatio, Qt::SmoothTransformation)));
+}
+void rq_connect_clicked(void* w, Cb cb) {
+    QAbstractButton* b = static_cast<QAbstractButton*>(w);
+    QObject::connect(b, &QAbstractButton::clicked, b, [w, cb](bool) { if (cb) cb(w); });
+}
+
+void* rq_lineedit_new() { return new QLineEdit(); }
+void rq_lineedit_set_text(void* w, const char* t) { static_cast<QLineEdit*>(w)->setText(from_utf8(t)); }
+char* rq_lineedit_text(void* w) { return to_utf8(static_cast<QLineEdit*>(w)->text()); }
+void rq_lineedit_set_placeholder(void* w, const char* t) { static_cast<QLineEdit*>(w)->setPlaceholderText(from_utf8(t)); }
+void rq_lineedit_select_all(void* w) { static_cast<QLineEdit*>(w)->selectAll(); }
+void rq_lineedit_clear(void* w) { static_cast<QLineEdit*>(w)->clear(); }
+void rq_connect_text_edited(void* w, Cb cb) {
+    QLineEdit* e = static_cast<QLineEdit*>(w);
+    QObject::connect(e, &QLineEdit::textEdited, e, [w, cb](const QString&) { if (cb) cb(w); });
+}
+void rq_connect_text_changed(void* w, Cb cb) {
+    QLineEdit* e = static_cast<QLineEdit*>(w);
+    QObject::connect(e, &QLineEdit::textChanged, e, [w, cb](const QString&) { if (cb) cb(w); });
+}
+
+void* rq_plaintext_new() { return new QPlainTextEdit(); }
+void rq_plaintext_set_text(void* w, const char* t) { static_cast<QPlainTextEdit*>(w)->setPlainText(from_utf8(t)); }
+void rq_plaintext_append(void* w, const char* t) { static_cast<QPlainTextEdit*>(w)->appendPlainText(from_utf8(t)); }
+char* rq_plaintext_text(void* w) { return to_utf8(static_cast<QPlainTextEdit*>(w)->toPlainText()); }
+void rq_plaintext_set_read_only(void* w, int on) { static_cast<QPlainTextEdit*>(w)->setReadOnly(on != 0); }
+void rq_plaintext_set_max_block_count(void* w, int n) { static_cast<QPlainTextEdit*>(w)->setMaximumBlockCount(n); }
+void rq_plaintext_scroll_bottom(void* w) { QPlainTextEdit* e = static_cast<QPlainTextEdit*>(w); e->verticalScrollBar()->setValue(e->verticalScrollBar()->maximum()); }
+
+void* rq_checkbox_new(const char* text) { return new QCheckBox(from_utf8(text)); }
+int rq_checkbox_checked(void* w) { return static_cast<QCheckBox*>(w)->isChecked() ? 1 : 0; }
+void rq_checkbox_set_checked(void* w, int on) { static_cast<QCheckBox*>(w)->setChecked(on != 0); }
+void rq_checkbox_set_text(void* w, const char* t) { static_cast<QCheckBox*>(w)->setText(from_utf8(t)); }
+void rq_connect_toggled(void* w, Cb cb) {
+    QAbstractButton* b = static_cast<QAbstractButton*>(w);
+    QObject::connect(b, &QAbstractButton::toggled, b, [w, cb](bool) { if (cb) cb(w); });
+}
+
+void* rq_spin_new(int lo, int hi, int value) {
+    auto* s = new QSpinBox(); s->setRange(lo, hi); s->setValue(value); return s;
+}
+int rq_spin_value(void* w) { return static_cast<QSpinBox*>(w)->value(); }
+void rq_spin_set_value(void* w, int v) { static_cast<QSpinBox*>(w)->setValue(v); }
+void rq_connect_spin_changed(void* w, Cb cb) {
+    QSpinBox* s = static_cast<QSpinBox*>(w);
+    QObject::connect(s, QOverload<int>::of(&QSpinBox::valueChanged), s, [w, cb](int) { if (cb) cb(w); });
+}
+
+void* rq_combo_new() { return new QComboBox(); }
+void rq_combo_add_item(void* w, const char* text) { static_cast<QComboBox*>(w)->addItem(from_utf8(text)); }
+void rq_combo_clear(void* w) { static_cast<QComboBox*>(w)->clear(); }
+int rq_combo_count(void* w) { return static_cast<QComboBox*>(w)->count(); }
+int rq_combo_index(void* w) { return static_cast<QComboBox*>(w)->currentIndex(); }
+void rq_combo_set_index(void* w, int i) { static_cast<QComboBox*>(w)->setCurrentIndex(i); }
+char* rq_combo_text(void* w) { return to_utf8(static_cast<QComboBox*>(w)->currentText()); }
+void rq_combo_set_editable(void* w, int on) { static_cast<QComboBox*>(w)->setEditable(on != 0); }
+void rq_connect_combo_changed(void* w, Cb cb) {
+    QComboBox* c = static_cast<QComboBox*>(w);
+    QObject::connect(c, QOverload<int>::of(&QComboBox::currentIndexChanged), c, [w, cb](int) { if (cb) cb(w); });
+}
+
+void* rq_tabwidget_new() { return new QTabWidget(); }
+int rq_tabwidget_add_tab(void* w, void* page, const char* title) { return static_cast<QTabWidget*>(w)->addTab(W(page), from_utf8(title)); }
+int rq_tabwidget_index(void* w) { return static_cast<QTabWidget*>(w)->currentIndex(); }
+void rq_tabwidget_set_index(void* w, int i) { static_cast<QTabWidget*>(w)->setCurrentIndex(i); }
+void rq_connect_tab_changed(void* w, Cb cb) {
+    QTabWidget* t = static_cast<QTabWidget*>(w);
+    QObject::connect(t, &QTabWidget::currentChanged, t, [w, cb](int) { if (cb) cb(w); });
+}
+
+void* rq_stacked_new() { return new QStackedWidget(); }
+int rq_stacked_add(void* w, void* page) { return static_cast<QStackedWidget*>(w)->addWidget(W(page)); }
+int rq_stacked_index(void* w) { return static_cast<QStackedWidget*>(w)->currentIndex(); }
+void rq_stacked_set_index(void* w, int i) { static_cast<QStackedWidget*>(w)->setCurrentIndex(i); }
+
+void* rq_scroll_new() { auto* s = new QScrollArea(); s->setFrameShape(QFrame::NoFrame); s->setWidgetResizable(true); return s; }
+void rq_scroll_set_widget(void* s, void* w) { static_cast<QScrollArea*>(s)->setWidget(W(w)); }
+
+void* rq_frame_new() { auto* f = new QFrame(); f->setFrameShape(QFrame::NoFrame); return f; }
+
+}
