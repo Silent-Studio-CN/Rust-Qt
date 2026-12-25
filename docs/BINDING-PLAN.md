@@ -5,7 +5,7 @@ Status: 2026-12-25 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5
 ## Scope
 
 **In:** Qt Core, Qt Gui, Qt Widgets, and selected add-on ("industrial") modules.
-**Out (for now):** Qt Quick / QML, Qt3D, QtGraphs. These are separate bindings or separate worlds.
+**Deferred, not out:** Qt Quick / QML (separate binding model — cxx-qt/QML is the right tool); Qt3D and QtGraphs are P5 / by-demand modules, not never.
 
 ## 1. Method tiering (JQt-style L1 / L2 / L3)
 
@@ -67,7 +67,9 @@ Built as optional Cargo features; build.rs links the module only if present. The
 | QtOpenGLWidgets | QOpenGLWidget | custom GPU views | 4 |
 | QtBluetooth / QtWebSockets / QtMultimedia / QtWebEngine | ... | by demand | 4/later |
 
-Not planned: QML/QtQuick integration (different binding model), Qt3D, QtGraphs (unless needed).
+Qt3D (Qt3DCore/Qt3DRender/Qt3DExtras/Qt3DInput/Qt3DLogic) is a whole 3D engine stack — defer to P5. QtGraphs is Qt-Quick-based; if charts are needed first do QtCharts (QChartView works in a QWidget).
+
+Not planned for this binding path: QML/QtQuick integration (a separate binding model).
 
 ## 3. First slices
 
