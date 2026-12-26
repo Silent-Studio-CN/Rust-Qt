@@ -16,6 +16,11 @@ Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一�
 
 > 状态：**0.0.1 · 首发**。面向 Qt 6 Widgets 的 Rust 绑定，第一个公开版本。
 
+## 下载
+
+- [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1)
+- **中国大陆下载（蓝奏云，备用）**：[macOS arm64](https://silentstudio.lanzouu.com/iG2Kg4kv361g) · [Windows x64](https://silentstudio.lanzouu.com/ij9PT4kv37yf)（密码：`rustqt`）
+
 ## 空档
 
 成熟的 Rust/Qt 项目都是 QML-first：

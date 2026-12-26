@@ -16,6 +16,11 @@ Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a netwo
 
 > Status: **0.0.1 · first release**. Rust bindings for Qt 6 Widgets.
 
+## Downloads
+
+- [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1)
+- **Mainland China download mirror (Lanzou Cloud)**: [macOS arm64](https://silentstudio.lanzouu.com/iG2Kg4kv361g) · [Windows x64](https://silentstudio.lanzouu.com/ij9PT4kv37yf) (password: `rustqt`)
+
 ## The gap
 
 The mature Rust/Qt projects are QML-first:
