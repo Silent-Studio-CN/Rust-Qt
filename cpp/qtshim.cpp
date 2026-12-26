@@ -37,7 +37,6 @@
 #include <QSplitter>
 #include <QFormLayout>
 #include <QTextEdit>
-#include <QTextBrowser>
 #include <QListWidget>
 #include <QTableWidget>
 #include <QTreeWidget>
@@ -63,10 +62,8 @@
 #include <QTimer>
 #include <QPropertyAnimation>
 #include <QStyle>
-#include <QClipboard>
 #include <QAbstractButton>
 #include <QSvgRenderer>
-#include <QIcon>
 #include <QPixmap>
 #include <QColor>
 #include <cstdlib>
@@ -722,6 +719,7 @@ int rq_clipboard_has_text() { return QApplication::clipboard()->text().isEmpty()
 // ---------------------------------------------------------------------------
 
 void rq_widget_update(void* w) { W(w)->update(); }
+void rq_widget_set_parent(void* w, void* p) { W(w)->setParent(W(p)); }
 void rq_widget_set_mouse_tracking(void* w, int on) { W(w)->setMouseTracking(on != 0); }
 int rq_widget_set_paint_hook(void* w, Cb2 cb) {
     RqWidget* rw = dynamic_cast<RqWidget*>(W(w));

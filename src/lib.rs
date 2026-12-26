@@ -642,6 +642,7 @@ extern "C" {
 // ---------------------------------------------------------------------------
 
 pub fn widget_update(w: Widget) { unsafe { rq_widget_update(w) } }
+pub fn widget_set_parent(w: Widget, p: Widget) { unsafe { rq_widget_set_parent(w, p) } }
 pub fn widget_set_mouse_tracking(w: Widget, on: bool) { unsafe { rq_widget_set_mouse_tracking(w, on as i32) } }
 pub fn widget_set_paint_hook(w: Widget, cb: Cb2) -> i32 { unsafe { rq_widget_set_paint_hook(w, cb) } }
 pub fn widget_install_event_hook(w: Widget, cb: Cb2) { unsafe { rq_widget_install_event_hook(w, cb) } }
@@ -679,6 +680,7 @@ pub fn painter_set_opacity(p: *mut c_void, o: f64) { unsafe { rq_painter_set_opa
 
 extern "C" {
     fn rq_widget_update(w: Widget);
+    fn rq_widget_set_parent(w: Widget, p: Widget);
     fn rq_widget_set_mouse_tracking(w: Widget, on: i32);
     fn rq_widget_set_paint_hook(w: Widget, cb: Cb2) -> i32;
     fn rq_widget_install_event_hook(w: Widget, cb: Cb2);

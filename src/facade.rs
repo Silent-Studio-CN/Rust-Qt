@@ -1099,6 +1099,7 @@ fn ensure_event_hook(key: usize) {
 impl QWidget {
     pub fn update(&self) -> &Self { ffi::widget_update(self.raw); self }
     pub fn set_mouse_tracking(&mut self, on: bool) -> &mut Self { ffi::widget_set_mouse_tracking(self.raw, on); self }
+    pub fn set_parent(&mut self, parent: &QWidget) -> &mut Self { ffi::widget_set_parent(self.raw, parent.raw); self }
     pub fn on_paint<F: Fn(&QPainter) + 'static>(&self, slot: F) {
         if ffi::widget_set_paint_hook(self.raw, Some(paint_trampoline)) == 0 { panic!("on_paint is only supported on QWidget::new() (RqWidget)"); }
         PAINT_SLOTS.with(|m| m.borrow_mut().entry(self.raw as usize).or_default().push(Rc::new(slot)));
