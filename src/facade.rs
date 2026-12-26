@@ -1,0 +1,348 @@
+//! M1: Q-style facade over the raw C ABI binding.
+//!
+//! The public API mirrors Qt: Q-prefixed widget types, Qt method names, and
+//! closures as slots (\`on_clicked\`, \`on_text_edited\`, \`on_toggled\`, ...).
+//! No \`unsafe\` appears in this module or in its callers' code.
+
+use crate as ffi;
+use std::cell::RefCell;
+use std::collections::HashMap;
+use std::ffi::c_void;
+use std::ops::{Deref, DerefMut};
+use std::rc::Rc;
+
+// ---------------------------------------------------------------------------
+// QApplication / QTimer
+// ---------------------------------------------------------------------------
+
+pub struct QApplication;
+
+impl QApplication {
+    pub fn init() { ffi::app_init(); }
+    pub fn exec() -> i32 { ffi::app_exec() }
+    pub fn quit() { ffi::app_quit(); }
+    pub fn set_application_name(name: &str) { ffi::app_set_name(name); }
+    pub fn set_organization_name(name: &str) { ffi::app_set_org(name); }
+    pub fn set_style_sheet(css: &str) { ffi::app_set_style_sheet(css); }
+    pub fn set_window_icon(path: &str) { ffi::app_set_icon(path); }
+    pub fn clipboard_set_text(text: &str) { ffi::clipboard_set_text(text); }
+}
+
+type TimerSlot = Box<dyn FnOnce()>;
+thread_local! {
+    static TIMER_SLOTS: RefCell<HashMap<usize, TimerSlot>> = RefCell::new(HashMap::new());
+    static NEXT_TIMER_ID: RefCell<usize> = const { RefCell::new(1) };
+}
+extern "C" fn timer_trampoline(ctx: *mut c_void) {
+    let id = ctx as usize;
+    let slot = TIMER_SLOTS.with(|m| m.borrow_mut().remove(&id));
+    if let Some(f) = slot { f(); }
+}
+
+pub struct QTimer;
+impl QTimer {
+    /// QTimer.singleShot equivalent: call \`slot\` on the GUI thread after \`ms\`.
+    pub fn single_shot<F: FnOnce() + 'static>(ms: i32, slot: F) {
+        let id = NEXT_TIMER_ID.with(|n| { let mut n = n.borrow_mut(); let v = *n; *n += 1; v });
+        TIMER_SLOTS.with(|m| m.borrow_mut().insert(id, Box::new(slot)));
+        ffi::timer_single_shot(ms, Some(timer_trampoline), id as *mut c_void);
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Slots (thread-local signal registries)
+// ---------------------------------------------------------------------------
+
+thread_local! {
+    static CLICK_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+    static TEXT_EDITED_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(&str)>>>> = RefCell::new(HashMap::new());
+    static TEXT_CHANGED_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(&str)>>>> = RefCell::new(HashMap::new());
+    static TOGGLED_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(bool)>>>> = RefCell::new(HashMap::new());
+    static SPIN_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32)>>>> = RefCell::new(HashMap::new());
+    static COMBO_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32)>>>> = RefCell::new(HashMap::new());
+    static TAB_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32)>>>> = RefCell::new(HashMap::new());
+}
+
+macro_rules! trampoline0 {
+    ($name:ident, $table:ident) => {
+        extern "C" fn $name(w: *mut c_void) {
+            let key = w as usize;
+            let slots: Vec<Rc<dyn Fn()>> = $table.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+            for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+        }
+    };
+}
+trampoline0!(click_trampoline, CLICK_SLOTS);
+
+extern "C" fn text_edited_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(&str)>> = TEXT_EDITED_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let text = ffi::lineedit_text(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&text))); }
+}
+extern "C" fn text_changed_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(&str)>> = TEXT_CHANGED_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let text = ffi::lineedit_text(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&text))); }
+}
+extern "C" fn toggled_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(bool)>> = TOGGLED_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let checked = ffi::checkbox_checked(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(checked))); }
+}
+extern "C" fn spin_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32)>> = SPIN_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::spin_value(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+extern "C" fn combo_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32)>> = COMBO_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::combo_index(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+extern "C" fn tab_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32)>> = TAB_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::tabwidget_index(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+
+/// Push a slot into a signal registry; return true if this is the first slot
+/// for this widget (i.e. the Qt signal needs to be connected).
+fn push_slot<T: 'static + ?Sized>(table: &'static std::thread::LocalKey<RefCell<HashMap<usize, Vec<Rc<T>>>>>,
+                         key: usize, slot: Rc<T>) -> bool {
+    table.with(|m| {
+        let mut m = m.borrow_mut();
+        let v = m.entry(key).or_default();
+        let first = v.is_empty();
+        v.push(slot);
+        first
+    })
+}
+
+// ---------------------------------------------------------------------------
+// QWidget and widgets
+// ---------------------------------------------------------------------------
+
+pub struct QWidget { pub(crate) raw: ffi::Widget }
+
+impl QWidget {
+    pub fn new() -> Self { Self { raw: ffi::widget_new() } }
+    pub(crate) fn from_raw(raw: ffi::Widget) -> Self { Self { raw } }
+
+    pub fn set_object_name(&mut self, name: &str) -> &mut Self { ffi::widget_set_object_name(self.raw, name); self }
+    pub fn set_style_sheet(&mut self, css: &str) -> &mut Self { ffi::widget_set_style_sheet(self.raw, css); self }
+    pub fn set_window_title(&mut self, title: &str) -> &mut Self { ffi::widget_set_window_title(self.raw, title); self }
+    pub fn resize(&mut self, w: i32, h: i32) -> &mut Self { ffi::widget_resize(self.raw, w, h); self }
+    pub fn move_to(&mut self, x: i32, y: i32) -> &mut Self { ffi::widget_move(self.raw, x, y); self }
+    pub fn set_enabled(&mut self, on: bool) -> &mut Self { ffi::widget_set_enabled(self.raw, on); self }
+    pub fn set_fixed_width(&mut self, w: i32) -> &mut Self { ffi::widget_set_fixed_width(self.raw, w); self }
+    pub fn set_fixed_height(&mut self, h: i32) -> &mut Self { ffi::widget_set_fixed_height(self.raw, h); self }
+    pub fn set_min_width(&mut self, w: i32) -> &mut Self { ffi::widget_set_min_width(self.raw, w); self }
+    pub fn set_min_height(&mut self, h: i32) -> &mut Self { ffi::widget_set_min_height(self.raw, h); self }
+    pub fn set_max_width(&mut self, w: i32) -> &mut Self { ffi::widget_set_max_width(self.raw, w); self }
+    pub fn set_tooltip(&mut self, t: &str) -> &mut Self { ffi::widget_set_tooltip(self.raw, t); self }
+    pub fn set_property_bool(&mut self, name: &str, value: bool) { ffi::widget_set_property_bool(self.raw, name, value); }
+    pub fn show(&self) { ffi::widget_show(self.raw); }
+    pub fn hide(&self) { ffi::widget_hide(self.raw); }
+    pub fn set_layout<L: QLayoutLike>(&mut self, layout: &L) -> &mut Self {
+        ffi::widget_set_layout(self.raw, layout.layout_raw());
+        self
+    }
+}
+
+pub struct QFrame { pub(crate) widget: QWidget }
+impl QFrame {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::frame_new()) } }
+}
+impl Deref for QFrame { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QFrame { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QLabel { pub(crate) widget: QWidget }
+impl QLabel {
+    pub fn new(text: &str) -> Self { Self { widget: QWidget::from_raw(ffi::label_new(text)) } }
+    pub fn set_text(&mut self, text: &str) -> &mut Self { ffi::label_set_text(self.widget.raw, text); self }
+    pub fn text(&self) -> String { ffi::label_text(self.widget.raw) }
+    pub fn set_word_wrap(&mut self, on: bool) -> &mut Self { ffi::label_set_word_wrap(self.widget.raw, on); self }
+    pub fn set_alignment_center(&mut self, on: bool) -> &mut Self { ffi::label_set_center(self.widget.raw, on); self }
+    pub fn set_pixmap(&mut self, path: &str, w: i32, h: i32) -> &mut Self { ffi::label_set_pixmap(self.widget.raw, path, w, h); self }
+}
+impl Deref for QLabel { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QLabel { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QPushButton { pub(crate) widget: QWidget }
+impl QPushButton {
+    pub fn new(text: &str) -> Self { Self { widget: QWidget::from_raw(ffi::button_new(text)) } }
+    pub fn set_text(&mut self, text: &str) -> &mut Self { ffi::button_set_text(self.widget.raw, text); self }
+    pub fn set_icon(&mut self, path: &str, size: i32) -> &mut Self { ffi::button_set_icon(self.widget.raw, path, size); self }
+    pub fn on_clicked<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&CLICK_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_clicked(self.widget.raw, Some(click_trampoline)); }
+    }
+}
+impl Deref for QPushButton { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QPushButton { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QLineEdit { pub(crate) widget: QWidget }
+impl QLineEdit {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::lineedit_new()) } }
+    pub fn set_text(&mut self, t: &str) -> &mut Self { ffi::lineedit_set_text(self.widget.raw, t); self }
+    pub fn text(&self) -> String { ffi::lineedit_text(self.widget.raw) }
+    pub fn set_placeholder_text(&mut self, t: &str) -> &mut Self { ffi::lineedit_set_placeholder(self.widget.raw, t); self }
+    pub fn select_all(&self) { ffi::lineedit_select_all(self.widget.raw); }
+    pub fn clear(&self) { ffi::lineedit_clear(self.widget.raw); }
+    pub fn on_text_edited<F: Fn(&str) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&TEXT_EDITED_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_text_edited(self.widget.raw, Some(text_edited_trampoline)); }
+    }
+    pub fn on_text_changed<F: Fn(&str) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&TEXT_CHANGED_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_text_changed(self.widget.raw, Some(text_changed_trampoline)); }
+    }
+}
+impl Deref for QLineEdit { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QLineEdit { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QPlainTextEdit { pub(crate) widget: QWidget }
+impl QPlainTextEdit {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::plaintext_new()) } }
+    pub fn set_plain_text(&mut self, t: &str) -> &mut Self { ffi::plaintext_set_text(self.widget.raw, t); self }
+    pub fn append_plain_text(&mut self, t: &str) -> &mut Self { ffi::plaintext_append(self.widget.raw, t); self }
+    pub fn to_plain_text(&self) -> String { ffi::plaintext_text(self.widget.raw) }
+    pub fn set_read_only(&mut self, on: bool) -> &mut Self { ffi::plaintext_set_read_only(self.widget.raw, on); self }
+    pub fn set_max_block_count(&mut self, n: i32) -> &mut Self { ffi::plaintext_set_max_block_count(self.widget.raw, n); self }
+    pub fn scroll_to_bottom(&self) { ffi::plaintext_scroll_bottom(self.widget.raw); }
+}
+impl Deref for QPlainTextEdit { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QPlainTextEdit { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QCheckBox { pub(crate) widget: QWidget }
+impl QCheckBox {
+    pub fn new(text: &str) -> Self { Self { widget: QWidget::from_raw(ffi::checkbox_new(text)) } }
+    pub fn is_checked(&self) -> bool { ffi::checkbox_checked(self.widget.raw) }
+    pub fn set_checked(&mut self, on: bool) -> &mut Self { ffi::checkbox_set_checked(self.widget.raw, on); self }
+    pub fn set_text(&mut self, t: &str) -> &mut Self { ffi::checkbox_set_text(self.widget.raw, t); self }
+    pub fn on_toggled<F: Fn(bool) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&TOGGLED_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_toggled(self.widget.raw, Some(toggled_trampoline)); }
+    }
+}
+impl Deref for QCheckBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QCheckBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QSpinBox { pub(crate) widget: QWidget }
+impl QSpinBox {
+    pub fn new(lo: i32, hi: i32, value: i32) -> Self { Self { widget: QWidget::from_raw(ffi::spin_new(lo, hi, value)) } }
+    pub fn value(&self) -> i32 { ffi::spin_value(self.widget.raw) }
+    pub fn set_value(&mut self, v: i32) -> &mut Self { ffi::spin_set_value(self.widget.raw, v); self }
+    pub fn on_value_changed<F: Fn(i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&SPIN_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_spin_changed(self.widget.raw, Some(spin_trampoline)); }
+    }
+}
+impl Deref for QSpinBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QSpinBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QComboBox { pub(crate) widget: QWidget }
+impl QComboBox {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::combo_new()) } }
+    pub fn add_item(&mut self, text: &str) -> &mut Self { ffi::combo_add_item(self.widget.raw, text); self }
+    pub fn clear(&mut self) -> &mut Self { ffi::combo_clear(self.widget.raw); self }
+    pub fn count(&self) -> i32 { ffi::combo_count(self.widget.raw) }
+    pub fn current_index(&self) -> i32 { ffi::combo_index(self.widget.raw) }
+    pub fn set_current_index(&mut self, i: i32) -> &mut Self { ffi::combo_set_index(self.widget.raw, i); self }
+    pub fn current_text(&self) -> String { ffi::combo_text(self.widget.raw) }
+    pub fn set_editable(&mut self, on: bool) -> &mut Self { ffi::combo_set_editable(self.widget.raw, on); self }
+    pub fn on_current_index_changed<F: Fn(i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&COMBO_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_combo_changed(self.widget.raw, Some(combo_trampoline)); }
+    }
+}
+impl Deref for QComboBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QComboBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QTabWidget { pub(crate) widget: QWidget }
+impl QTabWidget {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::tabwidget_new()) } }
+    pub fn add_tab(&mut self, page: &QWidget, title: &str) -> i32 { ffi::tabwidget_add_tab(self.widget.raw, page.raw, title) }
+    pub fn current_index(&self) -> i32 { ffi::tabwidget_index(self.widget.raw) }
+    pub fn set_current_index(&mut self, i: i32) -> &mut Self { ffi::tabwidget_set_index(self.widget.raw, i); self }
+    pub fn on_current_changed<F: Fn(i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&TAB_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_tab_changed(self.widget.raw, Some(tab_trampoline)); }
+    }
+}
+impl Deref for QTabWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QTabWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QStackedWidget { pub(crate) widget: QWidget }
+impl QStackedWidget {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::stacked_new()) } }
+    pub fn add_widget(&mut self, page: &QWidget) -> i32 { ffi::stacked_add(self.widget.raw, page.raw) }
+    pub fn set_current_index(&mut self, i: i32) -> &mut Self { ffi::stacked_set_index(self.widget.raw, i); self }
+    pub fn current_index(&self) -> i32 { ffi::stacked_index(self.widget.raw) }
+}
+impl Deref for QStackedWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QStackedWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QScrollArea { pub(crate) widget: QWidget }
+impl QScrollArea {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::scroll_new()) } }
+    pub fn set_widget(&mut self, w: &QWidget) -> &mut Self { ffi::scroll_set_widget(self.widget.raw, w.raw); self }
+}
+impl Deref for QScrollArea { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QScrollArea { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+// ---------------------------------------------------------------------------
+// Layouts
+// ---------------------------------------------------------------------------
+
+pub trait QLayoutLike { fn layout_raw(&self) -> ffi::Layout; }
+
+pub struct QVBoxLayout { raw: ffi::Layout }
+impl QVBoxLayout {
+    pub fn new() -> Self { Self { raw: ffi::vbox_new() } }
+    pub fn set_margins(&self, a: i32, b: i32, c: i32, d: i32) -> &Self { ffi::layout_set_margins(self.raw, a, b, c, d); self }
+    pub fn set_spacing(&self, s: i32) -> &Self { ffi::layout_set_spacing(self.raw, s); self }
+    pub fn add_widget(&self, w: &QWidget) -> &Self { ffi::layout_add_widget(self.raw, w.raw); self }
+    pub fn add_layout<L: QLayoutLike>(&self, l: &L) -> &Self { ffi::layout_add_layout(self.raw, l.layout_raw()); self }
+    pub fn add_stretch(&self) -> &Self { ffi::layout_add_stretch(self.raw); self }
+    pub fn add_spacing(&self, s: i32) -> &Self { ffi::layout_add_spacing(self.raw, s); self }
+}
+impl QLayoutLike for QVBoxLayout { fn layout_raw(&self) -> ffi::Layout { self.raw } }
+
+pub struct QHBoxLayout { raw: ffi::Layout }
+impl QHBoxLayout {
+    pub fn new() -> Self { Self { raw: ffi::hbox_new() } }
+    pub fn set_margins(&self, a: i32, b: i32, c: i32, d: i32) -> &Self { ffi::layout_set_margins(self.raw, a, b, c, d); self }
+    pub fn set_spacing(&self, s: i32) -> &Self { ffi::layout_set_spacing(self.raw, s); self }
+    pub fn add_widget(&self, w: &QWidget) -> &Self { ffi::layout_add_widget(self.raw, w.raw); self }
+    pub fn add_layout<L: QLayoutLike>(&self, l: &L) -> &Self { ffi::layout_add_layout(self.raw, l.layout_raw()); self }
+    pub fn add_stretch(&self) -> &Self { ffi::layout_add_stretch(self.raw); self }
+    pub fn add_spacing(&self, s: i32) -> &Self { ffi::layout_add_spacing(self.raw, s); self }
+}
+impl QLayoutLike for QHBoxLayout { fn layout_raw(&self) -> ffi::Layout { self.raw } }
+
+pub struct QGridLayout { raw: ffi::Layout }
+impl QGridLayout {
+    pub fn new() -> Self { Self { raw: ffi::grid_new() } }
+    pub fn set_margins(&self, a: i32, b: i32, c: i32, d: i32) -> &Self { ffi::layout_set_margins(self.raw, a, b, c, d); self }
+    pub fn set_spacing(&self, s: i32) -> &Self { ffi::layout_set_spacing(self.raw, s); self }
+    pub fn add_widget(&self, w: &QWidget, row: i32, col: i32, row_span: i32, col_span: i32) -> &Self {
+        ffi::grid_add_widget(self.raw, w.raw, row, col, row_span, col_span); self
+    }
+    pub fn set_column_stretch(&self, col: i32, stretch: i32) -> &Self { ffi::grid_set_column_stretch(self.raw, col, stretch); self }
+    pub fn set_row_stretch(&self, row: i32, stretch: i32) -> &Self { ffi::grid_set_row_stretch(self.raw, row, stretch); self }
+}
+impl QLayoutLike for QGridLayout { fn layout_raw(&self) -> ffi::Layout { self.raw } }

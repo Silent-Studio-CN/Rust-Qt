@@ -3,6 +3,9 @@
 //! Only the classes/methods that WebTool needs are exposed.
 
 use std::ffi::{c_char, c_void, CStr, CString};
+
+pub mod facade;
+pub use facade::*;
 use std::ptr;
 
 pub type Widget = *mut c_void;
