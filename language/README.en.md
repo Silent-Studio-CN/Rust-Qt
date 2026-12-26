@@ -18,9 +18,9 @@ Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a netwo
 
 ## Downloads
 
-- crates.io: [rust-qt 0.0.1](https://crates.io/crates/rust-qt) (`cargo add rust-qt@0.0.1`)
-- [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1)
-- **Mainland China download mirror (Lanzou Cloud)**: [macOS arm64](https://silentstudio.lanzouu.com/iG2Kg4kv361g) · [Windows x64](https://silentstudio.lanzouu.com/ij9PT4kv37yf) (password: `rustqt`)
+- crates.io (recommended): [rust-qt 0.0.1](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.1`
+- [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1): `rust-qt-0.0.1.zip` source package; after extraction use `rust-qt = { path = "../rust-qt-0.0.1" }`
+- Example sources live in `examples/`; no demo binaries are published.
 
 ## The gap
 

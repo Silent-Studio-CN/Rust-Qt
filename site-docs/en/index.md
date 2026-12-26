@@ -56,7 +56,7 @@ fn main() {
 - Verified: macOS arm64 and Windows 10 x64, **Qt 6.11.2**
 - Qt 6 only. Verified: Qt 6.11.2. Qt 6.12 LTS (released 2026-09-30; latest patch 6.12.1) is not yet in the verified matrix.
 - The public API does not expose `unsafe`; FFI stays inside the crate.
-- Download 0.0.1: [GitHub Release](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1) · Mainland China (Lanzou Cloud): [macOS arm64](https://silentstudio.lanzouu.com/iG2Kg4kv361g) (password rustqt) · [Windows x64](https://silentstudio.lanzouu.com/ij9PT4kv37yf) (password rustqt)
+- Download 0.0.1: [rust-qt on crates.io](https://crates.io/crates/rust-qt) (`cargo add rust-qt@0.0.1`) · [GitHub Release](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1) `rust-qt-0.0.1.zip` source package (usable as a path dependency)
 
 ## Relationship to the Qt documentation
 

@@ -56,7 +56,7 @@ fn main() {
 - 已验证：macOS arm64 + Windows 10 x64，**Qt 6.11.2**
 - Qt 6 only。当前验证版本：Qt 6.11.2；Qt 6.12 LTS 已发布（2026-09-30，最新 6.12.1），尚未纳入验证矩阵
 - 公共 API 不暴露 `unsafe`；FFI 留在 crate 内部
-- 下载 0.0.1：[GitHub Release](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1) · 中国大陆（蓝奏云）：[macOS arm64](https://silentstudio.lanzouu.com/iG2Kg4kv361g)（密码 rustqt）· [Windows x64](https://silentstudio.lanzouu.com/ij9PT4kv37yf)（密码 rustqt）
+- 下载 0.0.1：crates.io 的 [rust-qt](https://crates.io/crates/rust-qt)（`cargo add rust-qt@0.0.1`）· [GitHub Release](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1) 的 `rust-qt-0.0.1.zip` 源码包（可作 path dependency）
 
 ## 与 Qt 官方文档的关系
 
