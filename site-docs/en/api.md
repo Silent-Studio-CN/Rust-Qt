@@ -2,7 +2,7 @@
 
 > [简体中文](/Rust-Qt/api/) · [Back to index](index.md)
 
-Public methods of the current **0.0.2** facade (342 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
+Public methods of the current **0.0.2** facade (362 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
 
 > Source: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -160,3 +160,10 @@ Full signatures and slot APIs: see `src/facade.rs` (or `cargo doc --open`).
 - QLinearGradient: new / set_color_at; QPainter::set_brush_gradient
 - FocusPolicy: NoFocus / TabFocus / ClickFocus / StrongFocus / WheelFocus; QWidget::set_focus_policy / set_focus / has_focus
 - QGraphicsOpacityEffect: set_opacity_effect / clear_opacity_effect
+
+### P2-4 additions
+
+- QImage: from_file / new(width,height) / width / height / is_null / fill / scaled / save
+- QPixmap: from_file / from_image / width / height / is_null / scaled / save
+- QIcon: from_file / is_null; QWidget::set_window_icon_obj
+- QPainter::draw_qimage / draw_pixmap

@@ -64,3 +64,11 @@ anim.start();
 - QLinearGradient：new(x1,y1,x2,y2) + set_color_at(pos, color)；QPainter::set_brush_gradient(&grad)
 - FocusPolicy：set_focus_policy(FocusPolicy::StrongFocus)、set_focus()、has_focus()；on_focus_in / on_focus_out 后自动 update
 - QWidget::set_opacity_effect(0.4) / clear_opacity_effect()
+
+## P2-4：图片对象
+
+- QImage::from_file(path) → Option<QImage>；QImage::new(w,h).fill(color)；width/height/is_null；scaled(w,h,smooth)；save(path)
+- QPixmap::from_file / from_image(&QImage)；scaled/save/width/height
+- QIcon::from_file(path) → is_null()；QWidget::set_window_icon_obj(&icon)
+- QPainter::draw_qimage(&QImage, rect) / draw_pixmap(&QPixmap, rect)
+- 例：examples/p2_image.rs

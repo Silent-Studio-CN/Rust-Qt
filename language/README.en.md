@@ -53,7 +53,7 @@ Qt itself ships official C++ and Python (PySide) bindings — no official Rust b
 - Signals / slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
 - QSS: community/fluent/theme.qss (Fluent theme, 10.7 KB)
 - Combo: SlideDown open/reverse close animation, global animation speed + per-widget opt-out, capsule scrollbar, hover highlight, shadowless popup
-- P2-1 / P2-2 (0.0.2): `on_paint(|p: &QPainter| ...)`, QPainter / QPen / QBrush, mouse/key/wheel/focus/resize events, `QPropertyAnimation` + Easing, QPainterPath, QLinearGradient, FocusPolicy, opacity effect, `set_mouse_tracking`, `update`, `set_parent`
+- P2-1 / P2-2 (0.0.2): `on_paint(|p: &QPainter| ...)`, QPainter / QPen / QBrush, mouse/key/wheel/focus/resize events, `QPropertyAnimation` + Easing, QPainterPath, QLinearGradient, QImage, QPixmap, QIcon, FocusPolicy, opacity effect, `set_mouse_tracking`, `update`, `set_parent`
 - Verified: macOS arm64 and Windows 10 x64, Qt 6.11.2
 
 ## Requirements

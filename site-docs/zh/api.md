@@ -2,7 +2,7 @@
 
 > [English](/Rust-Qt/en/api/) · [返回首页](index.md)
 
-当前 **0.0.2** facade 的公共方法（`src/facade.rs` 342 个方法）。本页列出 P0 核心；P1 新增类型见 P1 小节；P2 新增见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
+当前 **0.0.2** facade 的公共方法（`src/facade.rs` 362 个方法）。本页列出 P0 核心；P1 新增类型见 P1 小节；P2 新增见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
 
 > 完整源码：https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -164,3 +164,10 @@ Animation::duration(base_ms: i32) -> i32
 - QLinearGradient：new / set_color_at；QPainter::set_brush_gradient
 - FocusPolicy：NoFocus / TabFocus / ClickFocus / StrongFocus / WheelFocus；QWidget::set_focus_policy / set_focus / has_focus
 - QGraphicsOpacityEffect：set_opacity_effect / clear_opacity_effect
+
+### P2-4 补充
+
+- QImage：from_file / new(width,height) / width / height / is_null / fill / scaled / save
+- QPixmap：from_file / from_image / width / height / is_null / scaled / save
+- QIcon：from_file / is_null；QWidget::set_window_icon_obj
+- QPainter::draw_qimage / draw_pixmap
