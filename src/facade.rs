@@ -1234,3 +1234,48 @@ impl QWidget {
     pub fn set_opacity_effect(&mut self, opacity: f64) -> &mut Self { ffi::widget_set_opacity_effect(self.raw, opacity); self }
     pub fn clear_opacity_effect(&mut self) -> &mut Self { ffi::widget_clear_opacity_effect(self.raw); self }
 }
+
+// ---------------------------------------------------------------------------
+// P2-4: QImage / QPixmap / QIcon
+// ---------------------------------------------------------------------------
+
+pub struct QImage { raw: *mut c_void }
+impl QImage {
+    pub fn from_file(path: &str) -> Option<Self> { let r = ffi::image_from_file(path); if r.is_null() { None } else { Some(Self { raw: r }) } }
+    pub fn new(width: i32, height: i32) -> Self { Self { raw: ffi::image_new(width, height) } }
+    pub fn is_null(&self) -> bool { ffi::image_is_null(self.raw) }
+    pub fn width(&self) -> i32 { ffi::image_width(self.raw) }
+    pub fn height(&self) -> i32 { ffi::image_height(self.raw) }
+    pub fn fill(&mut self, color: QColor) -> &mut Self { ffi::image_fill(self.raw, color.argb()); self }
+    pub fn scaled(&self, width: i32, height: i32, smooth: bool) -> Self { Self { raw: ffi::image_scaled(self.raw, width, height, smooth) } }
+    pub fn save(&self, path: &str) -> bool { ffi::image_save(self.raw, path) }
+}
+impl Drop for QImage { fn drop(&mut self) { ffi::image_delete(self.raw); } }
+
+pub struct QPixmap { raw: *mut c_void }
+impl QPixmap {
+    pub fn from_file(path: &str) -> Option<Self> { let r = ffi::pixmap_from_file(path); if r.is_null() { None } else { Some(Self { raw: r }) } }
+    pub fn from_image(img: &QImage) -> Option<Self> { let r = ffi::pixmap_from_image(img.raw); if r.is_null() { None } else { Some(Self { raw: r }) } }
+    pub fn is_null(&self) -> bool { ffi::pixmap_is_null(self.raw) }
+    pub fn width(&self) -> i32 { ffi::pixmap_width(self.raw) }
+    pub fn height(&self) -> i32 { ffi::pixmap_height(self.raw) }
+    pub fn scaled(&self, width: i32, height: i32, smooth: bool) -> Self { Self { raw: ffi::pixmap_scaled(self.raw, width, height, smooth) } }
+    pub fn save(&self, path: &str) -> bool { ffi::pixmap_save(self.raw, path) }
+}
+impl Drop for QPixmap { fn drop(&mut self) { ffi::pixmap_delete(self.raw); } }
+
+pub struct QIcon { raw: *mut c_void }
+impl QIcon {
+    pub fn from_file(path: &str) -> Self { Self { raw: ffi::icon_from_file(path) } }
+    pub fn is_null(&self) -> bool { ffi::icon_is_null(self.raw) }
+}
+impl Drop for QIcon { fn drop(&mut self) { ffi::icon_delete(self.raw); } }
+
+impl QPainter {
+    pub fn draw_qimage(&self, img: &QImage, r: &QRect) -> &Self { ffi::painter_draw_qimage(self.raw, img.raw, r.x as f64, r.y as f64, r.width as f64, r.height as f64); self }
+    pub fn draw_pixmap(&self, pm: &QPixmap, r: &QRect) -> &Self { ffi::painter_draw_pixmap(self.raw, pm.raw, r.x as f64, r.y as f64, r.width as f64, r.height as f64); self }
+}
+
+impl QWidget {
+    pub fn set_window_icon_obj(&mut self, icon: &QIcon) -> &mut Self { ffi::widget_set_window_icon_obj(self.raw, icon.raw); self }
+}

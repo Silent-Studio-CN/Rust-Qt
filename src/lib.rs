@@ -794,3 +794,59 @@ extern "C" {
     fn rq_widget_set_opacity_effect(w: Widget, o: f64);
     fn rq_widget_clear_opacity_effect(w: Widget);
 }
+
+// ---------------------------------------------------------------------------
+// P2-4: QImage / QPixmap / QIcon objects
+// ---------------------------------------------------------------------------
+
+pub fn image_from_file(path: &str) -> *mut c_void { unsafe { rq_image_from_file(cs(path).as_ptr()) } }
+pub fn image_new(w: i32, h: i32) -> *mut c_void { unsafe { rq_image_new(w, h) } }
+pub fn image_delete(i: *mut c_void) { unsafe { rq_image_delete(i) } }
+pub fn image_width(i: *mut c_void) -> i32 { unsafe { rq_image_width(i) } }
+pub fn image_height(i: *mut c_void) -> i32 { unsafe { rq_image_height(i) } }
+pub fn image_is_null(i: *mut c_void) -> bool { unsafe { rq_image_is_null(i) != 0 } }
+pub fn image_fill(i: *mut c_void, rgba: u32) { unsafe { rq_image_fill(i, rgba) } }
+pub fn image_scaled(i: *mut c_void, w: i32, h: i32, smooth: bool) -> *mut c_void { unsafe { rq_image_scaled(i, w, h, smooth as i32) } }
+pub fn image_save(i: *mut c_void, path: &str) -> bool { unsafe { rq_image_save(i, cs(path).as_ptr()) != 0 } }
+
+pub fn pixmap_from_file(path: &str) -> *mut c_void { unsafe { rq_pixmap_from_file(cs(path).as_ptr()) } }
+pub fn pixmap_from_image(i: *mut c_void) -> *mut c_void { unsafe { rq_pixmap_from_image(i) } }
+pub fn pixmap_delete(p: *mut c_void) { unsafe { rq_pixmap_delete(p) } }
+pub fn pixmap_width(p: *mut c_void) -> i32 { unsafe { rq_pixmap_width(p) } }
+pub fn pixmap_height(p: *mut c_void) -> i32 { unsafe { rq_pixmap_height(p) } }
+pub fn pixmap_is_null(p: *mut c_void) -> bool { unsafe { rq_pixmap_is_null(p) != 0 } }
+pub fn pixmap_scaled(p: *mut c_void, w: i32, h: i32, smooth: bool) -> *mut c_void { unsafe { rq_pixmap_scaled(p, w, h, smooth as i32) } }
+pub fn pixmap_save(p: *mut c_void, path: &str) -> bool { unsafe { rq_pixmap_save(p, cs(path).as_ptr()) != 0 } }
+pub fn painter_draw_qimage(p: *mut c_void, i: *mut c_void, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_painter_draw_qimage(p, i, x, y, w, h) } }
+pub fn painter_draw_pixmap(p: *mut c_void, pm: *mut c_void, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_painter_draw_pixmap(p, pm, x, y, w, h) } }
+
+pub fn icon_from_file(path: &str) -> *mut c_void { unsafe { rq_icon_from_file(cs(path).as_ptr()) } }
+pub fn icon_delete(i: *mut c_void) { unsafe { rq_icon_delete(i) } }
+pub fn icon_is_null(i: *mut c_void) -> bool { unsafe { rq_icon_is_null(i) != 0 } }
+pub fn widget_set_window_icon_obj(w: Widget, i: *mut c_void) { unsafe { rq_widget_set_window_icon_obj(w, i) } }
+
+extern "C" {
+    fn rq_image_from_file(path: *const c_char) -> *mut c_void;
+    fn rq_image_new(w: i32, h: i32) -> *mut c_void;
+    fn rq_image_delete(i: *mut c_void);
+    fn rq_image_width(i: *mut c_void) -> i32;
+    fn rq_image_height(i: *mut c_void) -> i32;
+    fn rq_image_is_null(i: *mut c_void) -> i32;
+    fn rq_image_fill(i: *mut c_void, rgba: u32);
+    fn rq_image_scaled(i: *mut c_void, w: i32, h: i32, smooth: i32) -> *mut c_void;
+    fn rq_image_save(i: *mut c_void, path: *const c_char) -> i32;
+    fn rq_pixmap_from_file(path: *const c_char) -> *mut c_void;
+    fn rq_pixmap_from_image(i: *mut c_void) -> *mut c_void;
+    fn rq_pixmap_delete(p: *mut c_void);
+    fn rq_pixmap_width(p: *mut c_void) -> i32;
+    fn rq_pixmap_height(p: *mut c_void) -> i32;
+    fn rq_pixmap_is_null(p: *mut c_void) -> i32;
+    fn rq_pixmap_scaled(p: *mut c_void, w: i32, h: i32, smooth: i32) -> *mut c_void;
+    fn rq_pixmap_save(p: *mut c_void, path: *const c_char) -> i32;
+    fn rq_painter_draw_qimage(p: *mut c_void, i: *mut c_void, x: f64, y: f64, w: f64, h: f64);
+    fn rq_painter_draw_pixmap(p: *mut c_void, pm: *mut c_void, x: f64, y: f64, w: f64, h: f64);
+    fn rq_icon_from_file(path: *const c_char) -> *mut c_void;
+    fn rq_icon_delete(i: *mut c_void);
+    fn rq_icon_is_null(i: *mut c_void) -> i32;
+    fn rq_widget_set_window_icon_obj(w: Widget, i: *mut c_void);
+}
