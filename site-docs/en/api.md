@@ -2,7 +2,7 @@
 
 > [简体中文](/Rust-Qt/api/) · [Back to index](index.md)
 
-Public methods of the current **0.0.2** facade (323 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
+Public methods of the current **0.0.2** facade (342 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
 
 > Source: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -153,3 +153,10 @@ Full signatures and slot APIs: see `src/facade.rs` (or `cargo doc --open`).
 - Events: on_mouse_press / on_mouse_release / on_mouse_move / on_double_click / on_wheel / on_key_press / on_key_release / on_focus_in / on_focus_out / on_resize / on_enter / on_leave; MouseEvent · WheelEvent · KeyEvent · ResizeEvent
 - QWidget: update / set_mouse_tracking / set_parent
 - Animation: QPropertyAnimation (geometry / double / windowOpacity, set_easing, set_loop_count, on_finished); Easing enum
+
+### P2-3 additions
+
+- QPainterPath: new / move_to / line_to / quad_to / cubic_to / close_subpath / add_rect / add_rounded_rect / add_ellipse; QPainter::draw_path / fill_path
+- QLinearGradient: new / set_color_at; QPainter::set_brush_gradient
+- FocusPolicy: NoFocus / TabFocus / ClickFocus / StrongFocus / WheelFocus; QWidget::set_focus_policy / set_focus / has_focus
+- QGraphicsOpacityEffect: set_opacity_effect / clear_opacity_effect

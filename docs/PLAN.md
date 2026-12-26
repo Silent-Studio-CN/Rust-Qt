@@ -10,7 +10,7 @@
 
 - 仓库：https://github.com/Silent-Studio-CN/Rust-Qt
 - 代码：src/lib.rs 700+ 行 · src/facade.rs 1186 · cpp/qtshim.cpp 795
-- 公共面：302 个自由 FFI wrapper 函数 + 323 个 facade 方法（63 个 pub struct）
+- 公共面：323 个自由 FFI wrapper 函数 + 342 个 facade 方法（65 个 pub struct）
 - Facade 类型：55 个 Q 前缀类型（窗口、布局、控件、对话框、菜单、值类型、QSettings、QShortcut…）
 - 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
 - QSS：community/fluent/theme.qss + Fluent 主题；theme_demo 是视觉基准

@@ -53,7 +53,7 @@ Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这�
 - 信号 / 槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
 - QSS：community/fluent/theme.qss（Fluent 主题，10.7KB）
 - Combo：SlideDown 开/反向关动画、全局动画速度 + 单控件豁免、胶囊滚动条、hover 高亮、无阴影 popup
-- P2-1 / P2-2（0.0.2）：`on_paint(|p: &QPainter| ...)`、QPainter / QPen / QBrush、mouse/key/wheel/focus/resize 事件、`QPropertyAnimation` + Easing、`set_mouse_tracking`、`update`、`set_parent`
+- P2-1 / P2-2（0.0.2）：`on_paint(|p: &QPainter| ...)`、QPainter / QPen / QBrush、mouse/key/wheel/focus/resize 事件、`QPropertyAnimation` + Easing、QPainterPath、QLinearGradient、FocusPolicy、opacity effect、`set_mouse_tracking`、`update`、`set_parent`
 - 已验证：macOS arm64 与 Windows 10 x64，Qt 6.11.2
 
 ## 要求

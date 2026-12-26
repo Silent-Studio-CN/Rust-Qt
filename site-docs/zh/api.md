@@ -2,7 +2,7 @@
 
 > [English](/Rust-Qt/en/api/) · [返回首页](index.md)
 
-当前 **0.0.2** facade 的公共方法（`src/facade.rs` 323 个方法）。本页列出 P0 核心；P1 新增类型见 P1 小节；P2 新增见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
+当前 **0.0.2** facade 的公共方法（`src/facade.rs` 342 个方法）。本页列出 P0 核心；P1 新增类型见 P1 小节；P2 新增见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
 
 > 完整源码：https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -157,3 +157,10 @@ Animation::duration(base_ms: i32) -> i32
 - 事件：on_mouse_press / on_mouse_release / on_mouse_move / on_double_click / on_wheel / on_key_press / on_key_release / on_focus_in / on_focus_out / on_resize / on_enter / on_leave；MouseEvent · WheelEvent · KeyEvent · ResizeEvent
 - QWidget：update / set_mouse_tracking / set_parent
 - 动画：QPropertyAnimation（geometry / double / windowOpacity、set_easing、set_loop_count、on_finished）；Easing 枚举
+
+### P2-3 补充
+
+- QPainterPath：new / move_to / line_to / quad_to / cubic_to / close_subpath / add_rect / add_rounded_rect / add_ellipse；QPainter::draw_path / fill_path
+- QLinearGradient：new / set_color_at；QPainter::set_brush_gradient
+- FocusPolicy：NoFocus / TabFocus / ClickFocus / StrongFocus / WheelFocus；QWidget::set_focus_policy / set_focus / has_focus
+- QGraphicsOpacityEffect：set_opacity_effect / clear_opacity_effect

@@ -57,3 +57,10 @@ anim.start();
 Supports `geometry` and double properties (e.g. `windowOpacity`); `set_duration` goes through the global `Animation::set_speed`. Easing: Linear / InQuad / OutQuad / InOutQuad / InCubic / OutCubic / InOutCubic.
 
 Examples: `examples/p2_paint.rs`, `examples/p2_anim.rs`.
+
+## P2-3: paths / gradients / focus / opacity
+
+- QPainterPath: move_to / line_to / quad_to / cubic_to / close_subpath / add_rect / add_rounded_rect / add_ellipse; QPainter::draw_path / fill_path
+- QLinearGradient: new(x1,y1,x2,y2) + set_color_at(pos, color); QPainter::set_brush_gradient(&grad)
+- FocusPolicy: set_focus_policy(FocusPolicy::StrongFocus), set_focus(), has_focus(); focus events trigger update automatically
+- QWidget::set_opacity_effect(0.4) / clear_opacity_effect()

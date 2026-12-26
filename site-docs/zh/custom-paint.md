@@ -57,3 +57,10 @@ anim.start();
 支持 `geometry` 和 double 属性（如 `windowOpacity`）；`set_duration` 会经过全局 `Animation::set_speed`。Easing：Linear / InQuad / OutQuad / InOutQuad / InCubic / OutCubic / InOutCubic。
 
 示例：`examples/p2_paint.rs`、`examples/p2_anim.rs`。
+
+## P2-3：路径 / 渐变 / 焦点 / 透明度
+
+- QPainterPath：move_to / line_to / quad_to / cubic_to / close_subpath / add_rect / add_rounded_rect / add_ellipse；QPainter::draw_path / fill_path
+- QLinearGradient：new(x1,y1,x2,y2) + set_color_at(pos, color)；QPainter::set_brush_gradient(&grad)
+- FocusPolicy：set_focus_policy(FocusPolicy::StrongFocus)、set_focus()、has_focus()；on_focus_in / on_focus_out 后自动 update
+- QWidget::set_opacity_effect(0.4) / clear_opacity_effect()
