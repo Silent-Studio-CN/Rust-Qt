@@ -45,3 +45,12 @@ A future version uses a handle registry with generation counters (JQt-style) to 
 
 - macOS: Qt frameworks via `build.rs` (WEBTOOL_QT_DIR, default ~/Qt/6.11.2/macos).
 - Windows (planned, M0): D:/Qt/6.11.2/msvc2022_64 + MSVC vcvars64; build.rs is macOS-only today.
+
+## Qt QSS pitfalls we hit (2026-12-26)
+
+- **QComboBox popup style vs maxVisibleItems**: with Fusion/macOS `QStyle::SH_ComboBox_Popup` = true, a non-editable combo ignores `maxVisibleItems`. Fix: `QComboBox { combobox-popup: 0; }` (list-style popup). Same change also removes the menu-style scroll arrow.
+- **Scroll indicator cell background (the bottom rectangle)**: in menu-style combos, the ▼ scroll-indicator is a separate subcontrol with its own background rect — Mac shows it same-color, Windows black. It is not an animation artifact; eliminate it by list-style + style the QScrollBar subcontrols as a capsule.
+- **Subcontrols are separate paint surfaces**: an unstyled subcontrol still paints its native background. Cover scrollbars (`add-line`, `sub-line`, `add-page`, `page`) and drop-downs in QSS or switch the popup style.
+- **Combo popup shadow**: QStyle/platform window shadow adds a gray halo. Set `Qt::NoDropShadowWindowHint` on the popup top-level window.
+- **Popup geometry must be read after layout settles**: do the SlideDown animation from `QTimer::singleShot(0, popup, ...)`; measuring right after `showPopup()` gives a stale height → reusable blank band.
+- Global animation speed: `Animation::set_speed(f32)`; per-widget opt-out `QComboBox::set_use_global_animation(false)`.
