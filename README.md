@@ -100,7 +100,6 @@ Q 前缀的控件/槽 facade（M1）已经实现：`QWidget` / `QLabel` / `QPush
 - [ ] Linux build 说明（Ubuntu VM 待验证）
 - [ ] 自定义绘制钩子（QPainter）
 - [ ] API 文档站
-- [ ] WebTool 8.0 全量移植到 Rust-Qt（第一个消费者，进行中）
 
 所有文档：
 

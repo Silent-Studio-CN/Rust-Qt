@@ -100,7 +100,6 @@ See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding 
 - [ ] Linux build instructions (Ubuntu VM pending)
 - [ ] Custom paint hooks (QPainter)
 - [ ] Documentation site / API reference
-- [ ] WebTool 8.0 fully ported to Rust-Qt (first consumer, ongoing)
 
 All documents: [Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
 
