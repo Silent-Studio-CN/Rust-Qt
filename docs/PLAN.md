@@ -6,13 +6,13 @@
 
 # Rust-Qt 规划 — 2026-12-26（状态更新）
 
-## 快照（commit faf6a35）
+## 快照（0.0.1 · commit 81cfbd1）
 
 - 仓库：https://github.com/Silent-Studio-CN/Rust-Qt
-- 代码：src/lib.rs 256 行 · src/facade.rs 381 · cpp/qtshim.cpp 286
-- 公共面：103 个自由 FFI wrapper 函数 + 110 个 facade 方法
-- Facade 类型：QApplication、QTimer、QWidget、QFrame、QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea、QVBoxLayout、QHBoxLayout、QGridLayout、Animation
-- 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed
+- 代码：src/lib.rs 638 行 · src/facade.rs 969 · cpp/qtshim.cpp 653
+- 公共面：257 个自由 FFI wrapper 函数 + 277 个 facade 方法（55 个 pub struct）
+- Facade 类型：55 个 Q 前缀类型（窗口、布局、控件、对话框、菜单、值类型、QSettings、QShortcut…）
+- 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
 - QSS：community/fluent/theme.qss + Fluent 主题；theme_demo 是视觉基准
 - 动画 API：Animation::set_speed；PopupAnimation Instant/SlideDown；popup 关闭反向动画；单控件 set_use_global_animation
 - Combo：无阴影 popup（NoDropShadowWindowHint）、combobox-popup:0（list 式）、胶囊滚动条、item:hover 高亮 + set_item_hover_effect、max visible/滚动策略、200ms InOutCubic 关闭
@@ -37,13 +37,18 @@
 - [x] Combo popup：箭头、圆角、阴影、hover、胶囊滚动条、开/关动画、全局速度 + 豁免
 - [x] 用户双平台目测验收（P0.2 “两个都好了”）
 
-### P1 — 常用控件 / 对话框 — ▶ 当前（下一步）
+### P1 — 常用控件 / 对话框 — ✅ 已完成（0.0.1）
 - QDialog、QMessageBox、QInputDialog、QFileDialog、QColorDialog、QFontDialog
 - QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar
 - QFormLayout、QSplitter、QGroupBox、QRadioButton、QSlider、QProgressBar、QDialogButtonBox
 - QTextEdit/QTextBrowser、QListWidget/QTableWidget/QTreeWidget
 - 值类型：QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings、QShortcut
+
+### P2 — 绘制 / 事件 / 动画 — ▶ 下一阶段
+- QPainter、QPen、QBrush、QPainterPath、QPixmap、QImage、QIcon
+- paintEvent / mouse / key / focus / resize / wheel / event filter 钩子
+- QPropertyAnimation、QEasingCurve（focus underline / 按压手感）
 
 ### 横切 — rq-gen（Qt 7/8/9 就绪）
 - Qt metatypes JSON + libclang AST → model → 生成 cpp/*.inc + Rust
@@ -65,6 +70,6 @@
 
 ## 接下来三步
 
-1. P1 第 1 刀：QDialog / QMessageBox / QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
-2. 值类型 QColor/QFont/QPoint/QSize/QRect
-3. 继续 P1 控件 + P2 的 QPainter/event
+1. P2：QPainter / event 钩子 / QPropertyAnimation
+2. Linux 验证（0.1.0 之前）
+3. rq-gen 与打包 (0.1.0)

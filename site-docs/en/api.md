@@ -2,7 +2,7 @@
 
 > [简体中文](/Rust-Qt/api/) · [Back to index](index.md)
 
-All public methods of the current **0.1** facade (110 methods in `src/facade.rs`). Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
+Public methods of the current **0.0.1** facade (277 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are at the bottom. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
 
 > Source: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -134,3 +134,14 @@ Animation::duration(base_ms: i32) -> i32
 ```
 
 There is also a lower-level **free-function layer** (`src/lib.rs`, 103 functions) such as `widget_new()` and `app_exec()`; it uses raw `*mut c_void` handles. The facade is the recommended entry point.
+
+## P1 additions (0.0.1)
+
+- Dialogs: QDialog (exec / accept / reject / result / set_modal), QMessageBox (information / warning / critical / question), QInputDialog::get_text, QFileDialog (get_open_file_name / get_save_file_name / get_existing_directory), QColorDialog::get_color, QFontDialog::get_font
+- Window shell: QMainWindow, QMenuBar, QMenu, QAction (on_triggered / set_shortcut / set_checkable / is_checked), QToolBar, QStatusBar, QSystemTrayIcon
+- Controls: QRadioButton, QSlider, QProgressBar, QGroupBox, QSplitter, QDialogButtonBox, QFormLayout, QDoubleSpinBox, QDateTimeEdit, QScrollBar
+- Text/views: QTextEdit, QTextBrowser, QListWidget, QTableWidget, QTreeWidget (with QTreeWidgetItem)
+- Value types: QPoint, QSize, QRect, QColor, QFont, QKeySequence
+- Services: QSettings, QShortcut, clipboard_text / clipboard_clear / clipboard_has_text
+
+Full signatures and slot APIs: see `src/facade.rs` (or `cargo doc --open`).

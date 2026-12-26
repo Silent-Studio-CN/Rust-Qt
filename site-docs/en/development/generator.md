@@ -53,7 +53,7 @@ Qt7/Qt8/Qt9: rerun rq-gen against the new headers; only L1/L2 are adjusted when 
 
 ```toml
 [dependencies]
-rust-qt = "0.1"
+rust-qt = "0.0.1"
 ```
 
 Standard Cargo source crate: user has Qt 6 SDK; build.rs locates Qt frameworks/headers and links QtCore/QtGui/QtWidgets (+ QtSvg if needed).

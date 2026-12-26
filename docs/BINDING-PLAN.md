@@ -6,15 +6,15 @@
 
 # Rust-Qt 绑定规划 — 分级、批次与工业模块
 
-状态：2026-12-26 · 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
+状态：2026-12-26 · 0.0.1 已发布 P0+P1 · 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
 
-## 阶段总览（当前：P1）
+## 阶段总览（当前：P2）
 
 | 阶段 | 主题 | 状态 |
 |---|---|---|
 | **P0** | 地基：C++ shim、FFI、双平台 build、Q facade + 槽、theme/QSS | ✅ 已完成（2026-12-26 用户验收） |
-| **P1** | 常用控件、对话框、窗口壳 | ▶ 当前（下一步） |
-| **P2** | 绘制 / 事件 / 动画 | ⬜ |
+| **P1** | 常用控件、对话框、窗口壳 | ✅ 已完成（0.0.1） |
+| **P2** | 绘制 / 事件 / 动画 | ▶ 当前 |
 | **P3** | 异步 / 线程 / 系统集成 | ⬜ |
 | **P4** | 工业 / 附加模块（QtNetwork、QtSql、QtSerialPort…） | ⬜ |
 
@@ -48,7 +48,7 @@
 - QTimer（single-shot）、QSS
 - **状态：** 已完成；103 个公共 FFI wrapper + 110 个 facade 方法；macOS arm64 / Windows x64 smoke 均通过
 
-### P1 — 日常应用 — ▶ 当前（下一阶段）
+### P1 — 日常应用 — ✅ 已完成（0.0.1）
 
 - **对话框**：QDialog、QMessageBox、QInputDialog、QFileDialog、QColorDialog、QFontDialog
 - **窗口外壳**：QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar、QSystemTrayIcon
@@ -57,7 +57,7 @@
 - **值类型**：QColor、QFont、QPoint、QSize、QRect、QKeySequence
 - **小服务**：QSettings、QShortcut、clipboard（补全）
 
-### P2 — 绘制、事件、动画 — ⬜
+### P2 — 绘制、事件、动画 — ▶ 当前（下一阶段）
 
 - QPainter、QPen、QBrush、QPainterPath、QLinearGradient、QPixmap、QImage、QIcon
 - Widget 子类钩子：paintEvent、mouse/key/focus/resize/wheel 事件、event filter

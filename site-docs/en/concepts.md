@@ -15,7 +15,7 @@ Facade types are named `Q…`: `QWidget`, `QLabel`, `QPushButton`, `QLineEdit`, 
 `QWidget`, `QLabel` and similar types are numeric handles to real Qt objects (internally `*mut c_void`; no `unsafe` in the public API).
 
 - They do **not** own the Qt object. After `add_widget(&widget)` / `set_layout(&layout)`, Qt's parent ownership applies.
-- This alpha has no Clone/Drop lifetime management. Keep the Rust locals in scope until `QApplication::exec()` returns.
+- 0.0.1 has no Clone/Drop lifetime management. Keep the Rust locals in scope until `QApplication::exec()` returns.
 - A handle registry with generation counters is planned (safety follow-up in the plan).
 
 Typical usage:
@@ -59,4 +59,4 @@ Qt references: [Style Sheets](https://doc.qt.io/qt-6/stylesheet.html) · [syntax
 | `setObjectName()` | `set_object_name()` (snake_case) |
 | `setParent()` manual parent | usually `layout.add_widget()`; parent is set automatically |
 | subclassing + event override | facade methods now; custom paint/event in P2 |
-| pointers / implicit sharing | raw pointer wrappers in this alpha; handle registry later |
+| pointers / implicit sharing | raw pointer wrappers in 0.0.1; handle registry later |

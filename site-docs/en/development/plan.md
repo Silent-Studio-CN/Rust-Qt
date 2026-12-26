@@ -2,13 +2,13 @@
 
 > Source: [language/docs/PLAN.en.md](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/PLAN.en.md)
 
-## Snapshot (commit faf6a35)
+## Snapshot (0.0.1 · commit 81cfbd1)
 
 - Repo: https://github.com/Silent-Studio-CN/Rust-Qt
-- Code: src/lib.rs 256 lines · src/facade.rs 381 · cpp/qtshim.cpp 286
-- Public surface: 103 free FFI wrapper fns + 110 facade methods
-- Facade types: QApplication, QTimer, QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QVBoxLayout, QHBoxLayout, QGridLayout, Animation
-- Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed
+- Code: src/lib.rs 638 lines · src/facade.rs 969 · cpp/qtshim.cpp 653
+- Public surface: 257 free FFI wrapper fns + 277 facade methods (55 pub structs)
+- Facade types: 55 Q-prefixed types (windows, layouts, widgets, dialogs, menus, value types, QSettings, QShortcut…)
+- Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
 - QSS: community/fluent/theme.qss + Fluent theme; theme_demo is the visual reference
 - Animation API: Animation::set_speed; PopupAnimation Instant/SlideDown; popup close reverse; per-widget set_use_global_animation
 - Combo: no-shadow popup (NoDropShadowWindowHint), combobox-popup:0 (list-style), capsule scrollbar, item:hover highlight + set_item_hover_effect, max visible/scrollbar policy, 200ms InOutCubic close
@@ -33,13 +33,18 @@
 - [x] combo popup: arrow, radius, shadow, hover, capsule scrollbar, open/close animation, global speed + opt-out
 - [x] user-verified visually on both platforms (P0.2 accepted: "两个都好了")
 
-### P1 — Common widgets / dialogs — CURRENT (next)
+### P1 — Common widgets / dialogs — ✅ DONE (0.0.1)
 - QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
 - QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar
 - QFormLayout, QSplitter, QGroupBox, QRadioButton, QSlider, QProgressBar, QDialogButtonBox
 - QTextEdit/QTextBrowser, QListWidget/QTableWidget/QTreeWidget
 - value types: QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings, QShortcut
+
+### P2 — Painting / events / animation — ▶ NEXT
+- QPainter, QPen, QBrush, QPainterPath, QPixmap, QImage, QIcon
+- paintEvent / mouse / key / focus / resize / wheel / event filter hooks
+- QPropertyAnimation, QEasingCurve
 
 ### Cross-cutting — rq-gen (Qt 7/8/9 readiness)
 - Qt metatypes JSON + libclang AST → model → generate cpp/*.inc + Rust
@@ -61,6 +66,6 @@
 
 ## Next three actions
 
-1. P1 slice 1: QDialog / QMessageBox / QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
-2. value types QColor/QFont/QPoint/QSize/QRect
-3. then continue P1 controls + QPainter/event in P2
+1. P2: QPainter / event hooks / QPropertyAnimation
+2. Linux verification (before 0.1.0)
+3. rq-gen and packaging (0.1.0)

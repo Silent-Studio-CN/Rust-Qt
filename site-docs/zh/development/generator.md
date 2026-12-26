@@ -53,7 +53,7 @@ Qt7/Qt8/Qt9：跑 rq-gen 读新头文件即可；Qt 对象模型变了才调 L1/
 
 ```toml
 [dependencies]
-rust-qt = "0.1"
+rust-qt = "0.0.1"
 ```
 
 标准 Cargo 源码 crate：用户有 Qt 6 SDK；build.rs 找 Qt 头文件/框架并链接 QtCore/QtGui/QtWidgets（需要时加 QtSvg）。

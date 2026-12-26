@@ -59,4 +59,4 @@ Qt QSS 文档：[Qt Style Sheets](https://doc.qt.io/qt-6/stylesheet.html) · [�
 | `setObjectName()` | `set_object_name()`（snake_case） |
 | `setParent()` 手动 parent | 常见路径走 `layout.add_widget()`；parent 自动设置 |
 | 直接子类化 + override event | 目前通过 facade 方法；自定义 paint / event 在 P2 |
-| 指针 / 隐式共享 | 这个 alpha 用 raw pointer wrapper；将来 handle registry |
+| 指针 / 隐式共享 | 0.0.1 用 raw pointer wrapper；将来 handle registry |

@@ -2,7 +2,7 @@
 
 > [English](/Rust-Qt/en/api/) · [返回首页](index.md)
 
-当前 **0.1** facade 的全部公共方法（`src/facade.rs` 110 个方法）。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
+当前 **0.0.1** facade 的公共方法（`src/facade.rs` 277 个方法）。本页列出 P0 核心；P1 新增类型见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
 
 > 完整源码：https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -138,3 +138,14 @@ Animation::duration(base_ms: i32) -> i32
 ---
 
 还有一个较低的**自由函数层**（`src/lib.rs`，103 个）例如 `widget_new()`、`app_exec()`——它直接操作 `*mut c_void` 裸指针，facade 是推荐入口。
+
+## P1 新增类型（0.0.1）
+
+- 对话框：QDialog（exec / accept / reject / result / set_modal）、QMessageBox（information / warning / critical / question）、QInputDialog::get_text、QFileDialog（get_open_file_name / get_save_file_name / get_existing_directory）、QColorDialog::get_color、QFontDialog::get_font
+- 窗口外壳：QMainWindow、QMenuBar、QMenu、QAction（on_triggered / set_shortcut / set_checkable / is_checked）、QToolBar、QStatusBar、QSystemTrayIcon
+- 控件：QRadioButton、QSlider、QProgressBar、QGroupBox、QSplitter、QDialogButtonBox、QFormLayout、QDoubleSpinBox、QDateTimeEdit、QScrollBar
+- 文本/视图：QTextEdit、QTextBrowser、QListWidget、QTableWidget、QTreeWidget（含 QTreeWidgetItem）
+- 值类型：QPoint、QSize、QRect、QColor、QFont、QKeySequence
+- 服务：QSettings、QShortcut、clipboard_text / clipboard_clear / clipboard_has_text
+
+各类型的完整签名与槽 API 见 `src/facade.rs`（或 `cargo doc --open`）。

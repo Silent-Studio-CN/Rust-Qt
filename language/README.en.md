@@ -14,7 +14,7 @@ Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by 
 
 Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
 
-> Status: **0.1 · alpha**. The API is growing with WebTool; the goal is a proper Rust Qt Widgets binding, not a toy.
+> Status: **0.0.1 · first release**. Rust bindings for Qt 6 Widgets.
 
 ## The gap
 
@@ -35,15 +35,19 @@ Qt itself ships official C++ and Python (PySide) bindings — no official Rust b
 - **Qt 6 only** — target a supported Qt version, not a museum piece.
 - **Demand-driven**: WebTool is the first consumer. Start with what it needs, then broaden the binding for the ecosystem.
 
-## Current coverage (0.1)
+## Current coverage (0.0.1)
 
-- Application: `QApplication`, `QTimer`, style sheet, window icon, clipboard
-- Widgets: QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea
-- Layouts: QVBoxLayout, QHBoxLayout, QGridLayout
-- Signals: clicked, textEdited, textChanged, toggled, valueChanged, currentIndexChanged, currentChanged
-- QSS: full theme.qss support (Fluent theme)
+- Application: QApplication, QTimer, style sheets, window icon, clipboard
+- Window shell: QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar, QSystemTrayIcon
+- Widgets: QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QDoubleSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QRadioButton, QSlider, QProgressBar, QGroupBox, QSplitter, QDialogButtonBox, QFormLayout, QDateTimeEdit, QScrollBar, QTextEdit, QTextBrowser, QListWidget, QTableWidget, QTreeWidget
+- Dialogs: QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
+- Layouts: QVBoxLayout, QHBoxLayout, QGridLayout, QFormLayout
+- Value types: QPoint, QSize, QRect, QColor, QFont, QKeySequence
+- Other: QSettings, QShortcut, clipboard read/write/clear
+- Signals / slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
+- QSS: community/fluent/theme.qss (Fluent theme, 10.7 KB)
 - Combo: SlideDown open/reverse close animation, global animation speed + per-widget opt-out, capsule scrollbar, hover highlight, shadowless popup
-- Verified: macOS arm64 and Windows 10 x64, same commit, Qt 6.11.2
+- Verified: macOS arm64 and Windows 10 x64, Qt 6.11.2
 
 ## Requirements
 
@@ -93,28 +97,28 @@ The Q-prefixed widget/slot facade (P0) is implemented: `QWidget` / `QLabel` / `Q
 
 See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules). Current status: **[docs/PLAN.en.md](docs/PLAN.en.md)**.
 
-### Phase overview (current: P1)
+### Phase overview (current: P2)
 
 | Phase | Content | Status |
 |---|---|---|
 | **P0** | Foundation: C++ shim / FFI / dual-platform build / Q facade + slots / theme | ✅ DONE |
-| **P1** | Common widgets, dialogs, window shell | ▶ CURRENT |
-| **P2** | Painting / events / animation | ⬜ |
+| **P1** | Common widgets, dialogs, window shell | ✅ DONE (0.0.1) |
+| **P2** | Painting / events / animation | ▶ CURRENT |
 | **P3** | Async / threads / system | ⬜ |
 | **P4** | Industrial modules | ⬜ |
 
-- [x] Minimal Qt 6 Widgets C++ shim + Rust FFI
-- [x] Layouts, core widgets, signals
-- [x] QSS theme compatibility (Fluent theme, 10 KB QSS)
-- [x] Q-prefixed widget/slot facade + closure slots (P0 — verified macOS arm64 + Windows x64)
-- [x] Combo arrow, SlideDown open/close animation, capsule scrollbar, hover highlight (toggleable)
+- [x] P0: minimal Qt 6 Widgets C++ shim + FFI + Q facade + closure slots + theme (verified macOS arm64 + Windows x64)
+- [x] P1: dialogs, window shell, common widgets, text/views, value types, QSettings/QShortcut (0.0.1 complete)
+- [x] Documentation site: GitHub Pages, bilingual
+- [ ] P2: painting / events / animation
 - [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
-- [ ] QSettings/QFileDialog/QMessageBox and more QtCore/QtGui value types
-- [ ] Linux build instructions (Ubuntu VM pending)
+- [ ] Linux build instructions (Ubuntu VM pending; planned before 0.1.0)
 - [ ] Custom paint hooks (QPainter)
-- [ ] Documentation site / API reference
 
-All documents: [Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
+All documents: 
+
+- [0.0.1 release notes](language/releases/v0.0.1.en.md)
+[Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
 
 ## Community assets
 

@@ -6,15 +6,15 @@
 
 # Rust-Qt Binding Plan — tiers, batches and industrial modules
 
-Status: 2026-12-26 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
+Status: 2026-12-26 · 0.0.1 shipped P0+P1 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
 
-## Phase overview (current: P1)
+## Phase overview (current: P2)
 
 | Phase | Theme | Status |
 |---|---|---|
 | **P0** | Foundation: C++ shim, FFI, dual-platform build, Q facade + slots, theme/QSS | ✅ DONE (user-verified 2026-12-26) |
-| **P1** | Common widgets, dialogs, window shell | ▶ CURRENT (next) |
-| **P2** | Painting / events / animation | ⬜ |
+| **P1** | Common widgets, dialogs, window shell | ✅ DONE (0.0.1) |
+| **P2** | Painting / events / animation | ▶ CURRENT |
 | **P3** | Async / threads / system integration | ⬜ |
 | **P4** | Industrial / add-on modules (QtNetwork, QtSql, QtSerialPort…) | ⬜ |
 
@@ -48,7 +48,7 @@ Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObj
 - QTimer (single-shot), QSS
 - **Status:** done; 103 public FFI wrappers + 110 facade methods; macOS arm64 and Windows x64 smoke both pass
 
-### P1 — Everyday application — ▶ CURRENT (next)
+### P1 — Everyday application — ✅ DONE (0.0.1)
 
 - **Dialogs**: QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
 - **Window shell**: QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar, QSystemTrayIcon
@@ -57,7 +57,7 @@ Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObj
 - **Value types**: QColor, QFont, QPoint, QSize, QRect, QKeySequence
 - **Small services**: QSettings, QShortcut, clipboard (complete)
 
-### P2 — Painting, events, animation — ⬜
+### P2 — Painting, events, animation — ▶ CURRENT (next)
 
 - QPainter, QPen, QBrush, QPainterPath, QLinearGradient, QPixmap, QImage, QIcon
 - Widget subclass hooks: paintEvent, mouse/key/focus/resize/wheel events, event filter

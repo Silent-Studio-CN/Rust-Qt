@@ -14,7 +14,7 @@ Rust-Qt 是面向 **Qt 6 Widgets** 的 Rust 绑定。它要补上 QML-first 的 
 
 Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一个用 Rust 编写、使用 Qt Widgets 界面的网络诊断桌面工具。我们做 Rust-Qt，是因为 WebTool 必须用 Rust 写，同时保留真正的 Qt Widgets UI，并且对每一个像素有完全控制。绑定的每一部分都被这个真实应用检验：从窗口外壳到 QSS 主题和后台工作。
 
-> 状态：**0.1 · alpha**。API 随 WebTool 成长；目标是正式的 Rust Qt Widgets 绑定，不是玩具。
+> 状态：**0.0.1 · 首发**。面向 Qt 6 Widgets 的 Rust 绑定，第一个公开版本。
 
 ## 空档
 
@@ -35,15 +35,19 @@ Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这�
 - **只做 Qt 6** —— 盯一个受支持的 Qt 版本，不做博物馆展品。
 - **需求驱动**：WebTool 是第一个消费者；从它需要的东西开始，再为生态扩绑定。
 
-## 当前覆盖（0.1）
+## 当前覆盖（0.0.1）
 
-- Application：`QApplication`、`QTimer`、样式表、窗口图标、剪贴板
-- 控件：QWidget、QFrame、QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea
-- 布局：QVBoxLayout、QHBoxLayout、QGridLayout
-- 信号：clicked、textEdited、textChanged、toggled、valueChanged、currentIndexChanged、currentChanged
-- QSS：完整 theme.qss 支持（Fluent 主题）
+- 应用：QApplication、QTimer、样式表、窗口图标、剪贴板
+- 窗口壳：QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar、QSystemTrayIcon
+- 控件：QWidget、QFrame、QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QDoubleSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea、QRadioButton、QSlider、QProgressBar、QGroupBox、QSplitter、QDialogButtonBox、QFormLayout、QDateTimeEdit、QScrollBar、QTextEdit、QTextBrowser、QListWidget、QTableWidget、QTreeWidget
+- 对话框：QDialog、QMessageBox、QInputDialog、QFileDialog、QColorDialog、QFontDialog
+- 布局：QVBoxLayout、QHBoxLayout、QGridLayout、QFormLayout
+- 值类型：QPoint、QSize、QRect、QColor、QFont、QKeySequence
+- 其它：QSettings、QShortcut、剪贴板读取/写入/清空
+- 信号 / 槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
+- QSS：community/fluent/theme.qss（Fluent 主题，10.7KB）
 - Combo：SlideDown 开/反向关动画、全局动画速度 + 单控件豁免、胶囊滚动条、hover 高亮、无阴影 popup
-- 已验证：macOS arm64 与 Windows 10 x64，同一 commit，Qt 6.11.2
+- 已验证：macOS arm64 与 Windows 10 x64，Qt 6.11.2
 
 ## 要求
 
@@ -93,28 +97,27 @@ Q 前缀的控件/槽 facade（P0）已经实现：`QWidget` / `QLabel` / `QPush
 
 完整绑定计划见 **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)**（L1/L2/L3 分级、P0–P4 批次、工业模块）。当前状态见 **[docs/PLAN.md](docs/PLAN.md)**。
 
-### 阶段总览（当前：P1）
+### 阶段总览（当前：P2）
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | **P0** | 地基：C++ shim / FFI / 双平台 build / Q facade + 槽 / theme | ✅ 已完成 |
-| **P1** | 常用控件、对话框、窗口壳 | ▶ 当前 |
-| **P2** | 绘制 / 事件 / 动画 | ⬜ |
+| **P1** | 常用控件、对话框、窗口壳 | ✅ 已完成（0.0.1） |
+| **P2** | 绘制 / 事件 / 动画 | ▶ 当前 |
 | **P3** | 异步 / 线程 / 系统 | ⬜ |
 | **P4** | 工业模块 | ⬜ |
 
-- [x] 最小 Qt 6 Widgets C++ shim + Rust FFI
-- [x] 布局、核心控件、信号
-- [x] QSS 主题兼容（Fluent 主题，10KB QSS）
-- [x] Q 前缀控件/槽 facade + 闭包槽（P0，macOS arm64 + Windows x64 已验证）
-- [x] Combo 箭头、SlideDown 开/关动画、胶囊滚动条、hover 高亮（可关）
+- [x] P0：最小 Qt 6 Widgets C++ shim + FFI + Q facade + 闭包槽 + theme（macOS arm64 + Windows x64 已验证）
+- [x] P1：对话框、窗口壳、常用控件、文本/视图、值类型、QSettings/QShortcut（0.0.1 完成）
+- [x] API 文档站：GitHub Pages 中英双语
+- [ ] P2：绘制 / 事件 / 动画
 - [ ] 句柄注册表 + 安全所有权模型 / 线程感知信号
-- [ ] QSettings/QFileDialog/QMessageBox 等 QtCore/QtGui 值类型
-- [ ] Linux build 说明（Ubuntu VM 待验证）
+- [ ] Linux build 说明（Ubuntu VM 待验证；计划 0.1.0 之前）
 - [ ] 自定义绘制钩子（QPainter）
-- [ ] API 文档站
 
 所有文档：
+
+- [0.0.1 发布说明](docs/releases/v0.0.1.md)
 
 - [规划](docs/PLAN.md) · [绑定计划](docs/BINDING-PLAN.md) · [设计](docs/DESIGN.md) · [生成器](docs/GENERATOR.md) · [槽](docs/SLOTS.md)
 
