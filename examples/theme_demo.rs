@@ -75,6 +75,10 @@ fn main() {
     check.on_toggled(|b| println!("toggled: {b}"));
     cl.add_widget(&check);
 
+    let mut speed_check = QCheckBox::new("全局动画 2×");
+    speed_check.on_toggled(|on| Animation::set_speed(if on { 2.0 } else { 1.0 }));
+    cl.add_widget(&speed_check);
+
     let row2 = QHBoxLayout::new();
     row2.set_spacing(8);
     let mut combo = QComboBox::new();
@@ -83,6 +87,7 @@ fn main() {
     row2.add_widget(&combo);
     let mut anim_combo = QComboBox::new();
     for i in 1..=8 { anim_combo.add_item(&format!("向下延伸动画 {i}")); }
+    anim_combo.set_popup_max_visible_items(5);
     anim_combo.set_popup_animation(PopupAnimation::SlideDown);
     row2.add_widget(&anim_combo);
     let mut spin = QSpinBox::new(1, 600, 12);

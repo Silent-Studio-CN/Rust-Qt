@@ -352,3 +352,28 @@ impl QGridLayout {
     pub fn set_row_stretch(&self, row: i32, stretch: i32) -> &Self { ffi::grid_set_row_stretch(self.raw, row, stretch); self }
 }
 impl QLayoutLike for QGridLayout { fn layout_raw(&self) -> ffi::Layout { self.raw } }
+// ---------------------------------------------------------------------------
+// Global animation speed + combo popup extras
+// ---------------------------------------------------------------------------
+
+/// Global animation speed control.
+/// speed = 1.0 normal, 2.0 twice as fast (duration / 2), 0.5 half speed.
+pub struct Animation;
+impl Animation {
+    pub fn set_speed(speed: f32) { ffi::animation_set_speed(speed); }
+    pub fn duration(base_ms: i32) -> i32 { ffi::animation_duration_ms(base_ms) }
+}
+
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ScrollBarPolicy {
+    AsNeeded = 0,
+    AlwaysOff = 1,
+    AlwaysOn = 2,
+}
+
+impl QComboBox {
+    pub fn set_popup_max_visible_items(&mut self, n: i32) -> &mut Self { ffi::combo_set_max_visible_items(self.widget.raw, n); self }
+    pub fn set_popup_scrollbar_policy(&mut self, p: ScrollBarPolicy) -> &mut Self { ffi::combo_set_scrollbar_policy(self.widget.raw, p as i32); self }
+    pub fn set_use_global_animation(&mut self, on: bool) -> &mut Self { ffi::combo_set_use_global_animation(self.widget.raw, on); self }
+}

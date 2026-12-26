@@ -28,29 +28,51 @@
 #include <QColor>
 #include <cstdlib>
 #include <cstring>
+#include <cmath>
 
 using Cb = void (*)(void*);
+
+static double g_rq_animation_speed = 1.0;
+extern "C" void rq_animation_set_speed(double speed) {
+    if (!(speed > 0.0)) speed = 1.0;
+    if (speed < 0.05) speed = 0.05;
+    g_rq_animation_speed = speed;
+}
+extern "C" int rq_animation_duration_ms(int base_ms) {
+    int ms = (int)std::lround((double)base_ms / g_rq_animation_speed);
+    return ms < 1 ? 1 : ms;
+}
 
 class RustQComboBox : public QComboBox {
 public:
     void setPopupAnimation(bool on) { m_animatePopup = on; }
+    void setUseGlobalAnimation(bool on) { m_useGlobalAnimation = on; }
     void showPopup() override {
         QComboBox::showPopup();
-        if (!m_animatePopup) return;
         QWidget* pop = view() ? view()->window() : nullptr;
         if (!pop) return;
-        QRect r = pop->geometry();
-        if (r.height() <= 0) return;
-        pop->setGeometry(r.x(), r.y(), r.width(), 0);
-        auto* anim = new QPropertyAnimation(pop, "geometry", pop);
-        anim->setDuration(160);
-        anim->setStartValue(QRect(r.x(), r.y(), r.width(), 0));
-        anim->setEndValue(r);
-        anim->setEasingCurve(QEasingCurve::OutCubic);
-        anim->start(QAbstractAnimation::DeleteWhenStopped);
+        if (!(pop->windowFlags() & Qt::NoDropShadowWindowHint)) {
+            pop->setWindowFlag(Qt::NoDropShadowWindowHint, true);
+            pop->show();
+        }
+        if (!m_animatePopup) return;
+        int dur = m_useGlobalAnimation ? rq_animation_duration_ms(160) : 160;
+        QTimer::singleShot(0, pop, [pop, dur]() {
+            if (!pop->isVisible()) return;
+            QRect r = pop->geometry();
+            if (r.height() <= 0) return;
+            pop->setGeometry(r.x(), r.y(), r.width(), 0);
+            auto* anim = new QPropertyAnimation(pop, "geometry", pop);
+            anim->setDuration(dur);
+            anim->setStartValue(QRect(r.x(), r.y(), r.width(), 0));
+            anim->setEndValue(r);
+            anim->setEasingCurve(QEasingCurve::OutCubic);
+            anim->start(QAbstractAnimation::DeleteWhenStopped);
+        });
     }
 private:
     bool m_animatePopup = false;
+    bool m_useGlobalAnimation = true;
 };
 
 static inline QWidget* W(void* p) { return static_cast<QWidget*>(p); }
@@ -194,6 +216,14 @@ void rq_connect_spin_changed(void* w, Cb cb) {
 
 void* rq_combo_new() { return new RustQComboBox(); }
 void rq_combo_set_popup_animation(void* w, int on) { static_cast<RustQComboBox*>(w)->setPopupAnimation(on != 0); }
+void rq_combo_set_use_global_animation(void* w, int on) { static_cast<RustQComboBox*>(w)->setUseGlobalAnimation(on != 0); }
+void rq_combo_set_max_visible_items(void* w, int n) { static_cast<QComboBox*>(w)->setMaxVisibleItems(n); }
+void rq_combo_set_scrollbar_policy(void* w, int p) {
+    if (auto* v = static_cast<QComboBox*>(w)->view()) {
+        Qt::ScrollBarPolicy pol = p == 1 ? Qt::ScrollBarAlwaysOff : (p == 2 ? Qt::ScrollBarAlwaysOn : Qt::ScrollBarAsNeeded);
+        v->setVerticalScrollBarPolicy(pol);
+    }
+}
 void rq_combo_add_item(void* w, const char* text) { static_cast<QComboBox*>(w)->addItem(from_utf8(text)); }
 void rq_combo_clear(void* w) { static_cast<QComboBox*>(w)->clear(); }
 int rq_combo_count(void* w) { return static_cast<QComboBox*>(w)->count(); }

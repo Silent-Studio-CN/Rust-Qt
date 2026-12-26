@@ -88,7 +88,7 @@ QLineEdit, QSpinBox, QComboBox {
     selection-background-color: #B6D9F5;
 }
 QLineEdit:hover, QSpinBox:hover, QComboBox:hover { background: #FBFCFE; border-color: #C7CDD6; }
-QComboBox { padding-right: 24px; }
+QComboBox { padding-right: 24px; combobox-popup: 0; }
 QComboBox::drop-down { border: 0; border-left: 1px solid #EDF0F4; background: transparent; width: 24px; }
 QComboBox::drop-down:hover { background: #F2F6FA; border-top-right-radius: 4px; border-bottom-right-radius: 4px; }
 QComboBox::down-arrow { image: url("__ASSET_DIR__/chevron-down.svg"); width: 10px; height: 10px; }
@@ -182,3 +182,11 @@ QLabel#CoreChip[ready="false"] { background: #FDECEA; color: #B02A1A; border-col
 QStatusBar { background: transparent; color: #68707C; }
 QWidget:focus { outline: none; }
 QPushButton:focus, QToolButton:focus { outline: none; }
+/* Capsule scrollbars for combo popups */
+QComboBox QAbstractItemView QScrollBar:vertical { background: transparent; border: none; width: 8px; margin: 4px 2px 4px 0; }
+QComboBox QAbstractItemView QScrollBar::handle:vertical { background: #C3CBD6; border-radius: 4px; min-height: 28px; margin: 0 1px; }
+QComboBox QAbstractItemView QScrollBar::handle:vertical:hover { background: #A9B4C2; }
+QComboBox QAbstractItemView QScrollBar::add-line:vertical,
+QComboBox QAbstractItemView QScrollBar::sub-line:vertical { height: 0px; width: 0px; border: none; background: transparent; }
+QComboBox QAbstractItemView QScrollBar::add-page:vertical,
+QComboBox QAbstractItemView QScrollBar::sub-page:vertical { background: transparent; }
