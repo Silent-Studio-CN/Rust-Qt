@@ -1,52 +1,51 @@
-# Rust-Qt Plan — 2026-12-25
+# Rust-Qt Plan — 2026-12-26 (status update)
 
-## Snapshot
+## Snapshot (commit faf6a35)
 
-- Repo: https://github.com/Silent-Studio-CN/Rust-Qt (public, main, 3 commits)
-- Binding crate: 94 public functions; C++ shim ~202 lines / 95 exported C ABI functions
-- Covered: QApplication, QWidget, layouts, QLabel/QPushButton/QLineEdit/QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QFrame; 7 signal connections; timers; QSS
-- Verified: macOS arm64 + Qt 6.11.2 (smoke example)
-- WebTool 8.0 Rust-Qt demo exists in a separate directory and is the first consumer; it is paused while Rust-Qt itself is the focus.
-- Windows x64 test host: Windows 10 Pro 22H2, Rust 1.97.1 (x86_64-pc-windows-msvc), Qt 6.11.2 msvc2022_64, VS 18 Insiders MSVC 14.51, Win SDK 10.0.26100.0. WinRM is the test channel.
-- Windows build: **not wired yet** (build.rs is macOS-framework-only).
-
-See **[BINDING-PLAN.md](BINDING-PLAN.md)** for the per-class tiering (L1/L2/L3), P0–P4 batches, and industrial-module list.
-
-## Gaps
-
-1. build.rs only knows macOS frameworks; no Windows include/lib/LIBS or Linux path
-2. No Q-prefixed facade; public API is free functions with raw `*mut c_void` handles
-3. No slot registry for closures (`on_clicked(|| ...)`); no safe ownership/handle model
-4. No CI, no GitHub release, no per-platform packages
-5. No rq-gen; generator is docs-only
-6. Custom paint / event filters (needed for full WebTool parity: focus underline, etc.) not bound
+- Repo: https://github.com/Silent-Studio-CN/Rust-Qt
+- Code: src/lib.rs 256 lines · src/facade.rs 381 · cpp/qtshim.cpp 286
+- Public surface: 103 free FFI wrapper fns + 110 facade methods
+- Facade types: QApplication, QTimer, QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QVBoxLayout, QHBoxLayout, QGridLayout, Animation
+- Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed
+- QSS: examples/assets/theme.qss + Fluent theme; theme_demo is visual reference
+- Animation API: Animation::set_speed; PopupAnimation Instant/SlideDown; popup close reverse; per-widget set_use_global_animation
+- Combo: no-shadow popup (NoDropShadowWindowHint), combobox-popup:0 (list-style), capsule scrollbar, item:hover highlight + set_item_hover_effect, max visible/scrollbar policy, 200ms InOutCubic close
+- Verified: macOS arm64 Qt 6.11.2 + Windows 10 x64 Qt 6.11.2 msvc2022_64, both same commit and foreground session 1 on Windows
+- WebTool Rust-Qt demo is the first consumer, paused while Rust-Qt itself is the focus.
 
 ## Milestones
 
-### M0 — Dual-platform baseline (NOW)
-- OS-aware build.rs: macOS frameworks; Windows QT_DIR / msvc2022_64 includes + Qt6Core/Gui/Widgets/Svg.lib + DLL PATH
-- scripts/test-windows.ps1 (vcvars64 → set QT env → cargo build/run smoke); WinRM driver for the Windows host
-- Acceptance: `cargo run --example smoke` passes on macOS arm64 **and** Windows x64; document exact Qt/Rust versions
+### M0 — Dual-platform baseline — ✅ DONE (2026-12-26)
+- [x] OS-aware build.rs: macOS frameworks; Windows include + Qt6Core/Gui/Widgets/Svg.lib; Linux branch
+- [x] RUST_QT_DIR env support; /Zc:__cplusplus + /permissive- for MSVC
+- [x] Windows x64 smoke build + run; macOS arm64 smoke
+- [x] Windows interactive foreground: Task Scheduler Interactive token session 1
+- [x] user-verified: signal click → Rust callback → terminal clicked!
 
-### M1 — Qt-style facade + signals/slots
-- `QWidget` / `QLabel` / `QPushButton` / `QLineEdit` ... (Qt names, Qt method names, builder style)
-- Slot API: `on_clicked(slot)`, `on_text_edited(slot)`, `on_toggled(slot)` ... closures
-- Slot registry (thread-local) + Qt signal trampolines; public API no `unsafe`
-- Rewrite smoke with the facade; add `docs/SLOTS.md`
-- Acceptance: the README example compiles with no unsafe; signals fire on GUI thread
+### M1 — Qt-style facade + signals/slots — ✅ DONE (2026-12-26)
+- [x] Q-prefixed widget/layout classes and Qt-style method names
+- [x] closure slot registry + signal trampolines (thread-local, GUI thread)
+- [x] QApplication / QTimer facade, public API has no unsafe
+- [x] smoke rewritten with facade
+- [x] theme_demo + full theme.qss on both macOS/Windows
+- [x] combo popup: arrow, radius, shadow, hover, capsule scrollbar, open/close animation, global speed + opt-out
+- [x] user-verified visually on both platforms (M1 accepted: "两个都好了")
 
-### M2 — Coverage for WebTool parity (demand-driven)
-- QMessageBox/QFileDialog/QSettings, QPainter/event filters, QComboBox model/data, case priority
-- Keep adding only what the consumer needs
+### M2 — P1 common widgets / dialogs — ▶ NEXT (in progress)
+- QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
+- QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar
+- QFormLayout, QSplitter, QGroupBox, QRadioButton, QSlider, QProgressBar, QDialogButtonBox
+- QTextEdit/QTextBrowser, QListWidget/QTableWidget/QTreeWidget
+- value types: QColor/QFont/QPoint/QSize/QRect/QKeySequence
+- QSettings, QShortcut
 
 ### M3 — rq-gen (Qt 7/8/9 readiness)
-- Parse Qt metatypes JSON + libclang AST → model JSON → generate cpp/*.inc + generated Rust
-- Golden snapshot + compile-smoke matrix (Qt 6.8 LTS / 6.11 / 6.12)
-- Semantic layer stays hand-written
+- Qt metatypes JSON + libclang AST → model → generate cpp/*.inc + Rust
+- golden snapshot; Qt 6.8 LTS / 6.11 / 6.12 compile matrix
 
 ### M4 — Packaging / CI
-- GitHub Actions: macOS arm64 + Windows x64
-- Cargo crate primary; JQt-style per-platform release packets (dylib/dll/so + headers + licenses)
+- GitHub Actions macOS arm64 + Windows x64
+- Cargo crate primary; JQt-style per-platform release packets
 - LGPL dynamic-link compliance
 
 ## Working rules
@@ -54,11 +53,12 @@ See **[BINDING-PLAN.md](BINDING-PLAN.md)** for the per-class tiering (L1/L2/L3),
 - Every change gets a macOS run AND a Windows x64 run before it is "done".
 - Public API safe; `unsafe` stays inside the binding crate.
 - Qt APIs and naming first; Rust idioms only where they do not fight Qt.
-- Batch decisions in this plan; no per-Qt-version hand rewriting (rq-gen).
-- Feedback protocol: when user feedback is needed, launch the **same commit's same example on macOS and Windows x64 side-by-side**. Windows runs via Task Scheduler Interactive token in the HiteVision console session 1 — never offscreen/session 0.
+- Feedback protocol: same commit's same example on both systems side-by-side; Windows via Task Scheduler Interactive token session 1 — never offscreen.
+- WYSIWYG bounds: painted shape = layout box = hit box (no invisible B).
+- Qt QSS pitfalls: see DESIGN.md.
 
 ## Next three actions
 
-1. Fix build.rs for Windows (M0)
-2. Run smoke on Windows x64 through WinRM, record result
-3. Then start the Q-style facade + slots (M1)
+1. P1 slice 1: QDialog / QMessageBox / QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
+2. value types QColor/QFont/QPoint/QSize/QRect
+3. then continue P1 controls + QPainter/event in P2
