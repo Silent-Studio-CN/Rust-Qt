@@ -92,6 +92,8 @@ fn main() {
 
     win.set_layout(&root);
     win.show();
-    QTimer::single_shot(15000, QApplication::quit);
+    if let Ok(ms) = std::env::var("RUST_QT_DEMO_MS") {
+        if let Ok(ms) = ms.parse::<i32>() { QTimer::single_shot(ms, QApplication::quit); }
+    }
     QApplication::exec();
 }
