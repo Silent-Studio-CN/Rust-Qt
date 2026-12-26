@@ -53,30 +53,30 @@ WEBTOOL_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example smoke
 ## Example
 
 ```rust
-use rust_qt as qt;
-
-extern "C" fn clicked(_: *mut std::ffi::c_void) { println!("clicked!"); }
+use rust_qt::*;
 
 fn main() {
-    qt::app_init();
-    qt::app_set_style_sheet("QPushButton { border-radius: 4px; }");
+    QApplication::init();
+    QApplication::set_style("Fusion"); // one QStyle on every OS
+    QApplication::set_style_sheet("QPushButton { border-radius: 4px; }");
 
-    let win = qt::widget_new();
-    qt::widget_set_window_title(win, "Rust-Qt");
-    qt::widget_resize(win, 420, 220);
-    let root = qt::vbox_new();
+    let mut win = QWidget::new();
+    win.set_window_title("Rust-Qt");
+    win.resize(420, 220);
 
-    let btn = qt::button_new("Click me");
-    qt::connect_clicked(btn, Some(clicked));
-    qt::layout_add_widget(root, btn);
+    let root = QVBoxLayout::new();
+    let mut btn = QPushButton::new("Click me");
+    btn.on_clicked(|| println!("clicked!"));
+    root.add_widget(&btn);
 
-    qt::widget_set_layout(win, root);
-    qt::widget_show(win);
-    qt::app_exec();
+    win.set_layout(&root);
+    win.show();
+    QTimer::single_shot(1500, QApplication::quit);
+    QApplication::exec();
 }
 ```
 
-The Q-prefixed widget/slot facade is being added on top of the current FFI (see `docs/DESIGN.md`). The FFI layer underneath can already run the complete WebTool Rust-Qt window — including QSS theme, tabs, inputs and actions.
+The Q-prefixed widget/slot facade (M1) is implemented: `QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ... and closure slots such as `on_clicked(|| ...)` (see `docs/DESIGN.md`). The FFI layer underneath can already run the complete WebTool Rust-Qt window — including QSS theme, tabs, inputs and actions.
 
 ## Roadmap
 
@@ -85,8 +85,9 @@ See **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)** for the full binding plan (
 - [x] Minimal Qt 6 Widgets C++ shim + Rust FFI
 - [x] Layouts, core widgets, signals
 - [x] QSS theme compatibility (Fluent theme, 10 KB QSS)
-- [ ] Q-prefixed widget/slot facade and handle registry
-- [ ] Safe ownership model and signal/slot registration
+- [x] Q-prefixed widget/slot facade + closure slots (M1 — verified macOS arm64 + Windows x64)
+- [x] QSS theme compatibility incl. combo arrow and optional SlideDown popup animation
+- [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
 - [ ] QSettings/QFileDialog/QMessageBox and more QtCore/QtGui value types
 - [ ] Windows/Linux build instructions
 - [ ] Custom paint hooks (QPainter)
