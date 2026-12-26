@@ -10,6 +10,7 @@ pub use facade::*;
 pub type Widget = *mut c_void;
 pub type Layout = *mut c_void;
 pub type Cb = Option<extern "C" fn(*mut c_void)>;
+pub type Cb2 = Option<extern "C" fn(*mut c_void, *mut c_void)>;
 
 fn cs(s: &str) -> CString { CString::new(s).unwrap_or_else(|_| CString::new("").unwrap()) }
 
@@ -635,4 +636,79 @@ extern "C" {
     fn rq_clipboard_get_text() -> *mut c_char;
     fn rq_clipboard_clear();
     fn rq_clipboard_has_text() -> i32;
+}
+// ---------------------------------------------------------------------------
+// P2-1: custom paint + event hooks
+// ---------------------------------------------------------------------------
+
+pub fn widget_update(w: Widget) { unsafe { rq_widget_update(w) } }
+pub fn widget_set_mouse_tracking(w: Widget, on: bool) { unsafe { rq_widget_set_mouse_tracking(w, on as i32) } }
+pub fn widget_set_paint_hook(w: Widget, cb: Cb2) -> i32 { unsafe { rq_widget_set_paint_hook(w, cb) } }
+pub fn widget_install_event_hook(w: Widget, cb: Cb2) { unsafe { rq_widget_install_event_hook(w, cb) } }
+
+pub fn event_kind(ev: *mut c_void) -> i32 { unsafe { rq_event_kind(ev) } }
+pub fn mouse_event_x(ev: *mut c_void) -> f64 { unsafe { rq_mouse_event_x(ev) } }
+pub fn mouse_event_y(ev: *mut c_void) -> f64 { unsafe { rq_mouse_event_y(ev) } }
+pub fn mouse_event_button(ev: *mut c_void) -> i32 { unsafe { rq_mouse_event_button(ev) } }
+pub fn mouse_event_buttons(ev: *mut c_void) -> i32 { unsafe { rq_mouse_event_buttons(ev) } }
+pub fn event_modifiers(ev: *mut c_void) -> i32 { unsafe { rq_event_modifiers(ev) } }
+pub fn wheel_event_delta(ev: *mut c_void) -> i32 { unsafe { rq_wheel_event_delta(ev) } }
+pub fn wheel_event_x(ev: *mut c_void) -> f64 { unsafe { rq_wheel_event_x(ev) } }
+pub fn wheel_event_y(ev: *mut c_void) -> f64 { unsafe { rq_wheel_event_y(ev) } }
+pub fn key_event_key(ev: *mut c_void) -> i32 { unsafe { rq_key_event_key(ev) } }
+pub fn key_event_text(ev: *mut c_void) -> String { unsafe { take_string(rq_key_event_text(ev)) } }
+pub fn key_event_autorepeat(ev: *mut c_void) -> bool { unsafe { rq_key_event_autorepeat(ev) != 0 } }
+pub fn resize_event_width(ev: *mut c_void) -> i32 { unsafe { rq_resize_event_width(ev) } }
+pub fn resize_event_height(ev: *mut c_void) -> i32 { unsafe { rq_resize_event_height(ev) } }
+
+pub fn painter_set_antialiasing(p: *mut c_void, on: bool) { unsafe { rq_painter_set_antialiasing(p, on as i32) } }
+pub fn painter_save(p: *mut c_void) { unsafe { rq_painter_save(p) } }
+pub fn painter_restore(p: *mut c_void) { unsafe { rq_painter_restore(p) } }
+pub fn painter_set_pen_rgba(p: *mut c_void, rgba: u32, width: f64) { unsafe { rq_painter_set_pen_rgba(p, rgba, width) } }
+pub fn painter_set_brush_rgba(p: *mut c_void, rgba: u32) { unsafe { rq_painter_set_brush_rgba(p, rgba) } }
+pub fn painter_set_no_pen(p: *mut c_void) { unsafe { rq_painter_set_no_pen(p) } }
+pub fn painter_set_no_brush(p: *mut c_void) { unsafe { rq_painter_set_no_brush(p) } }
+pub fn painter_draw_line(p: *mut c_void, x1: f64, y1: f64, x2: f64, y2: f64) { unsafe { rq_painter_draw_line(p, x1, y1, x2, y2) } }
+pub fn painter_draw_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_painter_draw_rect(p, x, y, w, h) } }
+pub fn painter_draw_rounded_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64, rx: f64, ry: f64) { unsafe { rq_painter_draw_rounded_rect(p, x, y, w, h, rx, ry) } }
+pub fn painter_draw_ellipse(p: *mut c_void, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_painter_draw_ellipse(p, x, y, w, h) } }
+pub fn painter_draw_text(p: *mut c_void, x: f64, y: f64, t: &str) { unsafe { rq_painter_draw_text(p, x, y, cs(t).as_ptr()) } }
+pub fn painter_draw_text_center(p: *mut c_void, x: f64, y: f64, w: f64, h: f64, t: &str) { unsafe { rq_painter_draw_text_center(p, x, y, w, h, cs(t).as_ptr()) } }
+pub fn painter_draw_image(p: *mut c_void, path: &str, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_painter_draw_image(p, cs(path).as_ptr(), x, y, w, h) } }
+pub fn painter_set_opacity(p: *mut c_void, o: f64) { unsafe { rq_painter_set_opacity(p, o) } }
+
+extern "C" {
+    fn rq_widget_update(w: Widget);
+    fn rq_widget_set_mouse_tracking(w: Widget, on: i32);
+    fn rq_widget_set_paint_hook(w: Widget, cb: Cb2) -> i32;
+    fn rq_widget_install_event_hook(w: Widget, cb: Cb2);
+    fn rq_event_kind(ev: *mut c_void) -> i32;
+    fn rq_mouse_event_x(ev: *mut c_void) -> f64;
+    fn rq_mouse_event_y(ev: *mut c_void) -> f64;
+    fn rq_mouse_event_button(ev: *mut c_void) -> i32;
+    fn rq_mouse_event_buttons(ev: *mut c_void) -> i32;
+    fn rq_event_modifiers(ev: *mut c_void) -> i32;
+    fn rq_wheel_event_delta(ev: *mut c_void) -> i32;
+    fn rq_wheel_event_x(ev: *mut c_void) -> f64;
+    fn rq_wheel_event_y(ev: *mut c_void) -> f64;
+    fn rq_key_event_key(ev: *mut c_void) -> i32;
+    fn rq_key_event_text(ev: *mut c_void) -> *mut c_char;
+    fn rq_key_event_autorepeat(ev: *mut c_void) -> i32;
+    fn rq_resize_event_width(ev: *mut c_void) -> i32;
+    fn rq_resize_event_height(ev: *mut c_void) -> i32;
+    fn rq_painter_set_antialiasing(p: *mut c_void, on: i32);
+    fn rq_painter_save(p: *mut c_void);
+    fn rq_painter_restore(p: *mut c_void);
+    fn rq_painter_set_pen_rgba(p: *mut c_void, rgba: u32, width: f64);
+    fn rq_painter_set_brush_rgba(p: *mut c_void, rgba: u32);
+    fn rq_painter_set_no_pen(p: *mut c_void);
+    fn rq_painter_set_no_brush(p: *mut c_void);
+    fn rq_painter_draw_line(p: *mut c_void, x1: f64, y1: f64, x2: f64, y2: f64);
+    fn rq_painter_draw_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64);
+    fn rq_painter_draw_rounded_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64, rx: f64, ry: f64);
+    fn rq_painter_draw_ellipse(p: *mut c_void, x: f64, y: f64, w: f64, h: f64);
+    fn rq_painter_draw_text(p: *mut c_void, x: f64, y: f64, t: *const c_char);
+    fn rq_painter_draw_text_center(p: *mut c_void, x: f64, y: f64, w: f64, h: f64, t: *const c_char);
+    fn rq_painter_draw_image(p: *mut c_void, path: *const c_char, x: f64, y: f64, w: f64, h: f64);
+    fn rq_painter_set_opacity(p: *mut c_void, o: f64);
 }

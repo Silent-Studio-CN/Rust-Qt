@@ -52,6 +52,14 @@
 #include <QFontDialog>
 #include <QClipboard>
 #include <QDoubleSpinBox>
+#include <QPainter>
+#include <QPaintEvent>
+#include <QMouseEvent>
+#include <QKeyEvent>
+#include <QWheelEvent>
+#include <QResizeEvent>
+#include <QFocusEvent>
+#include <QImage>
 #include <QTimer>
 #include <QPropertyAnimation>
 #include <QStyle>
@@ -145,6 +153,63 @@ static char* to_utf8(const QString& s) {
 }
 static QString from_utf8(const char* s) { return QString::fromUtf8(s ? s : ""); }
 
+
+using Cb2 = void (*)(void*, void*);
+
+// RqWidget = QWidget + a paintEvent that calls a Rust callback with a QPainter.
+class RqWidget : public QWidget {
+public:
+    Cb2 paint_cb = nullptr;
+protected:
+    void paintEvent(QPaintEvent* e) override {
+        if (paint_cb) {
+            QPainter p(this);
+            paint_cb(this, &p);
+        } else {
+            QWidget::paintEvent(e);
+        }
+    }
+};
+
+static int rq_classify_event(QEvent* e) {
+    switch (e->type()) {
+    case QEvent::MouseButtonPress: return 1;
+    case QEvent::MouseButtonRelease: return 2;
+    case QEvent::MouseMove: return 3;
+    case QEvent::MouseButtonDblClick: return 4;
+    case QEvent::Wheel: return 5;
+    case QEvent::KeyPress: return 6;
+    case QEvent::KeyRelease: return 7;
+    case QEvent::FocusIn: return 8;
+    case QEvent::FocusOut: return 9;
+    case QEvent::Resize: return 10;
+    case QEvent::Enter: return 11;
+    case QEvent::Leave: return 12;
+    default: return 0;
+    }
+}
+
+class RqEventFilter : public QObject {
+public:
+    RqEventFilter(QWidget* target, Cb2 cb) : QObject(target), target_(target), cb_(cb) {}
+    bool eventFilter(QObject*, QEvent* e) override {
+        int kind = rq_classify_event(e);
+        if (kind == 0) return false;
+        if (cb_) cb_(target_, e);
+        switch (kind) {
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 11: case 12:
+            target_->update();
+            break;
+        default: break;
+        }
+        return false;
+    }
+private:
+    QWidget* target_;
+    Cb2 cb_;
+};
+
+
 extern "C" {
 
 void rq_app_init() {
@@ -168,7 +233,7 @@ void rq_timer_single_shot(int ms, Cb cb, void* ctx) {
     QTimer::singleShot(ms, qApp, [cb, ctx]() { if (cb) cb(ctx); });
 }
 
-void* rq_widget_new() { return new QWidget(); }
+void* rq_widget_new() { return new RqWidget(); }
 void rq_widget_show(void* w) { W(w)->show(); }
 void rq_widget_hide(void* w) { W(w)->hide(); }
 void rq_widget_resize(void* w, int ww, int hh) { W(w)->resize(ww, hh); }
@@ -651,4 +716,57 @@ int rq_font_dialog_get_font(void* parent, const char* title, const char* init_fa
 char* rq_clipboard_get_text() { return to_utf8(QApplication::clipboard()->text()); }
 void rq_clipboard_clear() { QApplication::clipboard()->clear(); }
 int rq_clipboard_has_text() { return QApplication::clipboard()->text().isEmpty() ? 0 : 1; }
+
+// ---------------------------------------------------------------------------
+// P2-1: custom paint + event hooks
+// ---------------------------------------------------------------------------
+
+void rq_widget_update(void* w) { W(w)->update(); }
+void rq_widget_set_mouse_tracking(void* w, int on) { W(w)->setMouseTracking(on != 0); }
+int rq_widget_set_paint_hook(void* w, Cb2 cb) {
+    RqWidget* rw = dynamic_cast<RqWidget*>(W(w));
+    if (!rw) return 0;
+    rw->paint_cb = cb;
+    rw->update();
+    return 1;
+}
+void rq_widget_install_event_hook(void* w, Cb2 cb) {
+    RqEventFilter* f = new RqEventFilter(W(w), cb);
+    W(w)->installEventFilter(f);
+}
+
+int rq_event_kind(void* ev) { return rq_classify_event(static_cast<QEvent*>(ev)); }
+double rq_mouse_event_x(void* ev) { return static_cast<QMouseEvent*>(ev)->position().x(); }
+double rq_mouse_event_y(void* ev) { return static_cast<QMouseEvent*>(ev)->position().y(); }
+int rq_mouse_event_button(void* ev) { return (int)static_cast<QMouseEvent*>(ev)->button(); }
+int rq_mouse_event_buttons(void* ev) { return (int)static_cast<QMouseEvent*>(ev)->buttons(); }
+int rq_event_modifiers(void* ev) { return (int)static_cast<QInputEvent*>(ev)->modifiers(); }
+int rq_wheel_event_delta(void* ev) { return static_cast<QWheelEvent*>(ev)->angleDelta().y(); }
+double rq_wheel_event_x(void* ev) { return static_cast<QWheelEvent*>(ev)->position().x(); }
+double rq_wheel_event_y(void* ev) { return static_cast<QWheelEvent*>(ev)->position().y(); }
+int rq_key_event_key(void* ev) { return static_cast<QKeyEvent*>(ev)->key(); }
+char* rq_key_event_text(void* ev) { return to_utf8(static_cast<QKeyEvent*>(ev)->text()); }
+int rq_key_event_autorepeat(void* ev) { return static_cast<QKeyEvent*>(ev)->isAutoRepeat() ? 1 : 0; }
+int rq_resize_event_width(void* ev) { return static_cast<QResizeEvent*>(ev)->size().width(); }
+int rq_resize_event_height(void* ev) { return static_cast<QResizeEvent*>(ev)->size().height(); }
+
+void rq_painter_set_antialiasing(void* p, int on) { static_cast<QPainter*>(p)->setRenderHint(QPainter::Antialiasing, on != 0); }
+void rq_painter_save(void* p) { static_cast<QPainter*>(p)->save(); }
+void rq_painter_restore(void* p) { static_cast<QPainter*>(p)->restore(); }
+void rq_painter_set_pen_rgba(void* p, unsigned int rgba, double width) {
+    QPen pen(QColor::fromRgba((QRgb)rgba)); pen.setWidthF(width); static_cast<QPainter*>(p)->setPen(pen);
+}
+void rq_painter_set_brush_rgba(void* p, unsigned int rgba) { static_cast<QPainter*>(p)->setBrush(QBrush(QColor::fromRgba((QRgb)rgba))); }
+void rq_painter_set_no_pen(void* p) { static_cast<QPainter*>(p)->setPen(Qt::NoPen); }
+void rq_painter_set_no_brush(void* p) { static_cast<QPainter*>(p)->setBrush(Qt::NoBrush); }
+void rq_painter_draw_line(void* p, double x1, double y1, double x2, double y2) { static_cast<QPainter*>(p)->drawLine(QPointF(x1,y1), QPointF(x2,y2)); }
+void rq_painter_draw_rect(void* p, double x, double y, double w, double h) { static_cast<QPainter*>(p)->drawRect(QRectF(x,y,w,h)); }
+void rq_painter_draw_rounded_rect(void* p, double x, double y, double w, double h, double rx, double ry) { static_cast<QPainter*>(p)->drawRoundedRect(QRectF(x,y,w,h), rx, ry); }
+void rq_painter_draw_ellipse(void* p, double x, double y, double w, double h) { static_cast<QPainter*>(p)->drawEllipse(QRectF(x,y,w,h)); }
+void rq_painter_draw_text(void* p, double x, double y, const char* t) { static_cast<QPainter*>(p)->drawText(QPointF(x,y), from_utf8(t)); }
+void rq_painter_draw_text_center(void* p, double x, double y, double w, double h, const char* t) { static_cast<QPainter*>(p)->drawText(QRectF(x,y,w,h), Qt::AlignCenter, from_utf8(t)); }
+void rq_painter_draw_image(void* p, const char* path, double x, double y, double w, double h) {
+    QImage img(from_utf8(path)); if (!img.isNull()) static_cast<QPainter*>(p)->drawImage(QRectF(x,y,w,h), img);
+}
+void rq_painter_set_opacity(void* p, double o) { static_cast<QPainter*>(p)->setOpacity(o); }
 }

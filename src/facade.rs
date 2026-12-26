@@ -7,6 +7,7 @@
 use crate as ffi;
 use std::cell::RefCell;
 use std::collections::HashMap;
+use std::collections::HashSet;
 use std::ffi::c_void;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
@@ -966,4 +967,176 @@ impl QApplication {
     pub fn clipboard_text() -> String { ffi::clipboard_get_text() }
     pub fn clipboard_clear() { ffi::clipboard_clear(); }
     pub fn clipboard_has_text() -> bool { ffi::clipboard_has_text() }
+}
+
+// ---------------------------------------------------------------------------
+// P2-1: custom paint + event hooks
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct MouseEvent { pub x: f64, pub y: f64, pub button: i32, pub buttons: i32, pub modifiers: i32 }
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct WheelEvent { pub x: f64, pub y: f64, pub delta: i32, pub modifiers: i32 }
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct KeyEvent { pub key: i32, pub text: String, pub modifiers: i32, pub auto_repeat: bool }
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct ResizeEvent { pub width: i32, pub height: i32 }
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QPen { pub color: QColor, pub width: i32 }
+impl QPen {
+    pub fn new(color: QColor) -> Self { Self { color, width: 1 } }
+    pub fn width(mut self, w: f32) -> Self { self.width = (w * 100.0).round() as i32; self }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QBrush { pub color: QColor }
+impl QBrush { pub fn solid(color: QColor) -> Self { Self { color } } }
+
+impl QColor {
+    pub fn argb(&self) -> u32 { ((self.a as u32) << 24) | ((self.r as u32) << 16) | ((self.g as u32) << 8) | (self.b as u32) }
+    pub fn from_argb(v: u32) -> Self { Self { r: ((v >> 16) & 0xff) as u8, g: ((v >> 8) & 0xff) as u8, b: (v & 0xff) as u8, a: ((v >> 24) & 0xff) as u8 } }
+}
+
+pub struct QPainter { raw: *mut c_void }
+impl QPainter {
+    pub fn set_antialiasing(&self, on: bool) -> &Self { ffi::painter_set_antialiasing(self.raw, on); self }
+    pub fn save(&self) -> &Self { ffi::painter_save(self.raw); self }
+    pub fn restore(&self) -> &Self { ffi::painter_restore(self.raw); self }
+    pub fn set_pen(&self, pen: &QPen) -> &Self { ffi::painter_set_pen_rgba(self.raw, pen.color.argb(), pen.width as f64 / 100.0); self }
+    pub fn set_brush(&self, brush: &QBrush) -> &Self { ffi::painter_set_brush_rgba(self.raw, brush.color.argb()); self }
+    pub fn set_no_pen(&self) -> &Self { ffi::painter_set_no_pen(self.raw); self }
+    pub fn set_no_brush(&self) -> &Self { ffi::painter_set_no_brush(self.raw); self }
+    pub fn draw_line(&self, x1: f64, y1: f64, x2: f64, y2: f64) -> &Self { ffi::painter_draw_line(self.raw, x1, y1, x2, y2); self }
+    pub fn draw_rect(&self, r: &QRect) -> &Self { ffi::painter_draw_rect(self.raw, r.x as f64, r.y as f64, r.width as f64, r.height as f64); self }
+    pub fn draw_rounded_rect(&self, r: &QRect, radius: f64) -> &Self {
+        ffi::painter_draw_rounded_rect(self.raw, r.x as f64, r.y as f64, r.width as f64, r.height as f64, radius, radius); self
+    }
+    pub fn draw_ellipse(&self, r: &QRect) -> &Self { ffi::painter_draw_ellipse(self.raw, r.x as f64, r.y as f64, r.width as f64, r.height as f64); self }
+    pub fn draw_text(&self, x: f64, y: f64, t: &str) -> &Self { ffi::painter_draw_text(self.raw, x, y, t); self }
+    pub fn draw_text_center(&self, r: &QRect, t: &str) -> &Self { ffi::painter_draw_text_center(self.raw, r.x as f64, r.y as f64, r.width as f64, r.height as f64, t); self }
+    pub fn draw_image(&self, path: &str, r: &QRect) -> &Self { ffi::painter_draw_image(self.raw, path, r.x as f64, r.y as f64, r.width as f64, r.height as f64); self }
+    pub fn set_opacity(&self, o: f64) -> &Self { ffi::painter_set_opacity(self.raw, o); self }
+}
+
+#[derive(Default)]
+struct WidgetEventSlots {
+    mouse_press: Vec<Rc<dyn Fn(MouseEvent)>>,
+    mouse_release: Vec<Rc<dyn Fn(MouseEvent)>>,
+    mouse_move: Vec<Rc<dyn Fn(MouseEvent)>>,
+    double_click: Vec<Rc<dyn Fn(MouseEvent)>>,
+    wheel: Vec<Rc<dyn Fn(WheelEvent)>>,
+    key_press: Vec<Rc<dyn Fn(KeyEvent)>>,
+    key_release: Vec<Rc<dyn Fn(KeyEvent)>>,
+    focus_in: Vec<Rc<dyn Fn()>>,
+    focus_out: Vec<Rc<dyn Fn()>>,
+    resize: Vec<Rc<dyn Fn(ResizeEvent)>>,
+    enter: Vec<Rc<dyn Fn()>>,
+    leave: Vec<Rc<dyn Fn()>>,
+}
+
+thread_local! {
+    static PAINT_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(&QPainter)>>>> = RefCell::new(HashMap::new());
+    static EVENT_SLOTS: RefCell<HashMap<usize, WidgetEventSlots>> = RefCell::new(HashMap::new());
+    static EVENT_HOOKED: RefCell<HashSet<usize>> = RefCell::new(HashSet::new());
+}
+
+extern "C" fn paint_trampoline(w: *mut c_void, painter: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(&QPainter)>> = PAINT_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let p = QPainter { raw: painter };
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(&p))); }
+}
+
+extern "C" fn event_trampoline(w: *mut c_void, ev: *mut c_void) {
+    let key = w as usize;
+    let kind = ffi::event_kind(ev);
+    if kind == 1 || kind == 2 || kind == 3 || kind == 4 {
+        let me = MouseEvent { x: ffi::mouse_event_x(ev), y: ffi::mouse_event_y(ev), button: ffi::mouse_event_button(ev), buttons: ffi::mouse_event_buttons(ev), modifiers: ffi::event_modifiers(ev) };
+        let slots: Vec<Rc<dyn Fn(MouseEvent)>> = EVENT_SLOTS.with(|m| {
+            let m = m.borrow();
+            match m.get(&key) {
+                Some(s) => match kind { 1 => s.mouse_press.clone(), 2 => s.mouse_release.clone(), 3 => s.mouse_move.clone(), _ => s.double_click.clone() },
+                None => Vec::new(),
+            }
+        });
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(me.clone()))); }
+    } else if kind == 5 {
+        let we = WheelEvent { x: ffi::wheel_event_x(ev), y: ffi::wheel_event_y(ev), delta: ffi::wheel_event_delta(ev), modifiers: ffi::event_modifiers(ev) };
+        let slots: Vec<Rc<dyn Fn(WheelEvent)>> = EVENT_SLOTS.with(|m| m.borrow().get(&key).map(|s| s.wheel.clone()).unwrap_or_default());
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(we.clone()))); }
+    } else if kind == 6 || kind == 7 {
+        let ke = KeyEvent { key: ffi::key_event_key(ev), text: ffi::key_event_text(ev), modifiers: ffi::event_modifiers(ev), auto_repeat: ffi::key_event_autorepeat(ev) };
+        let slots: Vec<Rc<dyn Fn(KeyEvent)>> = EVENT_SLOTS.with(|m| {
+            let m = m.borrow();
+            match m.get(&key) { Some(s) => if kind == 6 { s.key_press.clone() } else { s.key_release.clone() }, None => Vec::new() }
+        });
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(ke.clone()))); }
+    } else if kind == 8 || kind == 9 {
+        let slots: Vec<Rc<dyn Fn()>> = EVENT_SLOTS.with(|m| {
+            let m = m.borrow();
+            match m.get(&key) { Some(s) => if kind == 8 { s.focus_in.clone() } else { s.focus_out.clone() }, None => Vec::new() }
+        });
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+    } else if kind == 10 {
+        let re = ResizeEvent { width: ffi::resize_event_width(ev), height: ffi::resize_event_height(ev) };
+        let slots: Vec<Rc<dyn Fn(ResizeEvent)>> = EVENT_SLOTS.with(|m| m.borrow().get(&key).map(|s| s.resize.clone()).unwrap_or_default());
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(re.clone()))); }
+    } else if kind == 11 || kind == 12 {
+        let slots: Vec<Rc<dyn Fn()>> = EVENT_SLOTS.with(|m| {
+            let m = m.borrow();
+            match m.get(&key) { Some(s) => if kind == 11 { s.enter.clone() } else { s.leave.clone() }, None => Vec::new() }
+        });
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+    }
+}
+
+fn ensure_event_hook(key: usize) {
+    let new = EVENT_HOOKED.with(|s| s.borrow_mut().insert(key));
+    if new { ffi::widget_install_event_hook(key as *mut c_void, Some(event_trampoline)); }
+}
+
+impl QWidget {
+    pub fn update(&self) -> &Self { ffi::widget_update(self.raw); self }
+    pub fn set_mouse_tracking(&mut self, on: bool) -> &mut Self { ffi::widget_set_mouse_tracking(self.raw, on); self }
+    pub fn on_paint<F: Fn(&QPainter) + 'static>(&self, slot: F) {
+        if ffi::widget_set_paint_hook(self.raw, Some(paint_trampoline)) == 0 { panic!("on_paint is only supported on QWidget::new() (RqWidget)"); }
+        PAINT_SLOTS.with(|m| m.borrow_mut().entry(self.raw as usize).or_default().push(Rc::new(slot)));
+    }
+    pub fn on_mouse_press<F: Fn(MouseEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().mouse_press.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_mouse_release<F: Fn(MouseEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().mouse_release.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_mouse_move<F: Fn(MouseEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().mouse_move.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_double_click<F: Fn(MouseEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().double_click.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_wheel<F: Fn(WheelEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().wheel.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_key_press<F: Fn(KeyEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().key_press.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_key_release<F: Fn(KeyEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().key_release.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_focus_in<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().focus_in.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_focus_out<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().focus_out.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_resize<F: Fn(ResizeEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().resize.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_enter<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().enter.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_leave<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().leave.push(Rc::new(slot))); ensure_event_hook(key);
+    }
 }
