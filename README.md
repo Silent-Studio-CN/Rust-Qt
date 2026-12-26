@@ -18,6 +18,7 @@ Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一�
 
 ## 下载
 
+- crates.io：[rust-qt 0.0.1](https://crates.io/crates/rust-qt)（`cargo add rust-qt@0.0.1`）
 - [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1)
 - **中国大陆下载（蓝奏云，备用）**：[macOS arm64](https://silentstudio.lanzouu.com/iG2Kg4kv361g) · [Windows x64](https://silentstudio.lanzouu.com/ij9PT4kv37yf)（密码：`rustqt`）
 

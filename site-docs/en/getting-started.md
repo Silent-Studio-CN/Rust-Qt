@@ -13,14 +13,20 @@
 
 ## As a dependency
 
-Rust-Qt is not on crates.io yet. Use a git dependency:
+## As a dependency
+
+```bash
+cargo add rust-qt@0.0.1
+```
+
+or in Cargo.toml:
 
 ```toml
 [dependencies]
-rust-qt = { git = "https://github.com/Silent-Studio-CN/Rust-Qt" }
+rust-qt = "0.0.1"
 ```
 
-For local development after cloning: `rust-qt = { path = "../Rust-Qt" }`.
+Source / local development can still use a git or path dependency.
 
 ## Point to Qt
 

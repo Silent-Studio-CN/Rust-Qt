@@ -13,14 +13,20 @@
 
 ## 作为依赖
 
-Rust-Qt 还没发 crates.io，用 git dependency：
+## 作为依赖
+
+```bash
+cargo add rust-qt@0.0.1
+```
+
+或在 Cargo.toml：
 
 ```toml
 [dependencies]
-rust-qt = { git = "https://github.com/Silent-Studio-CN/Rust-Qt" }
+rust-qt = "0.0.1"
 ```
 
-或在 clone 后本地开发：`rust-qt = { path = "../Rust-Qt" }`。
+源码 / 本地开发也可用 git 或 path 依赖。
 
 ## 设置 Qt 路径
 
