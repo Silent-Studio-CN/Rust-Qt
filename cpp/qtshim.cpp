@@ -59,6 +59,9 @@
 #include <QResizeEvent>
 #include <QFocusEvent>
 #include <QImage>
+#include <QPainterPath>
+#include <QLinearGradient>
+#include <QGraphicsOpacityEffect>
 #include <QTimer>
 #include <QPropertyAnimation>
 #include <QStyle>
@@ -789,4 +792,37 @@ void rq_connect_property_animation_finished(void* a, Cb cb) {
     QPropertyAnimation* an = static_cast<QPropertyAnimation*>(a);
     QObject::connect(an, &QPropertyAnimation::finished, an, [a, cb]() { if (cb) cb(a); });
 }
+
+// ---------------------------------------------------------------------------
+// P2-3: QPainterPath, QLinearGradient, focus policy, opacity effect
+// ---------------------------------------------------------------------------
+
+void* rq_path_new() { return new QPainterPath(); }
+void rq_path_delete(void* p) { delete static_cast<QPainterPath*>(p); }
+void rq_path_move_to(void* p, double x, double y) { static_cast<QPainterPath*>(p)->moveTo(x, y); }
+void rq_path_line_to(void* p, double x, double y) { static_cast<QPainterPath*>(p)->lineTo(x, y); }
+void rq_path_quad_to(void* p, double cx, double cy, double x, double y) { static_cast<QPainterPath*>(p)->quadTo(cx, cy, x, y); }
+void rq_path_cubic_to(void* p, double c1x, double c1y, double c2x, double c2y, double x, double y) { static_cast<QPainterPath*>(p)->cubicTo(c1x, c1y, c2x, c2y, x, y); }
+void rq_path_close(void* p) { static_cast<QPainterPath*>(p)->closeSubpath(); }
+void rq_path_add_rect(void* p, double x, double y, double w, double h) { static_cast<QPainterPath*>(p)->addRect(QRectF(x,y,w,h)); }
+void rq_path_add_rounded_rect(void* p, double x, double y, double w, double h, double rx, double ry) { static_cast<QPainterPath*>(p)->addRoundedRect(QRectF(x,y,w,h), rx, ry); }
+void rq_path_add_ellipse(void* p, double x, double y, double w, double h) { static_cast<QPainterPath*>(p)->addEllipse(QRectF(x,y,w,h)); }
+
+void* rq_linear_gradient_new(double x1, double y1, double x2, double y2) { return new QLinearGradient(x1, y1, x2, y2); }
+void rq_linear_gradient_set_color_at(void* g, double pos, unsigned int rgba) { static_cast<QLinearGradient*>(g)->setColorAt(pos, QColor::fromRgba((QRgb)rgba)); }
+void rq_linear_gradient_delete(void* g) { delete static_cast<QLinearGradient*>(g); }
+
+void rq_painter_set_brush_gradient(void* p, void* g) { static_cast<QPainter*>(p)->setBrush(QBrush(*static_cast<QLinearGradient*>(g))); }
+void rq_painter_draw_path(void* p, void* path) { static_cast<QPainter*>(p)->drawPath(*static_cast<QPainterPath*>(path)); }
+void rq_painter_fill_path(void* p, void* path) { QPainter* pt = static_cast<QPainter*>(p); pt->fillPath(*static_cast<QPainterPath*>(path), pt->brush()); }
+
+void rq_widget_set_focus_policy(void* w, int p) { W(w)->setFocusPolicy(static_cast<Qt::FocusPolicy>(p)); }
+void rq_widget_set_focus(void* w) { W(w)->setFocus(); }
+int rq_widget_has_focus(void* w) { return W(w)->hasFocus() ? 1 : 0; }
+void rq_widget_set_opacity_effect(void* w, double o) {
+    QGraphicsOpacityEffect* e = new QGraphicsOpacityEffect(W(w));
+    e->setOpacity(o);
+    W(w)->setGraphicsEffect(e);
+}
+void rq_widget_clear_opacity_effect(void* w) { W(w)->setGraphicsEffect(nullptr); }
 }
