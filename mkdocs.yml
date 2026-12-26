@@ -1,0 +1,74 @@
+site_name: Rust-Qt 文档
+site_description: Rust-Qt — Qt 6 Widgets 的 Rust 绑定，使用手册
+site_url: https://silent-studio-cn.github.io/Rust-Qt/
+repo_url: https://github.com/Silent-Studio-CN/Rust-Qt
+repo_name: Silent-Studio-CN/Rust-Qt
+docs_dir: site-docs/zh
+site_dir: site
+use_directory_urls: true
+
+theme:
+  name: material
+  language: zh
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: 切换到深色模式
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: 切换到浅色模式
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - navigation.path
+    - toc.follow
+    - content.code.copy
+    - content.code.annotate
+    - search.suggest
+    - search.highlight
+
+extra:
+  alternate:
+    - name: 简体中文
+      link: /Rust-Qt/
+      lang: zh
+    - name: English
+      link: /Rust-Qt/en/
+      lang: en
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - 首页: index.md
+  - 开始:
+      - 安装与第一个窗口: getting-started.md
+      - 核心概念: concepts.md
+  - 使用指南:
+      - 控件: widgets.md
+      - 布局: layouts.md
+      - 信号与槽: signals-slots.md
+      - 样式与 QSS: styling.md
+      - QComboBox 下拉菜单: combo.md
+  - 参考:
+      - API Reference: api.md
+      - FAQ: faq.md
+  - 开发:
+      - 规划: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/PLAN.md
+      - 绑定计划: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/BINDING-PLAN.md
+      - 设计: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/DESIGN.md
+      - 生成器: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/GENERATOR.md
+      - 槽模型: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/SLOTS.md

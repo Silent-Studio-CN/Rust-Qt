@@ -1,0 +1,74 @@
+site_name: Rust-Qt Documentation
+site_description: Rust-Qt — Rust bindings for Qt 6 Widgets
+site_url: https://silent-studio-cn.github.io/Rust-Qt/en/
+repo_url: https://github.com/Silent-Studio-CN/Rust-Qt
+repo_name: Silent-Studio-CN/Rust-Qt
+docs_dir: site-docs/en
+site_dir: site/en
+use_directory_urls: true
+
+theme:
+  name: material
+  language: en
+  palette:
+    - scheme: default
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - scheme: slate
+      primary: teal
+      accent: teal
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+  features:
+    - navigation.sections
+    - navigation.expand
+    - navigation.top
+    - navigation.footer
+    - navigation.path
+    - toc.follow
+    - content.code.copy
+    - content.code.annotate
+    - search.suggest
+    - search.highlight
+
+extra:
+  alternate:
+    - name: 简体中文
+      link: /Rust-Qt/
+      lang: zh
+    - name: English
+      link: /Rust-Qt/en/
+      lang: en
+
+markdown_extensions:
+  - admonition
+  - pymdownx.details
+  - pymdownx.superfences
+  - tables
+  - toc:
+      permalink: true
+
+nav:
+  - Home: index.md
+  - Start:
+      - Getting started: getting-started.md
+      - Core concepts: concepts.md
+  - Guide:
+      - Widgets: widgets.md
+      - Layouts: layouts.md
+      - Signals and slots: signals-slots.md
+      - Styling and QSS: styling.md
+      - QComboBox popup: combo.md
+  - Reference:
+      - API Reference: api.md
+      - FAQ: faq.md
+  - Development:
+      - Plan: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/PLAN.en.md
+      - Binding plan: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/BINDING-PLAN.en.md
+      - Design: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/DESIGN.en.md
+      - Generator: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/GENERATOR.en.md
+      - Slots: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/SLOTS.en.md

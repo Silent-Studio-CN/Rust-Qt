@@ -1,0 +1,136 @@
+# API Reference
+
+> [简体中文](/Rust-Qt/api/) · [Back to index](index.md)
+
+All public methods of the current **0.1** facade (110 methods in `src/facade.rs`). Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
+
+> Source: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
+
+## QApplication
+
+[Qt docs](https://doc.qt.io/qt-6/qapplication.html)
+
+| Method | Notes |
+|---|---|
+| `QApplication::init()` | initialize QApplication (first, once) |
+| `QApplication::exec() -> i32` | enter the event loop |
+| `QApplication::quit()` | quit the event loop |
+| `set_application_name(&str)` / `set_organization_name(&str)` | application names |
+| `set_style(&str)` | e.g. "Fusion" |
+| `set_style_sheet(&str)` | app-wide QSS |
+| `set_window_icon(&str)` | window icon path |
+| `clipboard_set_text(&str)` | set clipboard text |
+
+## QTimer
+
+[Qt docs](https://doc.qt.io/qt-6/qtimer.html)
+
+| Method | Notes |
+|---|---|
+| `QTimer::single_shot(ms: i32, f: FnOnce() + 'static)` | delayed callback once, GUI thread |
+
+## QWidget
+
+[Qt docs](https://doc.qt.io/qt-6/qwidget.html)
+
+| Method | Notes |
+|---|---|
+| `QWidget::new()` | new top-level/container widget |
+| `set_object_name(&str)` | QSS #object name (returns &mut Self) |
+| `set_style_sheet(&str)` / `set_window_title(&str)` | QSS / window title |
+| `resize(w,h)` / `move_to(x,y)` | size / position |
+| `set_enabled(bool)` | enable/disable |
+| `set_fixed_width(i32)` / `set_fixed_height` / `set_min_width` / `set_min_height` / `set_max_width` | size constraints |
+| `set_tooltip(&str)` | tooltip |
+| `set_property_bool(name, bool)` | dynamic QSS property |
+| `show()` / `hide()` | show / hide |
+| `set_layout(&layout)` | set layout (any QLayoutLike) |
+
+## QLabel
+
+[Qt docs](https://doc.qt.io/qt-6/qlabel.html)
+
+`new(text)` · `set_text(&str)` · `text() -> String` · `set_word_wrap(bool)` · `set_alignment_center(bool)` · `set_pixmap(path, w, h)`
+
+## QPushButton
+
+[Qt docs](https://doc.qt.io/qt-6/qpushbutton.html)
+
+`new(text)` · `set_text(&str)` · `set_icon(path, size)` · `on_clicked(Fn())`
+
+## QLineEdit
+
+[Qt docs](https://doc.qt.io/qt-6/qlineedit.html)
+
+`new()` · `set_text(&str)` · `text() -> String` · `set_placeholder_text(&str)` · `select_all()` · `clear()` · `on_text_edited(Fn(&str))` · `on_text_changed(Fn(&str))`
+
+## QPlainTextEdit
+
+[Qt docs](https://doc.qt.io/qt-6/qplaintextedit.html)
+
+`new()` · `set_plain_text(&str)` · `append_plain_text(&str)` · `to_plain_text() -> String` · `set_read_only(bool)` · `set_max_block_count(i32)` · `scroll_to_bottom()`
+
+## QCheckBox
+
+[Qt docs](https://doc.qt.io/qt-6/qcheckbox.html)
+
+`new(text)` · `is_checked() -> bool` · `set_checked(bool)` · `set_text(&str)` · `on_toggled(Fn(bool))`
+
+## QSpinBox
+
+[Qt docs](https://doc.qt.io/qt-6/qspinbox.html)
+
+`new(lo, hi, value)` · `value() -> i32` · `set_value(i32)` · `on_value_changed(Fn(i32))`
+
+## QComboBox
+
+[Qt docs](https://doc.qt.io/qt-6/qcombobox.html) · [guide](combo.md)
+
+`new()` · `add_item(&str)` · `clear()` · `count()` · `current_index()` · `set_current_index(i32)` · `current_text()` · `set_editable(bool)` · `on_current_index_changed(Fn(i32))`
+
+Rust-Qt extensions:
+
+`set_popup_animation(PopupAnimation)` · `set_popup_close_animation(PopupAnimation)` · `set_use_global_animation(bool)` · `set_item_hover_effect(bool)` · `set_popup_max_visible_items(i32)` · `set_popup_scrollbar_policy(ScrollBarPolicy)`
+
+## QTabWidget
+
+[Qt docs](https://doc.qt.io/qt-6/qtabwidget.html)
+
+`new()` · `add_tab(&QWidget, title) -> i32` · `current_index()` · `set_current_index(i32)` · `on_current_changed(Fn(i32))`
+
+## QStackedWidget
+
+[Qt docs](https://doc.qt.io/qt-6/qstackedwidget.html)
+
+`new()` · `add_widget(&QWidget) -> i32` · `set_current_index(i32)` · `current_index()`
+
+## QScrollArea
+
+[Qt docs](https://doc.qt.io/qt-6/qscrollarea.html)
+
+`new()` · `set_widget(&QWidget)`
+
+## QFrame
+
+[Qt docs](https://doc.qt.io/qt-6/qframe.html)
+
+`new()` (borderless; use set_object_name("Card") with QSS for a card)
+
+## Layouts
+
+`QVBoxLayout` · `QHBoxLayout` · `QGridLayout`
+
+Common: `new()` · `set_margins(l, t, r, b)` · `set_spacing(s)` · `add_widget(&QWidget)` · `add_layout(&L)` · `add_stretch()` · `add_spacing(s)`
+QGridLayout extras: `add_widget(w, row, col, row_span, col_span)` · `set_column_stretch(col, stretch)` · `set_row_stretch(row, stretch)`
+
+## Enums and Animation
+
+```rust
+pub enum PopupAnimation { Instant, SlideDown }
+pub enum ScrollBarPolicy { AsNeeded, AlwaysOff, AlwaysOn }
+
+Animation::set_speed(speed: f32)     // 1.0 = normal, 2.0 = 2x
+Animation::duration(base_ms: i32) -> i32
+```
+
+There is also a lower-level **free-function layer** (`src/lib.rs`, 103 functions) such as `widget_new()` and `app_exec()`; it uses raw `*mut c_void` handles. The facade is the recommended entry point.
