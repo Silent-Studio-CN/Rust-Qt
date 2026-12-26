@@ -55,6 +55,7 @@ See **[BINDING-PLAN.md](BINDING-PLAN.md)** for the per-class tiering (L1/L2/L3),
 - Public API safe; `unsafe` stays inside the binding crate.
 - Qt APIs and naming first; Rust idioms only where they do not fight Qt.
 - Batch decisions in this plan; no per-Qt-version hand rewriting (rq-gen).
+- Feedback protocol: when user feedback is needed, launch the **same commit's same example on macOS and Windows x64 side-by-side**. Windows runs via Task Scheduler Interactive token in the HiteVision console session 1 — never offscreen/session 0.
 
 ## Next three actions
 
