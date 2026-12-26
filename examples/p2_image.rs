@@ -16,8 +16,11 @@ fn main() {
 
     let mut tile = QImage::new(64, 40);
     tile.fill(QColor::from_hex("#38BDF8").unwrap());
-    let saved = small.save("/tmp/rq_p2_image_saved.png");
-    println!("saved={saved}");
+    let savepath = std::env::temp_dir().join("rq_p2_image_saved.png");
+    let savepath_s = savepath.to_string_lossy().to_string();
+    let saved = small.save(&savepath_s);
+    println!("saved={saved} {savepath_s}");
+    let saved_line = format!("saved to {savepath_s}");
 
     let mut win = QWidget::new();
     win.set_window_title("Rust-Qt · P2 Image");
@@ -43,7 +46,7 @@ fn main() {
         p.set_pen(&QPen::new(QColor::from_hex("#94A3B8").unwrap()));
         p.draw_text(590.0, 160.0, "tile 64×40");
         p.draw_text(28.0, 320.0, "left: QImage scaled (draw_qimage) · middle: QPixmap::from_image (draw_pixmap)");
-        p.draw_text(28.0, 350.0, "saved to /tmp/rq_p2_image_saved.png");
+        p.draw_text(28.0, 350.0, &saved_line);
     });
 
     win.show();
