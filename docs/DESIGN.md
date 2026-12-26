@@ -59,3 +59,5 @@ A future version uses a handle registry with generation counters (JQt-style) to 
 **What you see is what it occupies.** A control's painted shape, layout box and hit box must match.
 Never leave an invisible B (transparent/same-color subcontrol, unstyled scroll indicator, dead padding) next to a visible A.
 Every QSS subcontrol must have visible styling or be removed (e.g. map its height to 0 / switch popup style).
+- **border-radius must not exceed half the short side**: Qt ignores the rounding when it does (e.g. 6px-wide handle + radius 4 → square). Use width 8 + margin 0 + radius 4 for a capsule scrollbar.
+- Combo item hover highlight is on by default (`QComboBox QAbstractItemView::item:hover`); `QComboBox::set_item_hover_effect(false)` disables it via `itemHover` dynamic property.

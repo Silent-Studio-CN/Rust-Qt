@@ -376,4 +376,6 @@ impl QComboBox {
     pub fn set_popup_max_visible_items(&mut self, n: i32) -> &mut Self { ffi::combo_set_max_visible_items(self.widget.raw, n); self }
     pub fn set_popup_scrollbar_policy(&mut self, p: ScrollBarPolicy) -> &mut Self { ffi::combo_set_scrollbar_policy(self.widget.raw, p as i32); self }
     pub fn set_use_global_animation(&mut self, on: bool) -> &mut Self { ffi::combo_set_use_global_animation(self.widget.raw, on); self }
+    /// Enable/disable the item hover highlight for this combo (default: enabled).
+    pub fn set_item_hover_effect(&mut self, on: bool) -> &mut Self { ffi::combo_set_item_hover_effect(self.widget.raw, on); self }
 }

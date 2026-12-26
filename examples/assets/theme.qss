@@ -117,7 +117,9 @@ QComboBox QAbstractItemView {
     selection-background-color: #E8F3FC;
     selection-color: #1B1B1B;
 }
-QComboBox QAbstractItemView::item { min-height: 28px; padding: 6px 10px; border-radius: 3px; }
+QComboBox QAbstractItemView::item { min-height: 28px; padding: 6px 10px; border-radius: 3px; border: 1px solid transparent; }
+QComboBox QAbstractItemView::item:hover { background: #EEF5FC; border-color: #CDE0F3; }
+QComboBox[itemHover="false"] QAbstractItemView::item:hover { background: transparent; border-color: transparent; }
 
 QFrame#ComboPopup { background: transparent; border: none; }
 QListView#ComboPopupList { background: transparent; border: 0; outline: 0; padding: 0; }
@@ -183,8 +185,8 @@ QStatusBar { background: transparent; color: #68707C; }
 QWidget:focus { outline: none; }
 QPushButton:focus, QToolButton:focus { outline: none; }
 /* Capsule scrollbars for combo popups */
-QComboBox QAbstractItemView QScrollBar:vertical { background: transparent; border: none; width: 8px; margin: 4px 2px 4px 0; }
-QComboBox QAbstractItemView QScrollBar::handle:vertical { background: #C3CBD6; border-radius: 4px; min-height: 28px; margin: 0 1px; }
+QComboBox QAbstractItemView QScrollBar:vertical { background: transparent; border: none; width: 8px; margin: 4px 0; }
+QComboBox QAbstractItemView QScrollBar::handle:vertical { background: #C3CBD6; border-radius: 4px; min-height: 28px; margin: 0; }
 QComboBox QAbstractItemView QScrollBar::handle:vertical:hover { background: #A9B4C2; }
 QComboBox QAbstractItemView QScrollBar::add-line:vertical,
 QComboBox QAbstractItemView QScrollBar::sub-line:vertical { height: 0px; width: 0px; border: none; background: transparent; }

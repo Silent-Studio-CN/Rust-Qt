@@ -224,6 +224,12 @@ void rq_combo_set_scrollbar_policy(void* w, int p) {
         v->setVerticalScrollBarPolicy(pol);
     }
 }
+void rq_combo_set_item_hover_effect(void* w, int on) {
+    QComboBox* c = static_cast<QComboBox*>(w);
+    c->setProperty("itemHover", on != 0);
+    if (auto* v = c->view()) { v->style()->unpolish(v); v->style()->polish(v); v->update(); }
+    c->style()->unpolish(c); c->style()->polish(c); c->update();
+}
 void rq_combo_add_item(void* w, const char* text) { static_cast<QComboBox*>(w)->addItem(from_utf8(text)); }
 void rq_combo_clear(void* w) { static_cast<QComboBox*>(w)->clear(); }
 int rq_combo_count(void* w) { return static_cast<QComboBox*>(w)->count(); }
