@@ -17,6 +17,18 @@
 #include <QScrollArea>
 #include <QFrame>
 #include <QScrollBar>
+#include <QDialog>
+#include <QMessageBox>
+#include <QInputDialog>
+#include <QFileDialog>
+#include <QColorDialog>
+#include <QMainWindow>
+#include <QMenuBar>
+#include <QMenu>
+#include <QAction>
+#include <QToolBar>
+#include <QStatusBar>
+#include <QKeySequence>
 #include <QTimer>
 #include <QPropertyAnimation>
 #include <QStyle>
@@ -284,4 +296,88 @@ void rq_scroll_set_widget(void* s, void* w) { static_cast<QScrollArea*>(s)->setW
 
 void* rq_frame_new() { auto* f = new QFrame(); f->setFrameShape(QFrame::NoFrame); return f; }
 
+
+// ---------------------------------------------------------------------------
+// P1: dialogs, main window, menus, toolbar, status bar
+// ---------------------------------------------------------------------------
+
+void* rq_dialog_new() { return new QDialog(); }
+int rq_dialog_exec(void* w) { return static_cast<QDialog*>(w)->exec(); }
+void rq_dialog_accept(void* w) { static_cast<QDialog*>(w)->accept(); }
+void rq_dialog_reject(void* w) { static_cast<QDialog*>(w)->reject(); }
+void rq_dialog_set_modal(void* w, int on) { static_cast<QDialog*>(w)->setModal(on != 0); }
+int rq_dialog_result(void* w) { return static_cast<QDialog*>(w)->result(); }
+
+int rq_messagebox_information(void* parent, const char* title, const char* text) {
+    return (int)QMessageBox::information(parent ? static_cast<QWidget*>(parent) : nullptr, from_utf8(title), from_utf8(text), QMessageBox::Ok);
+}
+int rq_messagebox_warning(void* parent, const char* title, const char* text) {
+    return (int)QMessageBox::warning(parent ? static_cast<QWidget*>(parent) : nullptr, from_utf8(title), from_utf8(text), QMessageBox::Ok);
+}
+int rq_messagebox_critical(void* parent, const char* title, const char* text) {
+    return (int)QMessageBox::critical(parent ? static_cast<QWidget*>(parent) : nullptr, from_utf8(title), from_utf8(text), QMessageBox::Ok);
+}
+int rq_messagebox_question(void* parent, const char* title, const char* text) {
+    QMessageBox::StandardButton b = QMessageBox::question(parent ? static_cast<QWidget*>(parent) : nullptr,
+        from_utf8(title), from_utf8(text), QMessageBox::Yes | QMessageBox::No, QMessageBox::Yes);
+    return b == QMessageBox::Yes ? 1 : 0;
+}
+
+char* rq_input_dialog_get_text(void* parent, const char* title, const char* label, const char* initial) {
+    bool ok = false;
+    QString s = QInputDialog::getText(parent ? static_cast<QWidget*>(parent) : nullptr,
+        from_utf8(title), from_utf8(label), QLineEdit::Normal, from_utf8(initial), &ok);
+    return ok ? to_utf8(s) : nullptr;
+}
+
+char* rq_file_dialog_get_open_file(void* parent, const char* caption, const char* dir, const char* filter) {
+    QString f = QFileDialog::getOpenFileName(parent ? static_cast<QWidget*>(parent) : nullptr,
+        from_utf8(caption), from_utf8(dir), from_utf8(filter));
+    return f.isEmpty() ? nullptr : to_utf8(f);
+}
+char* rq_file_dialog_get_save_file(void* parent, const char* caption, const char* dir, const char* filter) {
+    QString f = QFileDialog::getSaveFileName(parent ? static_cast<QWidget*>(parent) : nullptr,
+        from_utf8(caption), from_utf8(dir), from_utf8(filter));
+    return f.isEmpty() ? nullptr : to_utf8(f);
+}
+char* rq_file_dialog_get_directory(void* parent, const char* caption, const char* dir) {
+    QString f = QFileDialog::getExistingDirectory(parent ? static_cast<QWidget*>(parent) : nullptr,
+        from_utf8(caption), from_utf8(dir), QFileDialog::ShowDirsOnly);
+    return f.isEmpty() ? nullptr : to_utf8(f);
+}
+char* rq_color_dialog_get_color(void* parent, const char* title, const char* initial) {
+    QColor init = QColor(from_utf8(initial));
+    if (!init.isValid()) init = QColor(Qt::white);
+    QColor c = QColorDialog::getColor(init, parent ? static_cast<QWidget*>(parent) : nullptr, from_utf8(title));
+    return c.isValid() ? to_utf8(c.name(QColor::HexRgb)) : nullptr;
+}
+
+void* rq_mainwindow_new() { return new QMainWindow(); }
+void rq_mainwindow_set_central(void* w, void* c) { static_cast<QMainWindow*>(w)->setCentralWidget(W(c)); }
+void rq_mainwindow_set_menubar(void* w, void* mb) { static_cast<QMainWindow*>(w)->setMenuBar(static_cast<QMenuBar*>(mb)); }
+void rq_mainwindow_set_statusbar(void* w, void* sb) { static_cast<QMainWindow*>(w)->setStatusBar(static_cast<QStatusBar*>(sb)); }
+void rq_mainwindow_add_toolbar(void* w, void* tb) { static_cast<QMainWindow*>(w)->addToolBar(static_cast<QToolBar*>(tb)); }
+
+void* rq_menubar_new() { return new QMenuBar(); }
+void* rq_menubar_add_menu(void* mb, const char* title) { return static_cast<QMenuBar*>(mb)->addMenu(from_utf8(title)); }
+void* rq_menu_new(const char* title) { return new QMenu(from_utf8(title)); }
+void* rq_menu_add_action(void* m, const char* text) { return static_cast<QMenu*>(m)->addAction(from_utf8(text)); }
+void rq_menu_add_separator(void* m) { static_cast<QMenu*>(m)->addSeparator(); }
+
+void* rq_action_new(const char* text, void* parent) { return new QAction(from_utf8(text), parent ? static_cast<QObject*>(parent) : nullptr); }
+void rq_action_set_text(void* a, const char* text) { static_cast<QAction*>(a)->setText(from_utf8(text)); }
+void rq_action_set_shortcut(void* a, const char* key) { static_cast<QAction*>(a)->setShortcut(QKeySequence(from_utf8(key))); }
+void rq_action_set_checkable(void* a, int on) { static_cast<QAction*>(a)->setCheckable(on != 0); }
+void rq_action_set_checked(void* a, int on) { static_cast<QAction*>(a)->setChecked(on != 0); }
+int rq_action_is_checked(void* a) { return static_cast<QAction*>(a)->isChecked() ? 1 : 0; }
+void rq_connect_action_triggered(void* a, Cb cb) {
+    QAction* act = static_cast<QAction*>(a);
+    QObject::connect(act, &QAction::triggered, act, [a, cb](bool) { if (cb) cb(a); });
+}
+
+void* rq_toolbar_new(const char* title) { return new QToolBar(from_utf8(title)); }
+void rq_toolbar_add_action(void* tb, void* a) { static_cast<QToolBar*>(tb)->addAction(static_cast<QAction*>(a)); }
+void rq_toolbar_add_separator(void* tb) { static_cast<QToolBar*>(tb)->addSeparator(); }
+void* rq_statusbar_new() { return new QStatusBar(); }
+void rq_statusbar_show_message(void* sb, const char* text, int timeout) { static_cast<QStatusBar*>(sb)->showMessage(from_utf8(text), timeout); }
 }

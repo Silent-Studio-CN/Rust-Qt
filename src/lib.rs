@@ -6,7 +6,6 @@ use std::ffi::{c_char, c_void, CStr, CString};
 
 pub mod facade;
 pub use facade::*;
-use std::ptr;
 
 pub type Widget = *mut c_void;
 pub type Layout = *mut c_void;
@@ -254,4 +253,101 @@ extern "C" {
     fn rq_combo_set_max_visible_items(w: Widget, n: i32);
     fn rq_combo_set_scrollbar_policy(w: Widget, p: i32);
     fn rq_combo_set_item_hover_effect(w: Widget, on: i32);
+}
+// ---------------------------------------------------------------------------
+// P1: dialogs, main window, menus, toolbar, status bar
+// ---------------------------------------------------------------------------
+
+pub fn dialog_new() -> Widget { unsafe { rq_dialog_new() } }
+pub fn dialog_exec(w: Widget) -> i32 { unsafe { rq_dialog_exec(w) } }
+pub fn dialog_accept(w: Widget) { unsafe { rq_dialog_accept(w) } }
+pub fn dialog_reject(w: Widget) { unsafe { rq_dialog_reject(w) } }
+pub fn dialog_set_modal(w: Widget, on: bool) { unsafe { rq_dialog_set_modal(w, on as i32) } }
+pub fn dialog_result(w: Widget) -> i32 { unsafe { rq_dialog_result(w) } }
+
+pub fn messagebox_information(parent: Widget, title: &str, text: &str) -> i32 { unsafe { rq_messagebox_information(parent, cs(title).as_ptr(), cs(text).as_ptr()) } }
+pub fn messagebox_warning(parent: Widget, title: &str, text: &str) -> i32 { unsafe { rq_messagebox_warning(parent, cs(title).as_ptr(), cs(text).as_ptr()) } }
+pub fn messagebox_critical(parent: Widget, title: &str, text: &str) -> i32 { unsafe { rq_messagebox_critical(parent, cs(title).as_ptr(), cs(text).as_ptr()) } }
+pub fn messagebox_question(parent: Widget, title: &str, text: &str) -> i32 { unsafe { rq_messagebox_question(parent, cs(title).as_ptr(), cs(text).as_ptr()) } }
+
+pub fn input_dialog_get_text(parent: Widget, title: &str, label: &str, initial: &str) -> Option<String> {
+    unsafe { let p = rq_input_dialog_get_text(parent, cs(title).as_ptr(), cs(label).as_ptr(), cs(initial).as_ptr()); if p.is_null() { None } else { Some(take_string(p)) } }
+}
+pub fn file_dialog_get_open_file(parent: Widget, caption: &str, dir: &str, filter: &str) -> Option<String> {
+    unsafe { let p = rq_file_dialog_get_open_file(parent, cs(caption).as_ptr(), cs(dir).as_ptr(), cs(filter).as_ptr()); if p.is_null() { None } else { Some(take_string(p)) } }
+}
+pub fn file_dialog_get_save_file(parent: Widget, caption: &str, dir: &str, filter: &str) -> Option<String> {
+    unsafe { let p = rq_file_dialog_get_save_file(parent, cs(caption).as_ptr(), cs(dir).as_ptr(), cs(filter).as_ptr()); if p.is_null() { None } else { Some(take_string(p)) } }
+}
+pub fn file_dialog_get_directory(parent: Widget, caption: &str, dir: &str) -> Option<String> {
+    unsafe { let p = rq_file_dialog_get_directory(parent, cs(caption).as_ptr(), cs(dir).as_ptr()); if p.is_null() { None } else { Some(take_string(p)) } }
+}
+pub fn color_dialog_get_color(parent: Widget, title: &str, initial: &str) -> Option<String> {
+    unsafe { let p = rq_color_dialog_get_color(parent, cs(title).as_ptr(), cs(initial).as_ptr()); if p.is_null() { None } else { Some(take_string(p)) } }
+}
+
+pub fn mainwindow_new() -> Widget { unsafe { rq_mainwindow_new() } }
+pub fn mainwindow_set_central(w: Widget, c: Widget) { unsafe { rq_mainwindow_set_central(w, c) } }
+pub fn mainwindow_set_menubar(w: Widget, mb: Widget) { unsafe { rq_mainwindow_set_menubar(w, mb) } }
+pub fn mainwindow_set_statusbar(w: Widget, sb: Widget) { unsafe { rq_mainwindow_set_statusbar(w, sb) } }
+pub fn mainwindow_add_toolbar(w: Widget, tb: Widget) { unsafe { rq_mainwindow_add_toolbar(w, tb) } }
+
+pub fn menubar_new() -> Widget { unsafe { rq_menubar_new() } }
+pub fn menubar_add_menu(mb: Widget, title: &str) -> Widget { unsafe { rq_menubar_add_menu(mb, cs(title).as_ptr()) } }
+pub fn menu_new(title: &str) -> Widget { unsafe { rq_menu_new(cs(title).as_ptr()) } }
+pub fn menu_add_action(m: Widget, text: &str) -> Widget { unsafe { rq_menu_add_action(m, cs(text).as_ptr()) } }
+pub fn menu_add_separator(m: Widget) { unsafe { rq_menu_add_separator(m) } }
+
+pub fn action_new(text: &str, parent: Widget) -> Widget { unsafe { rq_action_new(cs(text).as_ptr(), parent) } }
+pub fn action_set_text(a: Widget, text: &str) { unsafe { rq_action_set_text(a, cs(text).as_ptr()) } }
+pub fn action_set_shortcut(a: Widget, key: &str) { unsafe { rq_action_set_shortcut(a, cs(key).as_ptr()) } }
+pub fn action_set_checkable(a: Widget, on: bool) { unsafe { rq_action_set_checkable(a, on as i32) } }
+pub fn action_set_checked(a: Widget, on: bool) { unsafe { rq_action_set_checked(a, on as i32) } }
+pub fn action_is_checked(a: Widget) -> bool { unsafe { rq_action_is_checked(a) != 0 } }
+pub fn connect_action_triggered(a: Widget, cb: Cb) { unsafe { rq_connect_action_triggered(a, cb) } }
+
+pub fn toolbar_new(title: &str) -> Widget { unsafe { rq_toolbar_new(cs(title).as_ptr()) } }
+pub fn toolbar_add_action(tb: Widget, a: Widget) { unsafe { rq_toolbar_add_action(tb, a) } }
+pub fn toolbar_add_separator(tb: Widget) { unsafe { rq_toolbar_add_separator(tb) } }
+pub fn statusbar_new() -> Widget { unsafe { rq_statusbar_new() } }
+pub fn statusbar_show_message(sb: Widget, text: &str, timeout: i32) { unsafe { rq_statusbar_show_message(sb, cs(text).as_ptr(), timeout) } }
+
+extern "C" {
+    fn rq_dialog_new() -> Widget;
+    fn rq_dialog_exec(w: Widget) -> i32;
+    fn rq_dialog_accept(w: Widget);
+    fn rq_dialog_reject(w: Widget);
+    fn rq_dialog_set_modal(w: Widget, on: i32);
+    fn rq_dialog_result(w: Widget) -> i32;
+    fn rq_messagebox_information(parent: Widget, title: *const c_char, text: *const c_char) -> i32;
+    fn rq_messagebox_warning(parent: Widget, title: *const c_char, text: *const c_char) -> i32;
+    fn rq_messagebox_critical(parent: Widget, title: *const c_char, text: *const c_char) -> i32;
+    fn rq_messagebox_question(parent: Widget, title: *const c_char, text: *const c_char) -> i32;
+    fn rq_input_dialog_get_text(parent: Widget, title: *const c_char, label: *const c_char, initial: *const c_char) -> *mut c_char;
+    fn rq_file_dialog_get_open_file(parent: Widget, caption: *const c_char, dir: *const c_char, filter: *const c_char) -> *mut c_char;
+    fn rq_file_dialog_get_save_file(parent: Widget, caption: *const c_char, dir: *const c_char, filter: *const c_char) -> *mut c_char;
+    fn rq_file_dialog_get_directory(parent: Widget, caption: *const c_char, dir: *const c_char) -> *mut c_char;
+    fn rq_color_dialog_get_color(parent: Widget, title: *const c_char, initial: *const c_char) -> *mut c_char;
+    fn rq_mainwindow_new() -> Widget;
+    fn rq_mainwindow_set_central(w: Widget, c: Widget);
+    fn rq_mainwindow_set_menubar(w: Widget, mb: Widget);
+    fn rq_mainwindow_set_statusbar(w: Widget, sb: Widget);
+    fn rq_mainwindow_add_toolbar(w: Widget, tb: Widget);
+    fn rq_menubar_new() -> Widget;
+    fn rq_menubar_add_menu(mb: Widget, title: *const c_char) -> Widget;
+    fn rq_menu_new(title: *const c_char) -> Widget;
+    fn rq_menu_add_action(m: Widget, text: *const c_char) -> Widget;
+    fn rq_menu_add_separator(m: Widget);
+    fn rq_action_new(text: *const c_char, parent: Widget) -> Widget;
+    fn rq_action_set_text(a: Widget, text: *const c_char);
+    fn rq_action_set_shortcut(a: Widget, key: *const c_char);
+    fn rq_action_set_checkable(a: Widget, on: i32);
+    fn rq_action_set_checked(a: Widget, on: i32);
+    fn rq_action_is_checked(a: Widget) -> i32;
+    fn rq_connect_action_triggered(a: Widget, cb: Cb);
+    fn rq_toolbar_new(title: *const c_char) -> Widget;
+    fn rq_toolbar_add_action(tb: Widget, a: Widget);
+    fn rq_toolbar_add_separator(tb: Widget);
+    fn rq_statusbar_new() -> Widget;
+    fn rq_statusbar_show_message(sb: Widget, text: *const c_char, timeout: i32);
 }

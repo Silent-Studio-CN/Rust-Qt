@@ -380,3 +380,134 @@ impl QComboBox {
     /// Enable/disable the item hover highlight for this combo (default: enabled).
     pub fn set_item_hover_effect(&mut self, on: bool) -> &mut Self { ffi::combo_set_item_hover_effect(self.widget.raw, on); self }
 }
+// ---------------------------------------------------------------------------
+// P1: QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog
+// ---------------------------------------------------------------------------
+
+pub struct QDialog { pub(crate) widget: QWidget }
+impl QDialog {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::dialog_new()) } }
+    pub fn exec(&self) -> i32 { ffi::dialog_exec(self.widget.raw) }
+    pub fn accept(&self) { ffi::dialog_accept(self.widget.raw); }
+    pub fn reject(&self) { ffi::dialog_reject(self.widget.raw); }
+    pub fn set_modal(&mut self, on: bool) -> &mut Self { ffi::dialog_set_modal(self.widget.raw, on); self }
+    pub fn result(&self) -> i32 { ffi::dialog_result(self.widget.raw) }
+}
+impl Deref for QDialog { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QDialog { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QMessageBox;
+impl QMessageBox {
+    pub fn information(parent: Option<&QWidget>, title: &str, text: &str) {
+        ffi::messagebox_information(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title, text);
+    }
+    pub fn warning(parent: Option<&QWidget>, title: &str, text: &str) {
+        ffi::messagebox_warning(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title, text);
+    }
+    pub fn critical(parent: Option<&QWidget>, title: &str, text: &str) {
+        ffi::messagebox_critical(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title, text);
+    }
+    pub fn question(parent: Option<&QWidget>, title: &str, text: &str) -> bool {
+        ffi::messagebox_question(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title, text) != 0
+    }
+}
+
+pub struct QInputDialog;
+impl QInputDialog {
+    pub fn get_text(parent: Option<&QWidget>, title: &str, label: &str, initial: &str) -> Option<String> {
+        ffi::input_dialog_get_text(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title, label, initial)
+    }
+}
+
+pub struct QFileDialog;
+impl QFileDialog {
+    pub fn get_open_file_name(parent: Option<&QWidget>, caption: &str, dir: &str, filter: &str) -> Option<String> {
+        ffi::file_dialog_get_open_file(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), caption, dir, filter)
+    }
+    pub fn get_save_file_name(parent: Option<&QWidget>, caption: &str, dir: &str, filter: &str) -> Option<String> {
+        ffi::file_dialog_get_save_file(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), caption, dir, filter)
+    }
+    pub fn get_existing_directory(parent: Option<&QWidget>, caption: &str, dir: &str) -> Option<String> {
+        ffi::file_dialog_get_directory(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), caption, dir)
+    }
+}
+
+pub struct QColorDialog;
+impl QColorDialog {
+    pub fn get_color(parent: Option<&QWidget>, title: &str, initial: &str) -> Option<String> {
+        ffi::color_dialog_get_color(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title, initial)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// P1: main window, menu bar, menu, action, toolbar, status bar
+// ---------------------------------------------------------------------------
+
+pub struct QMainWindow { pub(crate) widget: QWidget }
+impl QMainWindow {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::mainwindow_new()) } }
+    pub fn set_central_widget(&mut self, w: &QWidget) -> &mut Self { ffi::mainwindow_set_central(self.widget.raw, w.raw); self }
+    pub fn set_menu_bar(&mut self, mb: &QMenuBar) -> &mut Self { ffi::mainwindow_set_menubar(self.widget.raw, mb.widget.raw); self }
+    pub fn set_status_bar(&mut self, sb: &QStatusBar) -> &mut Self { ffi::mainwindow_set_statusbar(self.widget.raw, sb.widget.raw); self }
+    pub fn add_tool_bar(&mut self, tb: &QToolBar) -> &mut Self { ffi::mainwindow_add_toolbar(self.widget.raw, tb.widget.raw); self }
+}
+impl Deref for QMainWindow { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QMainWindow { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QMenuBar { pub(crate) widget: QWidget }
+impl QMenuBar {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::menubar_new()) } }
+    pub fn add_menu(&mut self, title: &str) -> QMenu { QMenu { widget: QWidget::from_raw(ffi::menubar_add_menu(self.widget.raw, title)) } }
+}
+impl Deref for QMenuBar { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QMenuBar { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QMenu { pub(crate) widget: QWidget }
+impl QMenu {
+    pub fn new(title: &str) -> Self { Self { widget: QWidget::from_raw(ffi::menu_new(title)) } }
+    pub fn add_action(&mut self, text: &str) -> QAction { QAction { raw: ffi::menu_add_action(self.widget.raw, text) } }
+    pub fn add_separator(&mut self) { ffi::menu_add_separator(self.widget.raw); }
+}
+impl Deref for QMenu { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QMenu { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+thread_local! {
+    static ACTION_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+}
+extern "C" fn action_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = ACTION_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+
+pub struct QAction { pub(crate) raw: ffi::Widget }
+impl QAction {
+    pub fn new(text: &str) -> Self { Self { raw: ffi::action_new(text, std::ptr::null_mut()) } }
+    pub fn set_text(&mut self, text: &str) -> &mut Self { ffi::action_set_text(self.raw, text); self }
+    pub fn set_shortcut(&mut self, key: &str) -> &mut Self { ffi::action_set_shortcut(self.raw, key); self }
+    pub fn set_checkable(&mut self, on: bool) -> &mut Self { ffi::action_set_checkable(self.raw, on); self }
+    pub fn set_checked(&mut self, on: bool) -> &mut Self { ffi::action_set_checked(self.raw, on); self }
+    pub fn is_checked(&self) -> bool { ffi::action_is_checked(self.raw) }
+    pub fn on_triggered<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize;
+        let first = push_slot(&ACTION_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_action_triggered(self.raw, Some(action_trampoline)); }
+    }
+}
+
+pub struct QToolBar { pub(crate) widget: QWidget }
+impl QToolBar {
+    pub fn new(title: &str) -> Self { Self { widget: QWidget::from_raw(ffi::toolbar_new(title)) } }
+    pub fn add_action(&mut self, a: &QAction) -> &mut Self { ffi::toolbar_add_action(self.widget.raw, a.raw); self }
+    pub fn add_separator(&mut self) -> &mut Self { ffi::toolbar_add_separator(self.widget.raw); self }
+}
+impl Deref for QToolBar { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QToolBar { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QStatusBar { pub(crate) widget: QWidget }
+impl QStatusBar {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::statusbar_new()) } }
+    pub fn show_message(&mut self, text: &str, timeout: i32) -> &mut Self { ffi::statusbar_show_message(self.widget.raw, text, timeout); self }
+}
+impl Deref for QStatusBar { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QStatusBar { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
