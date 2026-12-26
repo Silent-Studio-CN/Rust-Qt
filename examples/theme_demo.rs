@@ -5,6 +5,7 @@ use std::rc::Rc;
 fn main() {
     QApplication::init();
     QApplication::set_application_name("Rust-Qt Theme Demo");
+    QApplication::set_style("Fusion");
 
     let asset_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("examples/assets")
@@ -80,6 +81,10 @@ fn main() {
     combo.add_item("HTTP").add_item("HTTPS").add_item("TCP");
     combo.on_current_index_changed(|i| println!("combo index: {i}"));
     row2.add_widget(&combo);
+    let mut anim_combo = QComboBox::new();
+    anim_combo.add_item("向下延伸动画");
+    anim_combo.set_popup_animation(PopupAnimation::SlideDown);
+    row2.add_widget(&anim_combo);
     let mut spin = QSpinBox::new(1, 600, 12);
     spin.on_value_changed(|v| println!("spin value: {v}"));
     row2.add_widget(&spin);

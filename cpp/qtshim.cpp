@@ -13,10 +13,12 @@
 #include <QCheckBox>
 #include <QSpinBox>
 #include <QComboBox>
+#include <QAbstractItemView>
 #include <QScrollArea>
 #include <QFrame>
 #include <QScrollBar>
 #include <QTimer>
+#include <QPropertyAnimation>
 #include <QStyle>
 #include <QClipboard>
 #include <QAbstractButton>
@@ -28,6 +30,28 @@
 #include <cstring>
 
 using Cb = void (*)(void*);
+
+class RustQComboBox : public QComboBox {
+public:
+    void setPopupAnimation(bool on) { m_animatePopup = on; }
+    void showPopup() override {
+        QComboBox::showPopup();
+        if (!m_animatePopup) return;
+        QWidget* pop = view() ? view()->window() : nullptr;
+        if (!pop) return;
+        QRect r = pop->geometry();
+        if (r.height() <= 0) return;
+        pop->setGeometry(r.x(), r.y(), r.width(), 0);
+        auto* anim = new QPropertyAnimation(pop, "geometry", pop);
+        anim->setDuration(160);
+        anim->setStartValue(QRect(r.x(), r.y(), r.width(), 0));
+        anim->setEndValue(r);
+        anim->setEasingCurve(QEasingCurve::OutCubic);
+        anim->start(QAbstractAnimation::DeleteWhenStopped);
+    }
+private:
+    bool m_animatePopup = false;
+};
 
 static inline QWidget* W(void* p) { return static_cast<QWidget*>(p); }
 static inline QLayout* L(void* p) { return static_cast<QLayout*>(p); }
@@ -56,6 +80,7 @@ void rq_app_quit() { if (qApp) qApp->quit(); }
 void rq_app_set_name(const char* name) { qApp->setApplicationName(from_utf8(name)); }
 void rq_app_set_org(const char* name) { qApp->setOrganizationName(from_utf8(name)); }
 void rq_app_set_style_sheet(const char* css) { qApp->setStyleSheet(from_utf8(css)); }
+void rq_app_set_style(const char* name) { QApplication::setStyle(from_utf8(name)); }
 void rq_app_set_icon(const char* path) { qApp->setWindowIcon(QIcon(from_utf8(path))); }
 
 void rq_free(void* p) { std::free(p); }
@@ -167,7 +192,8 @@ void rq_connect_spin_changed(void* w, Cb cb) {
     QObject::connect(s, QOverload<int>::of(&QSpinBox::valueChanged), s, [w, cb](int) { if (cb) cb(w); });
 }
 
-void* rq_combo_new() { return new QComboBox(); }
+void* rq_combo_new() { return new RustQComboBox(); }
+void rq_combo_set_popup_animation(void* w, int on) { static_cast<RustQComboBox*>(w)->setPopupAnimation(on != 0); }
 void rq_combo_add_item(void* w, const char* text) { static_cast<QComboBox*>(w)->addItem(from_utf8(text)); }
 void rq_combo_clear(void* w) { static_cast<QComboBox*>(w)->clear(); }
 int rq_combo_count(void* w) { return static_cast<QComboBox*>(w)->count(); }

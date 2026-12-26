@@ -24,6 +24,8 @@ impl QApplication {
     pub fn set_application_name(name: &str) { ffi::app_set_name(name); }
     pub fn set_organization_name(name: &str) { ffi::app_set_org(name); }
     pub fn set_style_sheet(css: &str) { ffi::app_set_style_sheet(css); }
+    /// Force a QStyle for cross-platform consistency (e.g. "Fusion").
+    pub fn set_style(name: &str) { ffi::app_set_style(name); }
     pub fn set_window_icon(path: &str) { ffi::app_set_icon(path); }
     pub fn clipboard_set_text(text: &str) { ffi::clipboard_set_text(text); }
 }
@@ -252,6 +254,9 @@ impl QSpinBox {
 impl Deref for QSpinBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
 impl DerefMut for QSpinBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum PopupAnimation { Instant, SlideDown }
+
 pub struct QComboBox { pub(crate) widget: QWidget }
 impl QComboBox {
     pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::combo_new()) } }
@@ -262,6 +267,7 @@ impl QComboBox {
     pub fn set_current_index(&mut self, i: i32) -> &mut Self { ffi::combo_set_index(self.widget.raw, i); self }
     pub fn current_text(&self) -> String { ffi::combo_text(self.widget.raw) }
     pub fn set_editable(&mut self, on: bool) -> &mut Self { ffi::combo_set_editable(self.widget.raw, on); self }
+    pub fn set_popup_animation(&mut self, a: PopupAnimation) -> &mut Self { ffi::combo_set_popup_animation(self.widget.raw, a == PopupAnimation::SlideDown); self }
     pub fn on_current_index_changed<F: Fn(i32) + 'static>(&self, slot: F) {
         let key = self.widget.raw as usize;
         let first = push_slot(&COMBO_SLOTS, key, Rc::new(slot));

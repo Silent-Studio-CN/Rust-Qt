@@ -20,6 +20,7 @@ pub fn app_quit() { unsafe { rq_app_quit() } }
 pub fn app_set_name(name: &str) { unsafe { rq_app_set_name(cs(name).as_ptr()) } }
 pub fn app_set_org(name: &str) { unsafe { rq_app_set_org(cs(name).as_ptr()) } }
 pub fn app_set_style_sheet(css: &str) { unsafe { rq_app_set_style_sheet(cs(css).as_ptr()) } }
+pub fn app_set_style(style: &str) { unsafe { rq_app_set_style(cs(style).as_ptr()) } }
 pub fn app_set_icon(path: &str) { unsafe { rq_app_set_icon(cs(path).as_ptr()) } }
 pub fn clipboard_set_text(text: &str) { unsafe { rq_clipboard_set_text(cs(text).as_ptr()) } }
 pub fn timer_single_shot(ms: i32, cb: Cb, ctx: *mut c_void) { unsafe { rq_timer_single_shot(ms, cb, ctx) } }
@@ -100,6 +101,7 @@ extern "C" {
     fn rq_app_set_name(name: *const c_char);
     fn rq_app_set_org(name: *const c_char);
     fn rq_app_set_style_sheet(css: *const c_char);
+    fn rq_app_set_style(name: *const c_char);
     fn rq_app_set_icon(path: *const c_char);
     fn rq_free(p: *mut c_void);
     fn rq_clipboard_set_text(text: *const c_char);
@@ -186,6 +188,7 @@ pub fn combo_set_index(w: Widget, i: i32) { unsafe { rq_combo_set_index(w, i) } 
 pub fn combo_text(w: Widget) -> String { unsafe { take_string(rq_combo_text(w)) } }
 pub fn combo_set_editable(w: Widget, on: bool) { unsafe { rq_combo_set_editable(w, on as i32) } }
 pub fn connect_combo_changed(w: Widget, cb: Cb) { unsafe { rq_connect_combo_changed(w, cb) } }
+pub fn combo_set_popup_animation(w: Widget, on: bool) { unsafe { rq_combo_set_popup_animation(w, on as i32) } }
 
 pub fn tabwidget_new() -> Widget { unsafe { rq_tabwidget_new() } }
 pub fn tabwidget_add_tab(w: Widget, page: Widget, title: &str) -> i32 { unsafe { rq_tabwidget_add_tab(w, page, cs(title).as_ptr()) } }
@@ -221,6 +224,7 @@ extern "C" {
     fn rq_combo_text(w: Widget) -> *mut c_char;
     fn rq_combo_set_editable(w: Widget, on: i32);
     fn rq_connect_combo_changed(w: Widget, cb: Cb);
+    fn rq_combo_set_popup_animation(w: Widget, on: i32);
     fn rq_tabwidget_new() -> Widget;
     fn rq_tabwidget_add_tab(w: Widget, page: Widget, title: *const c_char) -> i32;
     fn rq_tabwidget_index(w: Widget) -> i32;
