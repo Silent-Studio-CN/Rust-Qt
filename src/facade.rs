@@ -268,6 +268,7 @@ impl QComboBox {
     pub fn current_text(&self) -> String { ffi::combo_text(self.widget.raw) }
     pub fn set_editable(&mut self, on: bool) -> &mut Self { ffi::combo_set_editable(self.widget.raw, on); self }
     pub fn set_popup_animation(&mut self, a: PopupAnimation) -> &mut Self { ffi::combo_set_popup_animation(self.widget.raw, a == PopupAnimation::SlideDown); self }
+    pub fn set_popup_close_animation(&mut self, a: PopupAnimation) -> &mut Self { ffi::combo_set_close_animation(self.widget.raw, a == PopupAnimation::SlideDown); self }
     pub fn on_current_index_changed<F: Fn(i32) + 'static>(&self, slot: F) {
         let key = self.widget.raw as usize;
         let first = push_slot(&COMBO_SLOTS, key, Rc::new(slot));

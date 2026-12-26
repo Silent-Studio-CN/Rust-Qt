@@ -89,6 +89,7 @@ fn main() {
     for i in 1..=8 { anim_combo.add_item(&format!("向下延伸动画 {i}")); }
     anim_combo.set_popup_max_visible_items(5);
     anim_combo.set_popup_animation(PopupAnimation::SlideDown);
+    anim_combo.set_popup_close_animation(PopupAnimation::SlideDown);
     row2.add_widget(&anim_combo);
     let mut spin = QSpinBox::new(1, 600, 12);
     spin.on_value_changed(|v| println!("spin value: {v}"));

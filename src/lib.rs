@@ -241,6 +241,7 @@ extern "C" {
 pub fn animation_set_speed(speed: f32) { unsafe { rq_animation_set_speed(speed as f64) } }
 pub fn animation_duration_ms(base_ms: i32) -> i32 { unsafe { rq_animation_duration_ms(base_ms) } }
 pub fn combo_set_use_global_animation(w: Widget, on: bool) { unsafe { rq_combo_set_use_global_animation(w, on as i32) } }
+pub fn combo_set_close_animation(w: Widget, on: bool) { unsafe { rq_combo_set_close_animation(w, on as i32) } }
 pub fn combo_set_max_visible_items(w: Widget, n: i32) { unsafe { rq_combo_set_max_visible_items(w, n) } }
 pub fn combo_set_scrollbar_policy(w: Widget, p: i32) { unsafe { rq_combo_set_scrollbar_policy(w, p) } }
 pub fn combo_set_item_hover_effect(w: Widget, on: bool) { unsafe { rq_combo_set_item_hover_effect(w, on as i32) } }
@@ -249,6 +250,7 @@ extern "C" {
     fn rq_animation_set_speed(speed: f64);
     fn rq_animation_duration_ms(base_ms: i32) -> i32;
     fn rq_combo_set_use_global_animation(w: Widget, on: i32);
+    fn rq_combo_set_close_animation(w: Widget, on: i32);
     fn rq_combo_set_max_visible_items(w: Widget, n: i32);
     fn rq_combo_set_scrollbar_policy(w: Widget, p: i32);
     fn rq_combo_set_item_hover_effect(w: Widget, on: i32);

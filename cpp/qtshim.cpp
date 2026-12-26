@@ -47,6 +47,26 @@ class RustQComboBox : public QComboBox {
 public:
     void setPopupAnimation(bool on) { m_animatePopup = on; }
     void setUseGlobalAnimation(bool on) { m_useGlobalAnimation = on; }
+    void setCloseAnimation(bool on) { m_animateClose = on; }
+    void hidePopup() override {
+        if (m_closing) return;
+        if (!m_animateClose) { QComboBox::hidePopup(); return; }
+        QWidget* pop = view() ? view()->window() : nullptr;
+        if (!pop || !pop->isVisible() || pop->height() <= 0) { QComboBox::hidePopup(); return; }
+        QRect r = pop->geometry();
+        m_closing = true;
+        int dur = m_useGlobalAnimation ? rq_animation_duration_ms(200) : 200;
+        auto* anim = new QPropertyAnimation(pop, "geometry", this);
+        anim->setDuration(dur);
+        anim->setStartValue(r);
+        anim->setEndValue(QRect(r.x(), r.y(), r.width(), 0));
+        anim->setEasingCurve(QEasingCurve::InOutCubic);
+        connect(anim, &QPropertyAnimation::finished, this, [this]() {
+            QComboBox::hidePopup();
+            m_closing = false;
+        });
+        anim->start(QAbstractAnimation::DeleteWhenStopped);
+    }
     void showPopup() override {
         QComboBox::showPopup();
         QWidget* pop = view() ? view()->window() : nullptr;
@@ -56,7 +76,7 @@ public:
             pop->show();
         }
         if (!m_animatePopup) return;
-        int dur = m_useGlobalAnimation ? rq_animation_duration_ms(160) : 160;
+        int dur = m_useGlobalAnimation ? rq_animation_duration_ms(200) : 200;
         QTimer::singleShot(0, pop, [pop, dur]() {
             if (!pop->isVisible()) return;
             QRect r = pop->geometry();
@@ -73,6 +93,8 @@ public:
 private:
     bool m_animatePopup = false;
     bool m_useGlobalAnimation = true;
+    bool m_animateClose = false;
+    bool m_closing = false;
 };
 
 static inline QWidget* W(void* p) { return static_cast<QWidget*>(p); }
@@ -217,6 +239,7 @@ void rq_connect_spin_changed(void* w, Cb cb) {
 void* rq_combo_new() { return new RustQComboBox(); }
 void rq_combo_set_popup_animation(void* w, int on) { static_cast<RustQComboBox*>(w)->setPopupAnimation(on != 0); }
 void rq_combo_set_use_global_animation(void* w, int on) { static_cast<RustQComboBox*>(w)->setUseGlobalAnimation(on != 0); }
+void rq_combo_set_close_animation(void* w, int on) { static_cast<RustQComboBox*>(w)->setCloseAnimation(on != 0); }
 void rq_combo_set_max_visible_items(void* w, int n) { static_cast<QComboBox*>(w)->setMaxVisibleItems(n); }
 void rq_combo_set_scrollbar_policy(void* w, int p) {
     if (auto* v = static_cast<QComboBox*>(w)->view()) {
