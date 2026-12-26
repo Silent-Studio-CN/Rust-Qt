@@ -54,3 +54,8 @@ A future version uses a handle registry with generation counters (JQt-style) to 
 - **Combo popup shadow**: QStyle/platform window shadow adds a gray halo. Set `Qt::NoDropShadowWindowHint` on the popup top-level window.
 - **Popup geometry must be read after layout settles**: do the SlideDown animation from `QTimer::singleShot(0, popup, ...)`; measuring right after `showPopup()` gives a stale height → reusable blank band.
 - Global animation speed: `Animation::set_speed(f32)`; per-widget opt-out `QComboBox::set_use_global_animation(false)`.
+## WYSIWYG bounds rule (from user feedback)
+
+**What you see is what it occupies.** A control's painted shape, layout box and hit box must match.
+Never leave an invisible B (transparent/same-color subcontrol, unstyled scroll indicator, dead padding) next to a visible A.
+Every QSS subcontrol must have visible styling or be removed (e.g. map its height to 0 / switch popup style).
