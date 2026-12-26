@@ -47,11 +47,10 @@ fn main() {
         p.set_pen(&QPen::new(border).width(2.0));
         p.draw_rounded_rect(&card, 18.0);
 
-        p.set_no_pen();
-        p.set_brush(&QBrush::solid(QColor::from_hex("#94A3B8").unwrap()));
+        p.set_pen(&QPen::new(QColor::from_hex("#94A3B8").unwrap()));
         p.draw_text(46.0, 68.0, "RUST-QT · P2 CUSTOM PAINT");
 
-        p.set_brush(&QBrush::solid(QColor::from_hex("#F8FAFC").unwrap()));
+        p.set_pen(&QPen::new(QColor::from_hex("#F8FAFC").unwrap()));
         p.draw_text(46.0, 106.0, "Rust 写的 QWidget，QPainter 画的圆角卡片");
 
         let bar = QRect::new(46, 134, 428, 10);
@@ -65,7 +64,7 @@ fn main() {
         p.set_brush(&QBrush::solid(QColor::from_hex("#60A5FA").unwrap()));
         if filled.width > 0 { p.draw_rounded_rect(&filled, 5.0); }
 
-        p.set_brush(&QBrush::solid(QColor::from_hex("#F8FAFC").unwrap()));
+        p.set_pen(&QPen::new(QColor::from_hex("#F8FAFC").unwrap()));
         p.draw_text_center(&QRect::new(46, 160, 428, 40), &format!("hover = {}   clicks = {}", hovered, c.get()));
         p.draw_text_center(&QRect::new(46, 210, 428, 40), "鼠标移动看 hover 变色 / 进度条；点击计数");
 
