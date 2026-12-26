@@ -1,64 +1,70 @@
-# Rust-Qt Plan — 2026-12-26 (status update)
+<div align="center">
 
-## Snapshot (commit faf6a35)
+简体中文 · [English](../language/docs/PLAN.en.md)
 
-- Repo: https://github.com/Silent-Studio-CN/Rust-Qt
-- Code: src/lib.rs 256 lines · src/facade.rs 381 · cpp/qtshim.cpp 286
-- Public surface: 103 free FFI wrapper fns + 110 facade methods
-- Facade types: QApplication, QTimer, QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QVBoxLayout, QHBoxLayout, QGridLayout, Animation
-- Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed
-- QSS: examples/assets/theme.qss + Fluent theme; theme_demo is visual reference
-- Animation API: Animation::set_speed; PopupAnimation Instant/SlideDown; popup close reverse; per-widget set_use_global_animation
-- Combo: no-shadow popup (NoDropShadowWindowHint), combobox-popup:0 (list-style), capsule scrollbar, item:hover highlight + set_item_hover_effect, max visible/scrollbar policy, 200ms InOutCubic close
-- Verified: macOS arm64 Qt 6.11.2 + Windows 10 x64 Qt 6.11.2 msvc2022_64, both same commit and foreground session 1 on Windows
-- WebTool Rust-Qt demo is the first consumer, paused while Rust-Qt itself is the focus.
+</div>
 
-## Milestones
+# Rust-Qt 规划 — 2026-12-26（状态更新）
 
-### M0 — Dual-platform baseline — ✅ DONE (2026-12-26)
-- [x] OS-aware build.rs: macOS frameworks; Windows include + Qt6Core/Gui/Widgets/Svg.lib; Linux branch
-- [x] RUST_QT_DIR env support; /Zc:__cplusplus + /permissive- for MSVC
-- [x] Windows x64 smoke build + run; macOS arm64 smoke
-- [x] Windows interactive foreground: Task Scheduler Interactive token session 1
-- [x] user-verified: signal click → Rust callback → terminal clicked!
+## 快照（commit faf6a35）
 
-### M1 — Qt-style facade + signals/slots — ✅ DONE (2026-12-26)
-- [x] Q-prefixed widget/layout classes and Qt-style method names
-- [x] closure slot registry + signal trampolines (thread-local, GUI thread)
-- [x] QApplication / QTimer facade, public API has no unsafe
-- [x] smoke rewritten with facade
-- [x] theme_demo + full theme.qss on both macOS/Windows
-- [x] combo popup: arrow, radius, shadow, hover, capsule scrollbar, open/close animation, global speed + opt-out
-- [x] user-verified visually on both platforms (M1 accepted: "两个都好了")
+- 仓库：https://github.com/Silent-Studio-CN/Rust-Qt
+- 代码：src/lib.rs 256 行 · src/facade.rs 381 · cpp/qtshim.cpp 286
+- 公共面：103 个自由 FFI wrapper 函数 + 110 个 facade 方法
+- Facade 类型：QApplication、QTimer、QWidget、QFrame、QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea、QVBoxLayout、QHBoxLayout、QGridLayout、Animation
+- 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed
+- QSS：examples/assets/theme.qss + Fluent 主题；theme_demo 是视觉基准
+- 动画 API：Animation::set_speed；PopupAnimation Instant/SlideDown；popup 关闭反向动画；单控件 set_use_global_animation
+- Combo：无阴影 popup（NoDropShadowWindowHint）、combobox-popup:0（list 式）、胶囊滚动条、item:hover 高亮 + set_item_hover_effect、max visible/滚动策略、200ms InOutCubic 关闭
+- 已验证：macOS arm64 Qt 6.11.2 + Windows 10 x64 Qt 6.11.2 msvc2022_64，同 commit；Windows 通过 session 1 前台显示
+- WebTool Rust-Qt demo 是第一个消费者，目前在 Rust-Qt 本身聚焦期间暂停。
 
-### M2 — P1 common widgets / dialogs — ▶ NEXT (in progress)
-- QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
-- QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar
-- QFormLayout, QSplitter, QGroupBox, QRadioButton, QSlider, QProgressBar, QDialogButtonBox
-- QTextEdit/QTextBrowser, QListWidget/QTableWidget/QTreeWidget
-- value types: QColor/QFont/QPoint/QSize/QRect/QKeySequence
-- QSettings, QShortcut
+## 里程碑
 
-### M3 — rq-gen (Qt 7/8/9 readiness)
-- Qt metatypes JSON + libclang AST → model → generate cpp/*.inc + Rust
-- golden snapshot; Qt 6.8 LTS / 6.11 / 6.12 compile matrix
+### M0 — 双平台基线 — ✅ 完成（2026-12-26）
+- [x] OS 感知 build.rs：macOS frameworks；Windows include + Qt6Core/Gui/Widgets/Svg.lib；Linux 分支
+- [x] RUST_QT_DIR 环境变量；MSVC 的 /Zc:__cplusplus + /permissive-
+- [x] Windows x64 smoke 编译 + 运行；macOS arm64 smoke
+- [x] Windows 前台：Task Scheduler Interactive token session 1
+- [x] 用户实测：点按钮 → Rust 回调 → 终端 clicked!
 
-### M4 — Packaging / CI
+### M1 — Qt 风格 facade + 信号/槽 — ✅ 完成（2026-12-26）
+- [x] Q 前缀控件/布局类 + Qt 风格方法名
+- [x] 闭包槽注册表 + signal trampoline（thread-local，GUI 线程）
+- [x] QApplication / QTimer facade；公共 API 无 unsafe
+- [x] smoke 改用 facade 重写
+- [x] theme_demo + 完整 theme.qss，macOS/Windows 双平台
+- [x] Combo popup：箭头、圆角、阴影、hover、胶囊滚动条、开/关动画、全局速度 + 豁免
+- [x] 用户双平台目测验收（M1 “两个都好了”）
+
+### M2 — P1 常用控件/对话框 — ▶ 下一步（进行中）
+- QDialog、QMessageBox、QInputDialog、QFileDialog、QColorDialog、QFontDialog
+- QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar
+- QFormLayout、QSplitter、QGroupBox、QRadioButton、QSlider、QProgressBar、QDialogButtonBox
+- QTextEdit/QTextBrowser、QListWidget/QTableWidget/QTreeWidget
+- 值类型：QColor/QFont/QPoint/QSize/QRect/QKeySequence
+- QSettings、QShortcut
+
+### M3 — rq-gen（Qt 7/8/9 就绪）
+- Qt metatypes JSON + libclang AST → model → 生成 cpp/*.inc + Rust
+- golden 快照；Qt 6.8 LTS / 6.11 / 6.12 编译矩阵
+
+### M4 — 打包 / CI
 - GitHub Actions macOS arm64 + Windows x64
-- Cargo crate primary; JQt-style per-platform release packets
-- LGPL dynamic-link compliance
+- Cargo crate 为主；JQt 式 per-platform 发布包
+- LGPL 动态链接合规
 
-## Working rules
+## 工作规则
 
-- Every change gets a macOS run AND a Windows x64 run before it is "done".
-- Public API safe; `unsafe` stays inside the binding crate.
-- Qt APIs and naming first; Rust idioms only where they do not fight Qt.
-- Feedback protocol: same commit's same example on both systems side-by-side; Windows via Task Scheduler Interactive token session 1 — never offscreen.
-- WYSIWYG bounds: painted shape = layout box = hit box (no invisible B).
-- Qt QSS pitfalls: see DESIGN.md.
+- 每次改动都在 macOS 和 Windows x64 各跑一遍才算 done。
+- 公共 API 安全；`unsafe` 留在绑定 crate 内部。
+- Qt API 和命名优先；Rust 惯用法只在它不和 Qt 打架时用。
+- 反馈协议：同 commit 同一个 example 在双平台并排起；Windows 用 Task Scheduler Interactive token session 1，永不 offscreen。
+- WYSIWYG：painted shape = layout box = hit box（不许有看不见的 B）。
+- Qt QSS 坑：见 DESIGN.md。
 
-## Next three actions
+## 接下来三步
 
-1. P1 slice 1: QDialog / QMessageBox / QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
-2. value types QColor/QFont/QPoint/QSize/QRect
-3. then continue P1 controls + QPainter/event in P2
+1. P1 第 1 刀：QDialog / QMessageBox / QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
+2. 值类型 QColor/QFont/QPoint/QSize/QRect
+3. 继续 P1 控件 + P2 的 QPainter/event

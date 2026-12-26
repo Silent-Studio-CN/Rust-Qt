@@ -1,10 +1,16 @@
-# Rust-Qt Generator Plan
+<div align="center">
 
-Hand-writing every binding is only the bootstrap, not the long-term plan. Qt 7/8/9 must be a regenerate job, not a rewrite.
+简体中文 · [English](../language/docs/GENERATOR.en.md)
 
-## What jqt-gen does (and what we borrow)
+</div>
 
-JQt's `tools/jqt-gen` (Rust) has the right shape:
+# Rust-Qt 生成器计划
+
+每个绑定都手写只是 bootstrap，不是长期计划。Qt 7/8/9 必须是 regenerate 的活儿，不是重写。
+
+## jqt-gen 做什么（以及我们借什么）
+
+JQt 的 `tools/jqt-gen`（Rust）路子是对的：
 
 ```
 jqt-gen fetch <classes>   # Qt members doc -> JSON model
@@ -12,9 +18,9 @@ jqt-gen plan <class>      # compare model with current implementation -> gaps
 jqt-gen generate <class>  # emit pass-through method skeletons
 ```
 
-The key idea is a **fine-tuned generator plus golden examples** — generate the boring 95%, hand-write only where the semantic layer requires a human decision. We keep this idea, but optimise the input: Qt docs HTML is a fragile source.
+核心思想是 **精调的生成器 + golden 样例** —— 生成无聊的 95%，只在语义层需要人类决定的地方手写。我们保留这个思想，但改输入源：Qt 文档 HTML 很脆。
 
-## Rust-Qt: rq-gen
+## Rust-Qt：rq-gen
 
 ```
 cargo run -p rq-gen -- fetch <classes>     # from local Qt headers/metatypes
@@ -23,42 +29,42 @@ cargo run -p rq-gen -- generate <class>    # emit cpp/*.inc + src/generated/*.rs
 cargo run -p rq-gen -- verify              # golden diff + compile checks
 ```
 
-### Data sources (priority)
+### 数据源（优先级）
 
-1. **Qt metatype JSON** shipped with the Qt installation (`QT_DIR/metatypes/*.json`)
-2. **clang AST** over the installed Qt headers (libclang), for exact signatures / defaults / overloads
-3. Qt online docs as a fallback only
+1. **Qt metatype JSON**（Qt 安装自带，`QT_DIR/metatypes/*.json`）
+2. **clang AST**（对已安装的 Qt 头文件，libclang），拿准确签名 / 默认参数 / 重载
+3. Qt 在线文档仅作兜底
 
-Not HTML scraping if avoidable.
+能避免就别爬 HTML。
 
-### Generator layers
+### 生成器分层
 
-- **L1 — stable manual core (written once)**: QApplication, object lifetime, event loop, QSS, callback trampoline, C ABI.
-- **L2 — policy/semantic file (hand-edited, small)**: type mapping (QString ↔ Rust String, QList...), ownership (parent vs owned), skip list, signal names, void* safety.
-- **L3 — generated surface (100% generator)**: per-class C++ shim functions and Rust wrapper functions.
+- **L1 — 稳定手写核心（写一次）**：QApplication、对象生命周期、事件循环、QSS、callback trampoline、C ABI。
+- **L2 — 策略/语义文件（手改，小）**：类型映射（QString ↔ Rust String、QList…）、所有权（parent vs owned）、skip list、信号名、void* 安全。
+- **L3 — 生成面（100% 生成器）**：每类 C++ shim 函数与 Rust wrapper。
 
-Qt7/Qt8/Qt9: rerun rq-gen against the new headers; only L1/L2 are adjusted when Qt's object model changes. No per-class hand-writing.
+Qt7/Qt8/Qt9：跑 rq-gen 读新头文件即可；Qt 对象模型变了才调 L1/L2。不再逐类手写。
 
-### Verification
+### 验证
 
-- deterministic generator output + golden snapshots
-- compile + smoke matrix: Qt 6.8 LTS, 6.11, 6.12, macOS arm64 first; Windows/Linux next
-- one sample app per release that links every generated family
+- 生成输出确定性 + golden 快照
+- 编译 + smoke 矩阵：Qt 6.8 LTS、6.11、6.12；先 macOS arm64，再 Windows/Linux
+- 每次发布带一个 sample app，链接每个生成的家族
 
-## Packaging
+## 打包
 
-### Rust-first (primary)
+### Rust 优先（主）
 
 ```toml
 [dependencies]
 rust-qt = "0.1"
 ```
 
-Standard Cargo source crate: user has Qt 6 SDK; build.rs locates Qt frameworks/headers and links QtCore/QtGui/QtWidgets (+ QtSvg if needed).
+标准 Cargo 源码 crate：用户有 Qt 6 SDK；build.rs 找 Qt 头文件/框架并链接 QtCore/QtGui/QtWidgets（需要时加 QtSvg）。
 
-### JQt-style per-platform release packets (secondary)
+### JQt 式分系统发布包（次）
 
-We also mirror JQt's release habit so non-Cargo users can consume it:
+也沿用 JQt 的发版习惯，让非 Cargo 用户能消费：
 
 ```
 rust-qt-<ver>-macos-arm64.zip      # librust_qt.dylib + headers + licenses + Qt frameworks/plugins (LGPL notices)
@@ -66,8 +72,8 @@ rust-qt-<ver>-windows-x64.zip      # rust_qt.dll + headers + Qt6*.dll + platform
 rust-qt-<ver>-linux-x64.tar.gz     # librust_qt.so + headers + licenses
 ```
 
-Notes:
-- the dynamic library exposes a C ABI (stable); Rust users should normally use the crate, not the prebuilt dylib
-- Qt is LGPLv3: dynamic link, include licenses/notices, do not statically link Qt into the release dylib
-- rpath/plugin-path details follow JQt's packaging lessons (Qt DLL beside exe, qt.conf Plugins = ., plugin path env fallback)
-- CI matrix: OS × arch (macOS arm64/x64, Windows x64, Linux x64) × Qt (6.8 LTS + current)
+说明：
+- 动态库暴露 C ABI（稳定）；Rust 用户通常用 crate，不用预编 dylib
+- Qt 是 LGPLv3：动态链接，带许可证/声明，别把 Qt 静态塞进 release dylib
+- rpath/plugin path 细节照 JQt 的打包经验（Qt DLL 放 exe 旁、qt.conf Plugins=.、plugin path env 兜底）
+- CI 矩阵：OS × arch（macOS arm64/x64、Windows x64、Linux x64）× Qt（6.8 LTS + 当前）

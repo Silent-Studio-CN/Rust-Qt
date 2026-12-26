@@ -1,89 +1,95 @@
-# Rust-Qt Binding Plan — 分级、批次与工业模块
+<div align="center">
 
-Status: 2026-12-25 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
+简体中文 · [English](../language/docs/BINDING-PLAN.en.md)
 
-## Scope
+</div>
 
-**In:** Qt Core, Qt Gui, Qt Widgets, and selected add-on ("industrial") modules.
-**Deferred, not out:** Qt Quick / QML (separate binding model — cxx-qt/QML is the right tool); Qt3D and QtGraphs are P5 / by-demand modules, not never.
+# Rust-Qt 绑定规划 — 分级、批次与工业模块
 
-## 1. Method tiering (JQt-style L1 / L2 / L3)
+状态：2026-12-26 · 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
 
-| Tier | Meaning | Rust API shape |
+## 范围
+
+**在范围内：** Qt Core、Qt Gui、Qt Widgets，以及选定的附加（“工业”）模块。
+**暂缓，不是不做：** Qt Quick / QML（另一套绑定模型——那是 cxx-qt/QML 的活）；Qt3D 和 QtGraphs 是 P5 / 按需模块，不是永远不做。
+
+## 1. 方法分级（JQt 风格 L1 / L2 / L3）
+
+| 级别 | 含义 | Rust API 形态 |
 |---|---|---|
-| **L1** | 80% of apps / 80% of use | Direct methods on the Q-prefixed type, autocomplete-friendly |
-| **L2** | Situational, important when needed | Small grouped accessors: `.window()`, `.style()`, `.focus()`, `.event()`, `.model()` |
-| **L3** | Rare / low-level | `.native()` escape hatch (winId, nativeEvent, paintEngine, setMask, …), documented as advanced |
+| **L1** | 80% 的应用 / 80% 的用法 | Q 前缀类型上的直接方法，补全友好 |
+| **L2** | 特定场景，用到时重要 | 小分组访问器：`.window()`、`.style()`、`.focus()`、`.event()`、`.model()` |
+| **L3** | 少用 / 低层 | `.native()` 逃生口（winId、nativeEvent、paintEngine、setMask…），标为高级 |
 
-Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObjectName`, `setWindowTitle`, `setStyleSheet`), signals `on_clicked` / `on_text_edited` / `on_toggled`, setters chainable where sensible, parent arguments implicit via layouts.
+命名规则（沿用 JQt 的习惯）：Q 前缀类，Qt 方法名（`setObjectName`、`setWindowTitle`、`setStyleSheet`），信号 `on_clicked` / `on_text_edited` / `on_toggled`，合适的 setter 可链式，parent 参数通过布局隐含。
 
-## 2. Build order: P0 → P4
+## 2. 构建顺序：P0 → P4
 
-### P0 — Foundation (current; mostly landed)
+### P0 — 地基（当前；基本已落地）
 
-- QApplication: `exec`, `quit`, `processEvents`, application name, style sheet, window icon, clipboard
-- QObject/QWidget base: object name, property, show/hide, resize/move, fixed/min sizes, enabled, tooltip, style sheet, layout
-- Layouts: QVBoxLayout, QHBoxLayout, QGridLayout, `addWidget`, `addLayout`, `addStretch`
-- Core widgets: QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QFrame
-- Signals: clicked, textChanged, textEdited, toggled, valueChanged, currentIndexChanged, currentTabChanged
-- QTimer (single-shot), QSS
-- **Status:** 94 public functions, macOS smoke ok; Windows x64 smoke = M0 in progress
+- QApplication：`exec`、`quit`、`processEvents`、应用名、样式表、窗口图标、剪贴板
+- QObject/QWidget 基础：object name、property、show/hide、resize/move、fixed/min 尺寸、enabled、tooltip、style sheet、layout
+- 布局：QVBoxLayout、QHBoxLayout、QGridLayout、`addWidget`、`addLayout`、`addStretch`
+- 核心控件：QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea、QFrame
+- 信号：clicked、textChanged、textEdited、toggled、valueChanged、currentIndexChanged、currentTabChanged
+- QTimer（single-shot）、QSS
+- **状态：** 已完成；103 个公共 FFI wrapper + 110 个 facade 方法；macOS arm64 / Windows x64 smoke 均通过
 
-### P1 — Everyday application (next big batch)
+### P1 — 日常应用（下一大批）
 
-- **Dialogs**: QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
-- **Window shell**: QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar, QSystemTrayIcon
-- **Controls**: QRadioButton, QSlider, QProgressBar, QGroupBox, QSplitter, QDialogButtonBox, QFormLayout, QDoubleSpinBox, QDateTimeEdit, QScrollBar
-- **Simple text/views**: QTextEdit, QTextBrowser, QListWidget, QTableWidget, QTreeWidget
-- **Value types**: QColor, QFont, QPoint, QSize, QRect, QKeySequence
-- **Small services**: QSettings, QShortcut, clipboard (complete)
+- **对话框**：QDialog、QMessageBox、QInputDialog、QFileDialog、QColorDialog、QFontDialog
+- **窗口外壳**：QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar、QSystemTrayIcon
+- **控件**：QRadioButton、QSlider、QProgressBar、QGroupBox、QSplitter、QDialogButtonBox、QFormLayout、QDoubleSpinBox、QDateTimeEdit、QScrollBar
+- **文本/视图**：QTextEdit、QTextBrowser、QListWidget、QTableWidget、QTreeWidget
+- **值类型**：QColor、QFont、QPoint、QSize、QRect、QKeySequence
+- **小服务**：QSettings、QShortcut、clipboard（补全）
 
-### P2 — Painting, events, animation
+### P2 — 绘制、事件、动画
 
-- QPainter, QPen, QBrush, QPainterPath, QLinearGradient, QPixmap, QImage, QIcon
-- Widget subclass hooks: paintEvent, mouse/key/focus/resize/wheel events, event filter
-- QPropertyAnimation, QEasingCurve, QGraphicsOpacityEffect (focus underline / press feel)
-- Focus policy/chains, drag & drop, QMimeData
+- QPainter、QPen、QBrush、QPainterPath、QLinearGradient、QPixmap、QImage、QIcon
+- Widget 子类钩子：paintEvent、mouse/key/focus/resize/wheel 事件、event filter
+- QPropertyAnimation、QEasingCurve、QGraphicsOpacityEffect（focus underline / 按压手感）
+- 焦点策略/焦点链、拖放、QMimeData
 
-### P3 — Async, threads, system integration
+### P3 — 异步、线程、系统集成
 
-- QThread, QThreadPool, queued signal delivery, main-thread dispatch
-- QProcess, QFileSystemWatcher, QFile/QDir/QFileInfo, QStandardPaths
-- QJsonDocument/QJsonObject (or serde bridge), QSaveFile
-- QDateTime, QTimer (repeating)
+- QThread、QThreadPool、queued signal delivery、主线程派发
+- QProcess、QFileSystemWatcher、QFile/QDir/QFileInfo、QStandardPaths
+- QJsonDocument/QJsonObject（或 serde bridge）、QSaveFile
+- QDateTime、QTimer（重复）
 
-### P4 — Industrial / add-on modules (opt-in features)
+### P4 — 工业 / 附加模块（可选 features）
 
-Built as optional Cargo features; build.rs links the module only if present. These are the Qt "industrial" modules JQt calls out, plus network.
+做成 Cargo feature；build.rs 只在模块存在时链接它。这些是 JQt 点名的 Qt “工业”模块，外加 network。
 
-| Module | Classes | Why | Priority |
+| 模块 | 类 | 理由 | 优先级 |
 |---|---|---|---|
-| QtNetwork | QNetworkAccessManager, QNetworkRequest, QNetworkReply, QSslSocket, QTcpSocket, QUdpSocket, QHostInfo | HTTP/network tools; WebTool's whole reason | 1 |
-| QtSql | QSqlDatabase, QSqlQuery, QSqlRecord, QSqlError, QSqlTableModel | SQLite history, local data | 2 |
-| QtSerialPort | QSerialPort, QSerialPortInfo | serial devices / hardware | 2 |
-| QtPrintSupport | QPrinter, QPrintDialog, QPrintPreviewDialog | reports/printing | 3 |
-| QtCharts | QChart, QChartView, QAbstractSeries | charts | 3 |
-| QtSvg | QSvgRenderer, QSvgWidget | SVG icons (currently linked for icon support) | 3 |
-| QtOpenGLWidgets | QOpenGLWidget | custom GPU views | 4 |
-| QtBluetooth / QtWebSockets / QtMultimedia / QtWebEngine | ... | by demand | 4/later |
+| QtNetwork | QNetworkAccessManager、QNetworkRequest、QNetworkReply、QSslSocket、QTcpSocket、QUdpSocket、QHostInfo | HTTP/网络工具；WebTool 的本业 | 1 |
+| QtSql | QSqlDatabase、QSqlQuery、QSqlRecord、QSqlError、QSqlTableModel | SQLite 历史、本地数据 | 2 |
+| QtSerialPort | QSerialPort、QSerialPortInfo | 串口设备 / 硬件 | 2 |
+| QtPrintSupport | QPrinter、QPrintDialog、QPrintPreviewDialog | 报告/打印 | 3 |
+| QtCharts | QChart、QChartView、QAbstractSeries | 图表 | 3 |
+| QtSvg | QSvgRenderer、QSvgWidget | SVG 图标（现已为图标链接） | 3 |
+| QtOpenGLWidgets | QOpenGLWidget | 自定义 GPU 视图 | 4 |
+| QtBluetooth / QtWebSockets / QtMultimedia / QtWebEngine | ... | 按需 | 4/以后 |
 
-Qt3D (Qt3DCore/Qt3DRender/Qt3DExtras/Qt3DInput/Qt3DLogic) is a whole 3D engine stack — defer to P5. QtGraphs is Qt-Quick-based; if charts are needed first do QtCharts (QChartView works in a QWidget).
+Qt3D（Qt3DCore/Qt3DRender/Qt3DExtras/Qt3DInput/Qt3DLogic）是一整套 3D 引擎栈——放到 P5。QtGraphs 基于 Qt Quick；要图表优先做 QtCharts（QChartView 在 QWidget 里可用）。
 
-Not planned for this binding path: QML/QtQuick integration (a separate binding model).
+本绑定路线不做的：QML/QtQuick 集成（另一套绑定模型）。
 
-## 3. First slices
+## 3. 最先做的几刀
 
-1. **M0 (now)**: dual-platform smoke (macOS arm64 + Windows x64)
-2. **M1**: Q-prefixed facade + slots over the existing P0 surface (no new classes)
-3. **P1 slice 1**: QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
-4. **P1 slice 2**: QFormLayout/QSplitter/QGroupBox/QSplitter/QRadioButton/QSlider/QProgressBar + value types
-5. **M3 / rq-gen**: mechanical bindings generated after the facade is stable (Qt7/8/9)
-6. **P4 industrial**: QtNetwork first (network tool), then QtSql, QtSerialPort
+1. **M0（当前）**：双平台 smoke（macOS arm64 + Windows x64）
+2. **M1**：在现有 P0 面上做 Q 前缀 facade + 槽（不加新类）
+3. **P1 第 1 刀**：QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
+4. **P1 第 2 刀**：QFormLayout/QSplitter/QGroupBox/QRadioButton/QSlider/QProgressBar + 值类型
+5. **M3 / rq-gen**：facade 稳定后生成机械绑定（Qt7/8/9）
+6. **P4 工业**：QtNetwork 先（网络工具），然后 QtSql、QtSerialPort
 
-## 4. Definition of done
+## 4. 完成的定义
 
-- macOS arm64 and Windows x64 smoke both pass for every change
-- Public API has no `unsafe`; raw pointers stay inside the crate
-- Qt naming first; QSS object names keep working
-- Each batch gets a compile-only smoke and a runnable demo
-- 191-class QtWidgets table follows JQt's model: ✅ implemented · ✍️ hand-written · 🤖 generated + hand-fixed · ⬜ not planned
+- macOS arm64 与 Windows x64 的 smoke 每次改动都要过
+- 公共 API 无 `unsafe`；raw pointers 留在 crate 内
+- Qt 命名优先；QSS object name 继续生效
+- 每一批有 compile-only smoke + 可运行 demo
+- 191 类 QtWidgets 表沿用 JQt 的模型：✅ 已实现 · ✍️ 手写 · 🤖 生成+手修 · ⬜ 未规划

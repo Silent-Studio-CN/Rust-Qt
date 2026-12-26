@@ -1,63 +1,71 @@
+<div align="center">
+
+简体中文 · [English](language/README.en.md)
+
+</div>
+
 # Rust-Qt
 
-**Rust-Qt — Rust bindings for Qt.** 让 Rust 开发者用最优雅的方式写出漂亮的 Qt 桌面应用。
+**Rust-Qt —— Rust 的 Qt 绑定。** 让 Rust 开发者用最优雅的方式写出漂亮的 Qt 桌面应用。
 
-Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by QML-first Rust/Qt projects: Rust users deserve first-class access to the classic Qt Widgets toolkit — Q-prefixed widgets, Qt-style signal/slot, and the same QSS you already know.
+Rust-Qt 是面向 **Qt 6 Widgets** 的 Rust 绑定。它要补上 QML-first 的 Rust/Qt 项目留下的空档：Rust 用户应该能一等一地使用经典 Qt Widgets 工具包——Q 前缀控件、Qt 风格信号/槽，以及你已经熟悉的同一套 QSS。
 
-Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
+Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一个用 Rust 编写、使用 Qt Widgets 界面的网络诊断桌面工具。我们做 Rust-Qt，是因为 WebTool 必须用 Rust 写，同时保留真正的 Qt Widgets UI，并且对每一个像素有完全控制。绑定的每一部分都被这个真实应用检验：从窗口外壳到 QSS 主题和后台工作。
 
-> Status: **0.1 · alpha**. The API is growing with WebTool; the goal is a proper Rust Qt Widgets binding, not a toy.
+> 状态：**0.1 · alpha**。API 随 WebTool 成长；目标是正式的 Rust Qt Widgets 绑定，不是玩具。
 
-## The gap
+## 空档
 
-The mature Rust/Qt projects are QML-first:
+成熟的 Rust/Qt 项目都是 QML-first：
 
-- **cxx-qt** — great QObject/QML/CMake integration, but no QWidgets API
-- **qmetaobject-rs** — QML-oriented
-- **qtrs** — a young Qt6 Widgets binding by the community (builder-style API); a related experiment
-- **qt_widgets / rust-qt-binding-generator** — Qt5 era, effectively dead
+- **cxx-qt** —— QObject/QML/CMake 集成很好，但没有 QWidgets API
+- **qmetaobject-rs** —— 面向 QML
+- **qtrs** —— 社区年轻的 Qt6 Widgets 绑定（builder 风格 API）；一个相关实验
+- **qt_widgets / rust-qt-binding-generator** —— Qt5 时代，已经死了
 
-Qt itself ships official C++ and Python (PySide) bindings — no official Rust binding. There is still a gap for a **Qt 6 Widgets-first**, QSS-aware Rust binding built around Qt's signal/slot model. Rust-Qt is that project.
+Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这里仍有 **Qt 6 Widgets-first**、支持 QSS、围绕 Qt 信号/槽模型构建的 Rust 绑定的空档。Rust-Qt 就是那个项目。
 
-## Principles
+## 原则
 
-- **Qt should feel like Qt**: `QPushButton`, `QLabel`, `QLineEdit`, `QVBoxLayout`, object names, QSS, signal/slot.
-- **Slots are first-class**: connect a Rust closure/method to a signal with Qt-style `on_clicked`, `on_text_edited`, `on_toggled` names.
-- **Safe on the outside, raw inside**: the public API does not expose `unsafe`; FFI stays inside the binding crate.
-- **Qt 6 only** — target a supported Qt version, not a museum piece.
-- **Demand-driven**: WebTool is the first consumer. Start with what it needs, then broaden the binding for the ecosystem.
+- **Qt 要像 Qt**：`QPushButton`、`QLabel`、`QLineEdit`、`QVBoxLayout`、object name、QSS、信号/槽。
+- **槽是一等公民**：用 Qt 风格 `on_clicked`、`on_text_edited`、`on_toggled` 把 Rust 闭包/方法接到信号上。
+- **外面安全，里面是裸的**：公共 API 不暴露 `unsafe`，FFI 留在绑定 crate 内部。
+- **只做 Qt 6** —— 盯一个受支持的 Qt 版本，不做博物馆展品。
+- **需求驱动**：WebTool 是第一个消费者；从它需要的东西开始，再为生态扩绑定。
 
-## Current coverage (0.1)
+## 当前覆盖（0.1）
 
-- Application: `app_init`, `app_exec`, `app_quit`, application style sheet, window icon
-- Widgets: QWidget, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QFrame
-- Layouts: QVBoxLayout, QHBoxLayout, QGridLayout
-- Signals: clicked, textEdited, textChanged, toggled, valueChanged, currentIndexChanged, currentTabChanged
-- Timers: `timer_single_shot`
-- QSS: freely use Qt Style Sheets — including the demo's Fluent theme
+- Application：`QApplication`、`QTimer`、样式表、窗口图标、剪贴板
+- 控件：QWidget、QFrame、QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea
+- 布局：QVBoxLayout、QHBoxLayout、QGridLayout
+- 信号：clicked、textEdited、textChanged、toggled、valueChanged、currentIndexChanged、currentChanged
+- QSS：完整 theme.qss 支持（Fluent 主题）
+- Combo：SlideDown 开/反向关动画、全局动画速度 + 单控件豁免、胶囊滚动条、hover 高亮、无阴影 popup
+- 已验证：macOS arm64 与 Windows 10 x64，同一 commit，Qt 6.11.2
 
-## Requirements
+## 要求
 
-- Rust 1.85+ (MSRV not fixed yet)
-- Qt 6 with development headers/frameworks
-- macOS is the primary tested platform (Qt 6.11.2, arm64)
+- Rust 1.85+（MSRV 未定）
+- 带开发头文件/框架的 Qt 6
+- macOS arm64 与 Windows x64 已实测（Qt 6.11.2）；Linux 分支已写，待 Ubuntu VM 验证
 
-Set `WEBTOOL_QT_DIR` to the Qt installation root if it is not `~/Qt/6.11.2/macos`:
+`build.rs` 通过 `RUST_QT_DIR`（兼容旧 `WEBTOOL_QT_DIR`）找 Qt：
+
+- macOS 默认：`~/Qt/6.11.2/macos`
+- Windows 默认：`D:/Qt/6.11.2/msvc2022_64`（需要 MSVC + `vcvars64.bat`）
 
 ```bash
-WEBTOOL_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example smoke
+RUST_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example theme_demo
 ```
 
-`build.rs` finds `QtCore/QtGui/QtWidgets/QtSvg` from the Qt framework headers and links them into the Rust binary.
-
-## Example
+## 示例
 
 ```rust
 use rust_qt::*;
 
 fn main() {
     QApplication::init();
-    QApplication::set_style("Fusion"); // one QStyle on every OS
+    QApplication::set_style("Fusion"); // 所有平台统一 QStyle
     QApplication::set_style_sheet("QPushButton { border-radius: 4px; }");
 
     let mut win = QWidget::new();
@@ -76,26 +84,30 @@ fn main() {
 }
 ```
 
-The Q-prefixed widget/slot facade (M1) is implemented: `QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ... and closure slots such as `on_clicked(|| ...)` (see `docs/DESIGN.md`). The FFI layer underneath can already run the complete WebTool Rust-Qt window — including QSS theme, tabs, inputs and actions.
+Q 前缀的控件/槽 facade（M1）已经实现：`QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ...，以及 `on_clicked(|| ...)` 这样的闭包槽（见 `docs/DESIGN.md`）。
 
-## Roadmap
+## 路线图
 
-See **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules).
+完整绑定计划见 **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)**（L1/L2/L3 分级、P0–P4 批次、工业模块）。当前状态见 **[docs/PLAN.md](docs/PLAN.md)**。
 
-- [x] Minimal Qt 6 Widgets C++ shim + Rust FFI
-- [x] Layouts, core widgets, signals
-- [x] QSS theme compatibility (Fluent theme, 10 KB QSS)
-- [x] Q-prefixed widget/slot facade + closure slots (M1 — verified macOS arm64 + Windows x64)
-- [x] QSS theme compatibility incl. combo arrow and optional SlideDown popup animation
-- [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
-- [ ] QSettings/QFileDialog/QMessageBox and more QtCore/QtGui value types
-- [ ] Windows/Linux build instructions
-- [ ] Custom paint hooks (QPainter)
-- [ ] Documentation site / API reference
-- [ ] WebTool 8.0 fully ported to Rust-Qt (first consumer, ongoing)
+- [x] 最小 Qt 6 Widgets C++ shim + Rust FFI
+- [x] 布局、核心控件、信号
+- [x] QSS 主题兼容（Fluent 主题，10KB QSS）
+- [x] Q 前缀控件/槽 facade + 闭包槽（M1，macOS arm64 + Windows x64 已验证）
+- [x] Combo 箭头、SlideDown 开/关动画、胶囊滚动条、hover 高亮（可关）
+- [ ] 句柄注册表 + 安全所有权模型 / 线程感知信号
+- [ ] QSettings/QFileDialog/QMessageBox 等 QtCore/QtGui 值类型
+- [ ] Linux build 说明（Ubuntu VM 待验证）
+- [ ] 自定义绘制钩子（QPainter）
+- [ ] API 文档站
+- [ ] WebTool 8.0 全量移植到 Rust-Qt（第一个消费者，进行中）
 
-## License
+所有文档：
 
-MIT OR Apache-2.0.
+- [规划](docs/PLAN.md) · [绑定计划](docs/BINDING-PLAN.md) · [设计](docs/DESIGN.md) · [生成器](docs/GENERATOR.md) · [槽](docs/SLOTS.md)
 
-Rust-Qt is part of SilentStudio's experiments around making Qt first-class from other languages (see **JQt**, the Java counterpart).
+## 许可证
+
+MIT OR Apache-2.0。
+
+Rust-Qt 是 SilentStudio 让 Qt 在别的语言里成为一等公民的实验之一（另见 **JQt**，Java 版）。

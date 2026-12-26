@@ -1,0 +1,111 @@
+<div align="center">
+
+[简体中文](../README.md) · English
+
+</div>
+
+# Rust-Qt
+
+**Rust-Qt — Rust bindings for Qt.** Write beautiful Qt desktop applications in Rust, the most elegant way.
+
+Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by QML-first Rust/Qt projects: Rust users deserve first-class access to the classic Qt Widgets toolkit — Q-prefixed widgets, Qt-style signal/slot, and the same QSS you already know.
+
+Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
+
+> Status: **0.1 · alpha**. The API is growing with WebTool; the goal is a proper Rust Qt Widgets binding, not a toy.
+
+## The gap
+
+The mature Rust/Qt projects are QML-first:
+
+- **cxx-qt** — great QObject/QML/CMake integration, but no QWidgets API
+- **qmetaobject-rs** — QML-oriented
+- **qtrs** — a young Qt6 Widgets binding by the community (builder-style API); a related experiment
+- **qt_widgets / rust-qt-binding-generator** — Qt5 era, effectively dead
+
+Qt itself ships official C++ and Python (PySide) bindings — no official Rust binding. There is still a gap for a **Qt 6 Widgets-first**, QSS-aware Rust binding built around Qt's signal/slot model. Rust-Qt is that project.
+
+## Principles
+
+- **Qt should feel like Qt**: `QPushButton`, `QLabel`, `QLineEdit`, `QVBoxLayout`, object names, QSS, signal/slot.
+- **Slots are first-class**: connect a Rust closure/method to a signal with Qt-style `on_clicked`, `on_text_edited`, `on_toggled` names.
+- **Safe on the outside, raw inside**: the public API does not expose `unsafe`; FFI stays inside the binding crate.
+- **Qt 6 only** — target a supported Qt version, not a museum piece.
+- **Demand-driven**: WebTool is the first consumer. Start with what it needs, then broaden the binding for the ecosystem.
+
+## Current coverage (0.1)
+
+- Application: `QApplication`, `QTimer`, style sheet, window icon, clipboard
+- Widgets: QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea
+- Layouts: QVBoxLayout, QHBoxLayout, QGridLayout
+- Signals: clicked, textEdited, textChanged, toggled, valueChanged, currentIndexChanged, currentChanged
+- QSS: full theme.qss support (Fluent theme)
+- Combo: SlideDown open/reverse close animation, global animation speed + per-widget opt-out, capsule scrollbar, hover highlight, shadowless popup
+- Verified: macOS arm64 and Windows 10 x64, same commit, Qt 6.11.2
+
+## Requirements
+
+- Rust 1.85+ (MSRV not fixed yet)
+- Qt 6 with development headers/frameworks
+- Tested on macOS arm64 and Windows x64 (Qt 6.11.2); Linux branch written, awaiting Ubuntu VM verification
+
+`build.rs` locates Qt via `RUST_QT_DIR` (legacy `WEBTOOL_QT_DIR` also accepted):
+
+- macOS default: `~/Qt/6.11.2/macos`
+- Windows default: `D:/Qt/6.11.2/msvc2022_64` (needs MSVC + `vcvars64.bat`)
+
+```bash
+RUST_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example theme_demo
+```
+
+## Example
+
+```rust
+use rust_qt::*;
+
+fn main() {
+    QApplication::init();
+    QApplication::set_style("Fusion"); // one QStyle on every OS
+    QApplication::set_style_sheet("QPushButton { border-radius: 4px; }");
+
+    let mut win = QWidget::new();
+    win.set_window_title("Rust-Qt");
+    win.resize(420, 220);
+
+    let root = QVBoxLayout::new();
+    let mut btn = QPushButton::new("Click me");
+    btn.on_clicked(|| println!("clicked!"));
+    root.add_widget(&btn);
+
+    win.set_layout(&root);
+    win.show();
+    QTimer::single_shot(1500, QApplication::quit);
+    QApplication::exec();
+}
+```
+
+The Q-prefixed widget/slot facade (M1) is implemented: `QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ... and closure slots such as `on_clicked(|| ...)` (see `docs/DESIGN.md`).
+
+## Roadmap
+
+See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules). Current status: **[docs/PLAN.en.md](docs/PLAN.en.md)**.
+
+- [x] Minimal Qt 6 Widgets C++ shim + Rust FFI
+- [x] Layouts, core widgets, signals
+- [x] QSS theme compatibility (Fluent theme, 10 KB QSS)
+- [x] Q-prefixed widget/slot facade + closure slots (M1 — verified macOS arm64 + Windows x64)
+- [x] Combo arrow, SlideDown open/close animation, capsule scrollbar, hover highlight (toggleable)
+- [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
+- [ ] QSettings/QFileDialog/QMessageBox and more QtCore/QtGui value types
+- [ ] Linux build instructions (Ubuntu VM pending)
+- [ ] Custom paint hooks (QPainter)
+- [ ] Documentation site / API reference
+- [ ] WebTool 8.0 fully ported to Rust-Qt (first consumer, ongoing)
+
+All documents: [Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
+
+## License
+
+MIT OR Apache-2.0.
+
+Rust-Qt is part of SilentStudio's experiments around making Qt first-class from other languages (see **JQt**, the Java counterpart).

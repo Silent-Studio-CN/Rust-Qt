@@ -1,6 +1,12 @@
-# Signal / slot model in Rust-Qt
+<div align="center">
 
-Rust-Qt's facade keeps Qt's mental model: signals are connected to Rust closures.
+简体中文 · [English](../language/docs/SLOTS.en.md)
+
+</div>
+
+# Rust-Qt 的信号 / 槽模型
+
+Rust-Qt 的 facade 保留 Qt 的心智模型：信号连到 Rust 闭包。
 
 ```rust
 let mut button = QPushButton::new("开始分析");
@@ -10,9 +16,9 @@ let mut edit = QLineEdit::new();
 edit.on_text_edited(|text: &str| { ... });
 ```
 
-- Slots are closures stored in a thread-local per-signal registry (keyed by widget pointer).
-- The Qt signal is connected once to a Rust `extern "C"` trampoline, which invokes all slots on the GUI thread.
-- Slots take `Fn` (use `Rc<RefCell<...>>` for mutable state).
-- `catch_unwind` is applied per slot so a panic doesn't cross the C ABI.
-- Currently: clicked, textEdited, textChanged, toggled, valueChanged, currentIndexChanged, currentChanged.
-- Public API uses no `unsafe`.
+- 槽是存在 thread-local、按信号分类的注册表里的闭包（widget 指针为 key）。
+- Qt 信号只连一次到 Rust 的 `extern "C"` trampoline，在 GUI 线程调用所有槽。
+- 槽用 `Fn`（可变状态用 `Rc<RefCell<...>>`）。
+- 每个槽包 `catch_unwind`，panic 不穿越 C ABI。
+- 当前有：clicked、textEdited、textChanged、toggled、valueChanged、currentIndexChanged、currentChanged。
+- 公共 API 不使用 `unsafe`。

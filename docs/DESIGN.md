@@ -1,63 +1,72 @@
-# Rust-Qt — Design Notes
+<div align="center">
 
-## Boundary
+简体中文 · [English](../language/docs/DESIGN.en.md)
 
-- `cpp/qtshim.cpp` exports a small C ABI: create Qt objects, set properties, connect signals.
-- `src/lib.rs` wraps that ABI in Rust functions.
-- Only the Qt classes the current consumers need are exposed (94 pub functions today).
+</div>
 
-## Qt mental model
+# Rust-Qt — 设计笔记
 
-Rust-Qt mirrors Qt rather than hiding it:
+## 边界
 
-- Q-prefixed types: `QPushButton`, `QLabel`, `QLineEdit`, `QVBoxLayout` (facade layer — in progress).
-- Qt-style signal/slot names: `on_clicked`, `on_text_edited`, `on_toggled`.
-- Object names drive QSS — the exact same selectors as Qt.
-- Single GUI thread, signal callbacks invoked on it.
+- `cpp/qtshim.cpp` 导出很小的 C ABI：建 Qt 对象、设属性、连信号。
+- `src/lib.rs` 把这些 ABI 包成 Rust 函数（103 个公开 wrapper）。
+- `src/facade.rs` 提供 Q 前缀 facade（110 个方法）。
+- 只暴露当前消费者需要的 Qt 类。
 
-## Current binding layer
+## Qt 心智模型
 
-The 0.1 layer is function-based (fast to bring up):
+Rust-Qt 像 Qt 而不是把 Qt 藏起来：
 
-- `Widget = *mut c_void` raw handles
+- Q 前缀类型：`QPushButton`、`QLabel`、`QLineEdit`、`QVBoxLayout`（facade 已实现）。
+- Qt 风格信号/槽名：`on_clicked`、`on_text_edited`、`on_toggled`。
+- object name 驱动 QSS——和 Qt 一模一样的选择器。
+- GUI 单线程，信号回调在 GUI 线程调用。
+
+## 当前绑定层
+
+底层是函数式的：
+
+- `Widget = *mut c_void` 裸句柄
 - `app_init / app_exec / app_set_style_sheet`
 - `widget_new / widget_show / widget_resize / widget_set_object_name`
-- `label_new`, `button_new`, `lineedit_new`, ...
+- `label_new`、`button_new`、`lineedit_new`，…
 - `connect_clicked(w, Some(extern_c_fn))`
 
-## Next layer: Q-style facade and slots
+## Q 风格 facade 与槽（已实现）
 
 ```rust
-QPushButton::new("开始分析")
-    .object_name("OrangeButton")
-    .on_clicked(|| { ... });
+let mut btn = QPushButton::new("开始分析");
+btn.set_object_name("OrangeButton");
+btn.on_clicked(|| { ... });
 ```
 
-Slots are Rust closures stored in a thread-local slot registry and invoked on the GUI thread.
-The public facade must not expose `unsafe`.
+槽是存在 thread-local 注册表里的 Rust 闭包，在 GUI 线程被调用；公共 facade 不暴露 `unsafe`。
 
-## Lifetime / handle model
+## 生命周期 / 句柄模型
 
-Current iteration uses raw widget pointers held by the UI struct.
-A future version uses a handle registry with generation counters (JQt-style) to prevent dangling widget access.
+当前迭代用 UI 结构体持有的裸 widget 指针。
+未来用带 generation counter 的句柄注册表（JQt 风格）防止悬空 widget。
 
-## Build
+## 构建
 
-- macOS: Qt frameworks via `build.rs` (WEBTOOL_QT_DIR, default ~/Qt/6.11.2/macos).
-- Windows (planned, M0): D:/Qt/6.11.2/msvc2022_64 + MSVC vcvars64; build.rs is macOS-only today.
+- macOS：通过 build.rs 找 Qt frameworks，默认 ~/Qt/6.11.2/macos。
+- Windows：D:/Qt/6.11.2/msvc2022_64 + MSVC vcvars64；`/Zc:__cplusplus` 必须；链接 Qt6Core/Gui/Widgets/Svg.lib。
+- Linux 分支已写（include+lib），待 Ubuntu VM 实测。
+- 环境变量：`RUST_QT_DIR`（兼容旧 `WEBTOOL_QT_DIR`）。
 
-## Qt QSS pitfalls we hit (2026-12-26)
+## 踩过的 Qt QSS 坑（2026-12-26）
 
-- **QComboBox popup style vs maxVisibleItems**: with Fusion/macOS `QStyle::SH_ComboBox_Popup` = true, a non-editable combo ignores `maxVisibleItems`. Fix: `QComboBox { combobox-popup: 0; }` (list-style popup). Same change also removes the menu-style scroll arrow.
-- **Scroll indicator cell background (the bottom rectangle)**: in menu-style combos, the ▼ scroll-indicator is a separate subcontrol with its own background rect — Mac shows it same-color, Windows black. It is not an animation artifact; eliminate it by list-style + style the QScrollBar subcontrols as a capsule.
-- **Subcontrols are separate paint surfaces**: an unstyled subcontrol still paints its native background. Cover scrollbars (`add-line`, `sub-line`, `add-page`, `page`) and drop-downs in QSS or switch the popup style.
-- **Combo popup shadow**: QStyle/platform window shadow adds a gray halo. Set `Qt::NoDropShadowWindowHint` on the popup top-level window.
-- **Popup geometry must be read after layout settles**: do the SlideDown animation from `QTimer::singleShot(0, popup, ...)`; measuring right after `showPopup()` gives a stale height → reusable blank band.
-- Global animation speed: `Animation::set_speed(f32)`; per-widget opt-out `QComboBox::set_use_global_animation(false)`.
-## WYSIWYG bounds rule (from user feedback)
+- **QComboBox popup 风格 vs maxVisibleItems**：Fusion/macOS 的 `QStyle::SH_ComboBox_Popup` = true 时，非可编辑 combo 会忽略 `maxVisibleItems`。修法：`QComboBox { combobox-popup: 0; }`（list 式 popup）。这个改动也去掉了 menu 式的滚动箭头。
+- **滚动指示器 cell 背景（底部那个矩形）**：menu 式 combo 的 ▼ 滚动指示器是独立 subcontrol，自带背景矩形——Mac 同色、Windows 露黑。它不是动画 artifcat；用 list 式 + 给 QScrollBar subcontrol 做胶囊来消除。
+- **subcontrol 是独立绘制面**：未写样的 subcontrol 仍会画原生背景。QSS 里要覆盖 scrollbar（add-line、sub-line、add-page、page）和 drop-down，或换 popup 风格。
+- **Combo popup 阴影**：QStyle/平台窗口阴影会加一圈灰边。给 popup 顶层窗设 `Qt::NoDropShadowWindowHint`。
+- **popup geometry 必须等布局稳定再读**：用 `QTimer::singleShot(0, popup, ...)` 后再做 SlideDown；`showPopup()` 后立刻读 geometry 是旧的 → 会留下空白带。
+- **全局动画速度**：`Animation::set_speed(f32)`；单控件豁免 `QComboBox::set_use_global_animation(false)`。
+- **border-radius 不能超过短边一半**：超过 Qt 会无视圆角（例：6px 宽 handle + radius 4 → 直角）。胶囊滚动条用 width 8 + margin 0 + radius 4。
+- **Combo item hover 高亮**默认开（`QComboBox QAbstractItemView::item:hover`）；`QComboBox::set_item_hover_effect(false)` 用动态属性 `itemHover` 关掉。
 
-**What you see is what it occupies.** A control's painted shape, layout box and hit box must match.
-Never leave an invisible B (transparent/same-color subcontrol, unstyled scroll indicator, dead padding) next to a visible A.
-Every QSS subcontrol must have visible styling or be removed (e.g. map its height to 0 / switch popup style).
-- **border-radius must not exceed half the short side**: Qt ignores the rounding when it does (e.g. 6px-wide handle + radius 4 → square). Use width 8 + margin 0 + radius 4 for a capsule scrollbar.
-- Combo item hover highlight is on by default (`QComboBox QAbstractItemView::item:hover`); `QComboBox::set_item_hover_effect(false)` disables it via `itemHover` dynamic property.
+## WYSIWYG 边界规则
+
+**看得到多少，就占多少。** 控件的 painted shape、layout box、hit box 必须一致。
+不许在可见的 A 旁边留一个看不见的 B（透明/同色 subcontrol、未写样的 scroll indicator、死 padding）。
+每个 QSS subcontrol 要么有可见样式，要么去掉（height 0 / 换 popup style）。
