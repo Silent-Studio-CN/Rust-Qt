@@ -117,6 +117,10 @@ Q 前缀的控件/槽 facade（P0）已经实现：`QWidget` / `QLabel` / `QPush
 
 - [规划](docs/PLAN.md) · [绑定计划](docs/BINDING-PLAN.md) · [设计](docs/DESIGN.md) · [生成器](docs/GENERATOR.md) · [槽](docs/SLOTS.md)
 
+## 社区素材
+
+- [community/fluent](community/README.md) — Fluent QSS 主题（MIT OR Apache-2.0，可免费商用）
+
 ## 许可证
 
 MIT OR Apache-2.0。

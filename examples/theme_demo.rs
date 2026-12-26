@@ -8,10 +8,10 @@ fn main() {
     QApplication::set_style("Fusion");
 
     let asset_dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
-        .join("examples/assets")
+        .join("community/fluent/assets")
         .canonicalize().unwrap()
         .to_string_lossy().replace('\\', "/");
-    let css = include_str!("assets/theme.qss").replace("__ASSET_DIR__", &asset_dir);
+    let css = include_str!("../community/fluent/theme.qss").replace("__ASSET_DIR__", &asset_dir);
     QApplication::set_style_sheet(&css);
 
     let mut win = QWidget::new();

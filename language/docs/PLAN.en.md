@@ -13,7 +13,7 @@
 - Public surface: 103 free FFI wrapper fns + 110 facade methods
 - Facade types: QApplication, QTimer, QWidget, QFrame, QLabel, QPushButton, QLineEdit, QPlainTextEdit, QCheckBox, QSpinBox, QComboBox, QTabWidget, QStackedWidget, QScrollArea, QVBoxLayout, QHBoxLayout, QGridLayout, Animation
 - Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed
-- QSS: examples/assets/theme.qss + Fluent theme; theme_demo is the visual reference
+- QSS: community/fluent/theme.qss + Fluent theme; theme_demo is the visual reference
 - Animation API: Animation::set_speed; PopupAnimation Instant/SlideDown; popup close reverse; per-widget set_use_global_animation
 - Combo: no-shadow popup (NoDropShadowWindowHint), combobox-popup:0 (list-style), capsule scrollbar, item:hover highlight + set_item_hover_effect, max visible/scrollbar policy, 200ms InOutCubic close
 - Verified: macOS arm64 Qt 6.11.2 + Windows 10 x64 Qt 6.11.2 msvc2022_64, same commit; Windows foreground via session 1

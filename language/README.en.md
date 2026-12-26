@@ -115,6 +115,10 @@ See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding 
 
 All documents: [Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
 
+## Community assets
+
+- [community/fluent](../community/README.md) — Fluent QSS theme (MIT OR Apache-2.0, free for commercial use)
+
 ## License
 
 MIT OR Apache-2.0.

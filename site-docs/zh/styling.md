@@ -22,7 +22,7 @@ let css = include_str!("assets/theme.qss");
 QApplication::set_style_sheet(css);
 ```
 
-theme_demo 用的是 10.7KB 的 Fluent 主题（`examples/assets/theme.qss`）。也可以用
+theme_demo 用的是 10.7KB 的 Fluent 主题（[community/fluent/theme.qss](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/community/fluent/theme.qss)）。也可以用
 
 ```rust
 widget.set_style_sheet("QLineEdit { border: 1px solid #ccc; border-radius: 4px; }");

@@ -22,7 +22,7 @@ let css = include_str!("assets/theme.qss");
 QApplication::set_style_sheet(css);
 ```
 
-theme_demo uses a 10.7 KB Fluent theme (`examples/assets/theme.qss`). You can also style one widget:
+theme_demo uses a 10.7 KB Fluent theme ([community/fluent/theme.qss](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/community/fluent/theme.qss)). You can also style one widget:
 
 ```rust
 widget.set_style_sheet("QLineEdit { border: 1px solid #ccc; border-radius: 4px; }");

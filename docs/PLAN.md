@@ -13,7 +13,7 @@
 - 公共面：103 个自由 FFI wrapper 函数 + 110 个 facade 方法
 - Facade 类型：QApplication、QTimer、QWidget、QFrame、QLabel、QPushButton、QLineEdit、QPlainTextEdit、QCheckBox、QSpinBox、QComboBox、QTabWidget、QStackedWidget、QScrollArea、QVBoxLayout、QHBoxLayout、QGridLayout、Animation
 - 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed
-- QSS：examples/assets/theme.qss + Fluent 主题；theme_demo 是视觉基准
+- QSS：community/fluent/theme.qss + Fluent 主题；theme_demo 是视觉基准
 - 动画 API：Animation::set_speed；PopupAnimation Instant/SlideDown；popup 关闭反向动画；单控件 set_use_global_animation
 - Combo：无阴影 popup（NoDropShadowWindowHint）、combobox-popup:0（list 式）、胶囊滚动条、item:hover 高亮 + set_item_hover_effect、max visible/滚动策略、200ms InOutCubic 关闭
 - 已验证：macOS arm64 Qt 6.11.2 + Windows 10 x64 Qt 6.11.2 msvc2022_64，同 commit；Windows 通过 session 1 前台显示
