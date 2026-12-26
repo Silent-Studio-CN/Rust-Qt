@@ -14,7 +14,7 @@ Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by 
 
 Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
 
-> Status: **0.0.1 · first release**. Rust bindings for Qt 6 Widgets.
+> Status: **0.0.2 · development (unreleased)**. Rust bindings for Qt 6 Widgets — P2 begins: custom painting, events, property animation.
 
 ## Downloads
 
@@ -41,7 +41,7 @@ Qt itself ships official C++ and Python (PySide) bindings — no official Rust b
 - **Qt 6 only** — target a supported Qt version, not a museum piece.
 - **Demand-driven**: WebTool is the first consumer. Start with what it needs, then broaden the binding for the ecosystem.
 
-## Current coverage (0.0.1)
+## Current coverage (0.0.2)
 
 - Application: QApplication, QTimer, style sheets, window icon, clipboard
 - Window shell: QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar, QSystemTrayIcon
@@ -53,6 +53,7 @@ Qt itself ships official C++ and Python (PySide) bindings — no official Rust b
 - Signals / slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
 - QSS: community/fluent/theme.qss (Fluent theme, 10.7 KB)
 - Combo: SlideDown open/reverse close animation, global animation speed + per-widget opt-out, capsule scrollbar, hover highlight, shadowless popup
+- P2-1 / P2-2 (0.0.2): `on_paint(|p: &QPainter| ...)`, QPainter / QPen / QBrush, mouse/key/wheel/focus/resize events, `QPropertyAnimation` + Easing, `set_mouse_tracking`, `update`, `set_parent`
 - Verified: macOS arm64 and Windows 10 x64, Qt 6.11.2
 
 ## Requirements

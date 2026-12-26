@@ -6,7 +6,7 @@
 
 # Rust-Qt 绑定规划 — 分级、批次与工业模块
 
-状态：2026-12-26 · 0.0.1 已发布 P0+P1 · 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
+状态：2026-12-26 · 0.0.2 已发布 P2-1/P2-2（自绘 / 事件 / 动画）· 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
 
 ## 阶段总览（当前：P2）
 

@@ -6,11 +6,11 @@
 
 # Rust-Qt Plan — 2026-12-26 (status update)
 
-## Snapshot (0.0.1 · commit 81cfbd1)
+## Snapshot (0.0.2 · commit d176926)
 
 - Repo: https://github.com/Silent-Studio-CN/Rust-Qt
-- Code: src/lib.rs 638 lines · src/facade.rs 969 · cpp/qtshim.cpp 653
-- Public surface: 257 free FFI wrapper fns + 277 facade methods (55 pub structs)
+- Code: src/lib.rs 700+ lines · src/facade.rs 1186 · cpp/qtshim.cpp 795
+- Public surface: 302 free FFI wrapper fns + 323 facade methods (63 pub structs)
 - Facade types: 55 Q-prefixed types (windows, layouts, widgets, dialogs, menus, value types, QSettings, QShortcut…)
 - Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
 - QSS: community/fluent/theme.qss + Fluent theme; theme_demo is the visual reference

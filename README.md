@@ -14,7 +14,7 @@ Rust-Qt 是面向 **Qt 6 Widgets** 的 Rust 绑定。它要补上 QML-first 的 
 
 Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一个用 Rust 编写、使用 Qt Widgets 界面的网络诊断桌面工具。我们做 Rust-Qt，是因为 WebTool 必须用 Rust 写，同时保留真正的 Qt Widgets UI，并且对每一个像素有完全控制。绑定的每一部分都被这个真实应用检验：从窗口外壳到 QSS 主题和后台工作。
 
-> 状态：**0.0.1 · 首发**。面向 Qt 6 Widgets 的 Rust 绑定，第一个公开版本。
+> 状态：**0.0.2 · 开发中（未发布）**。面向 Qt 6 Widgets 的 Rust 绑定——P2 起步：自定义绘制、事件、属性动画。
 
 ## 下载
 
@@ -41,7 +41,7 @@ Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这�
 - **只做 Qt 6** —— 盯一个受支持的 Qt 版本，不做博物馆展品。
 - **需求驱动**：WebTool 是第一个消费者；从它需要的东西开始，再为生态扩绑定。
 
-## 当前覆盖（0.0.1）
+## 当前覆盖（0.0.2）
 
 - 应用：QApplication、QTimer、样式表、窗口图标、剪贴板
 - 窗口壳：QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar、QSystemTrayIcon
@@ -53,6 +53,7 @@ Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这�
 - 信号 / 槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
 - QSS：community/fluent/theme.qss（Fluent 主题，10.7KB）
 - Combo：SlideDown 开/反向关动画、全局动画速度 + 单控件豁免、胶囊滚动条、hover 高亮、无阴影 popup
+- P2-1 / P2-2（0.0.2）：`on_paint(|p: &QPainter| ...)`、QPainter / QPen / QBrush、mouse/key/wheel/focus/resize 事件、`QPropertyAnimation` + Easing、`set_mouse_tracking`、`update`、`set_parent`
 - 已验证：macOS arm64 与 Windows 10 x64，Qt 6.11.2
 
 ## 要求

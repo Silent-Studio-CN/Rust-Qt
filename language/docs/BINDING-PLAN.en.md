@@ -6,7 +6,7 @@
 
 # Rust-Qt Binding Plan — tiers, batches and industrial modules
 
-Status: 2026-12-26 · 0.0.1 shipped P0+P1 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
+Status: 2026-12-26 · 0.0.2 shipped P2-1/P2-2 (paint / events / animation) · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
 
 ## Phase overview (current: P2)
 
