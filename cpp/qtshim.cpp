@@ -62,6 +62,9 @@
 #include <QPainterPath>
 #include <QLinearGradient>
 #include <QGraphicsOpacityEffect>
+#include <QDragEnterEvent>
+#include <QDrag>
+#include <QMimeData>
 #include <QTimer>
 #include <QPropertyAnimation>
 #include <QStyle>
@@ -185,6 +188,9 @@ static int rq_classify_event(QEvent* e) {
     case QEvent::Resize: return 10;
     case QEvent::Enter: return 11;
     case QEvent::Leave: return 12;
+    case QEvent::DragEnter: return 13;
+    case QEvent::DragMove: return 14;
+    case QEvent::Drop: return 15;
     default: return 0;
     }
 }
@@ -195,9 +201,10 @@ public:
     bool eventFilter(QObject*, QEvent* e) override {
         int kind = rq_classify_event(e);
         if (kind == 0) return false;
+        if (kind == 13 || kind == 14 || kind == 15) static_cast<QDropEvent*>(e)->acceptProposedAction();
         if (cb_) cb_(target_, e);
         switch (kind) {
-        case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12:
+        case 1: case 2: case 3: case 4: case 5: case 6: case 7: case 8: case 9: case 10: case 11: case 12: case 13: case 14: case 15:
             target_->update();
             break;
         default: break;
@@ -856,4 +863,20 @@ void* rq_icon_from_file(const char* path) { return new QIcon(from_utf8(path)); }
 void rq_icon_delete(void* i) { delete static_cast<QIcon*>(i); }
 int rq_icon_is_null(void* i) { return static_cast<QIcon*>(i)->isNull() ? 1 : 0; }
 void rq_widget_set_window_icon_obj(void* w, void* i) { W(w)->setWindowIcon(*static_cast<QIcon*>(i)); }
+
+// ---------------------------------------------------------------------------
+// P2-5: drag & drop (text)
+// ---------------------------------------------------------------------------
+
+void rq_widget_set_accept_drops(void* w, int on) { W(w)->setAcceptDrops(on != 0); }
+int rq_widget_start_drag_text(void* w, const char* text) {
+    QDrag* d = new QDrag(W(w));
+    QMimeData* md = new QMimeData();
+    md->setText(from_utf8(text));
+    d->setMimeData(md);
+    return (int)d->exec(Qt::CopyAction);
+}
+char* rq_drop_event_text(void* ev) { QDropEvent* de = static_cast<QDropEvent*>(ev); return to_utf8(de->mimeData() ? de->mimeData()->text() : QString()); }
+double rq_drop_event_x(void* ev) { return static_cast<QDropEvent*>(ev)->position().x(); }
+double rq_drop_event_y(void* ev) { return static_cast<QDropEvent*>(ev)->position().y(); }
 }
