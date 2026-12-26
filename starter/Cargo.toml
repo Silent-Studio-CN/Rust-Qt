@@ -1,0 +1,10 @@
+[workspace]
+
+[package]
+name = "rust-qt-starter"
+version = "0.0.1"
+edition = "2021"
+description = "Rust-Qt starter project with a welcome page and built-in tutorials"
+
+[dependencies]
+rust-qt = { path = ".." }

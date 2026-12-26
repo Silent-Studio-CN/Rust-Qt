@@ -9,6 +9,7 @@ homepage = "https://github.com/Silent-Studio-CN/Rust-Qt"
 readme = "README.md"
 keywords = ["qt", "qt6", "widgets", "gui", "bindings"]
 categories = ["gui"]
+exclude = ["starter"]
 
 [lib]
 name = "rust_qt"

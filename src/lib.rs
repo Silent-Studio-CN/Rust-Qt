@@ -868,3 +868,16 @@ extern "C" {
     fn rq_drop_event_x(ev: *mut c_void) -> f64;
     fn rq_drop_event_y(ev: *mut c_void) -> f64;
 }
+
+// ---------------------------------------------------------------------------
+// locale / system color scheme / local hour
+// ---------------------------------------------------------------------------
+pub fn locale_system_ui_language() -> String { unsafe { take_string(rq_locale_system_ui_language()) } }
+pub fn style_hints_color_scheme() -> i32 { unsafe { rq_style_hints_color_scheme() } }
+pub fn current_hour() -> i32 { unsafe { rq_current_hour() } }
+
+extern "C" {
+    fn rq_locale_system_ui_language() -> *mut c_char;
+    fn rq_style_hints_color_scheme() -> i32;
+    fn rq_current_hour() -> i32;
+}

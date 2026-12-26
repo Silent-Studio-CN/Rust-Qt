@@ -62,6 +62,9 @@
 #include <QPainterPath>
 #include <QLinearGradient>
 #include <QGraphicsOpacityEffect>
+#include <QTime>
+#include <QStyleHints>
+#include <QLocale>
 #include <QDragEnterEvent>
 #include <QDrag>
 #include <QMimeData>
@@ -879,4 +882,15 @@ int rq_widget_start_drag_text(void* w, const char* text) {
 char* rq_drop_event_text(void* ev) { QDropEvent* de = static_cast<QDropEvent*>(ev); return to_utf8(de->mimeData() ? de->mimeData()->text() : QString()); }
 double rq_drop_event_x(void* ev) { return static_cast<QDropEvent*>(ev)->position().x(); }
 double rq_drop_event_y(void* ev) { return static_cast<QDropEvent*>(ev)->position().y(); }
+
+// ---------------------------------------------------------------------------
+// locale / system color scheme / local hour
+// ---------------------------------------------------------------------------
+char* rq_locale_system_ui_language() {
+    const QStringList langs = QLocale::system().uiLanguages();
+    QString s = langs.isEmpty() ? QLocale::system().name() : langs.first();
+    return to_utf8(s);
+}
+int rq_style_hints_color_scheme() { return (int)QGuiApplication::styleHints()->colorScheme(); }
+int rq_current_hour() { return QTime::currentTime().hour(); }
 }

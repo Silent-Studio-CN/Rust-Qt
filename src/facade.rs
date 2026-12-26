@@ -1306,3 +1306,19 @@ impl QWidget {
         let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().drop.push(Rc::new(slot))); ensure_event_hook(key);
     }
 }
+
+// ---------------------------------------------------------------------------
+// locale / color scheme / local hour
+// ---------------------------------------------------------------------------
+
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ColorScheme { Unknown = 0, Light = 1, Dark = 2 }
+
+impl QApplication {
+    pub fn system_language() -> String { ffi::locale_system_ui_language() }
+    pub fn color_scheme() -> ColorScheme {
+        match ffi::style_hints_color_scheme() { 1 => ColorScheme::Light, 2 => ColorScheme::Dark, _ => ColorScheme::Unknown }
+    }
+    pub fn current_hour() -> i32 { ffi::current_hour() }
+}
