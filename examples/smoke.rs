@@ -32,6 +32,8 @@ fn main() {
     qt::layout_add_widget(root, qt::label_new("ready"));
     qt::widget_set_layout(win, root);
     qt::widget_show(win);
-    qt::timer_single_shot(1500, Some(quit_cb), std::ptr::null_mut());
+    let duration = std::env::var("RUST_QT_SMOKE_MS")
+        .ok().and_then(|v| v.parse::<i32>().ok()).unwrap_or(1500);
+    qt::timer_single_shot(duration, Some(quit_cb), std::ptr::null_mut());
     qt::app_exec();
 }
