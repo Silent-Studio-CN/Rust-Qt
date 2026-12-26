@@ -85,7 +85,7 @@ fn build_windows(qt: &Path) {
     for m in MODULES { build.include(include.join(m)); }
     build.compile("rust_qt_shim");
     println!("cargo:rustc-link-search=native={}", lib.display());
-    for m in MODULES { println!("cargo:rustc-link-lib={m}"); }
+    for m in ["Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6Svg"] { println!("cargo:rustc-link-lib={m}"); }
     // Common Win32 libraries Qt's import libraries reference.
     for libname in [
         "user32", "gdi32", "shell32", "ole32", "oleaut32", "uuid", "advapi32",
@@ -105,7 +105,7 @@ fn build_linux(qt: &Path) {
     build.flag("-Wno-deprecated-declarations");
     build.compile("rust_qt_shim");
     println!("cargo:rustc-link-search=native={}", lib.display());
-    for m in MODULES { println!("cargo:rustc-link-lib={m}"); }
+    for m in ["Qt6Core", "Qt6Gui", "Qt6Widgets", "Qt6Svg"] { println!("cargo:rustc-link-lib={m}"); }
     println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib.display());
 }
 
