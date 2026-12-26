@@ -72,3 +72,10 @@ Examples: `examples/p2_paint.rs`, `examples/p2_anim.rs`.
 - QIcon::from_file(path) → is_null(); QWidget::set_window_icon_obj(&icon)
 - QPainter::draw_qimage(&QImage, rect) / draw_pixmap(&QPixmap, rect)
 - Example: examples/p2_image.rs
+
+## P2-5: text drag and drop
+
+- Drop target: set_accept_drops(true), register on_drag_enter / on_drag_move / on_drop; the callback gets DropEvent { x, y, text }
+- Source: in on_mouse_move call start_drag_text(&str) → QDrag + QMimeData + exec(Qt::CopyAction); returns the Qt::DropAction
+- The event filter accepts the proposed action and consumes drag enter/move/drop
+- Example: examples/p2_dnd.rs

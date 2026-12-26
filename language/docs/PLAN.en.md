@@ -10,7 +10,7 @@
 
 - Repo: https://github.com/Silent-Studio-CN/Rust-Qt
 - Code: src/lib.rs 700+ lines · src/facade.rs 1186 · cpp/qtshim.cpp 795
-- Public surface: 346 free FFI wrapper fns + 362 facade methods (68 pub structs)
+- Public surface: 351 free FFI wrapper fns + 367 facade methods (69 pub structs)
 - Facade types: 55 Q-prefixed types (windows, layouts, widgets, dialogs, menus, value types, QSettings, QShortcut…)
 - Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
 - QSS: community/fluent/theme.qss + Fluent theme; theme_demo is the visual reference

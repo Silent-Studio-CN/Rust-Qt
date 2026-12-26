@@ -2,7 +2,7 @@
 
 > [简体中文](/Rust-Qt/api/) · [Back to index](index.md)
 
-Public methods of the current **0.0.2** facade (362 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
+Public methods of the current **0.0.2** facade (367 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
 
 > Source: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -167,3 +167,9 @@ Full signatures and slot APIs: see `src/facade.rs` (or `cargo doc --open`).
 - QPixmap: from_file / from_image / width / height / is_null / scaled / save
 - QIcon: from_file / is_null; QWidget::set_window_icon_obj
 - QPainter::draw_qimage / draw_pixmap
+
+### P2-5 additions (drag and drop)
+
+- QWidget::set_accept_drops(bool), QWidget::start_drag_text(&str) → i32
+- on_drag_enter / on_drag_move / on_drop → DropEvent { x, y, text }
+- Events: QEvent::DragEnter(13) / DragMove(14) / Drop(15); auto acceptProposedAction and consume the event

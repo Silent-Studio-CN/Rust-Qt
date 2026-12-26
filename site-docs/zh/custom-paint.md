@@ -72,3 +72,10 @@ anim.start();
 - QIcon::from_file(path) → is_null()；QWidget::set_window_icon_obj(&icon)
 - QPainter::draw_qimage(&QImage, rect) / draw_pixmap(&QPixmap, rect)
 - 例：examples/p2_image.rs
+
+## P2-5：拖放文本
+
+- 目标控件：set_accept_drops(true)，注册 on_drag_enter / on_drag_move / on_drop 回调；收到 DropEvent { x, y, text }
+- 源控件：在 on_mouse_move 里调 start_drag_text(&str) → QDrag + QMimeData + exec(Qt::CopyAction)；返回值是 Qt::DropAction
+- 事件 filter 会在拖入/拖动/放下时自动 acceptProposedAction 并消费事件
+- 例：examples/p2_dnd.rs
