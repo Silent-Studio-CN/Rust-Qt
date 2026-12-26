@@ -769,4 +769,26 @@ void rq_painter_draw_image(void* p, const char* path, double x, double y, double
     QImage img(from_utf8(path)); if (!img.isNull()) static_cast<QPainter*>(p)->drawImage(QRectF(x,y,w,h), img);
 }
 void rq_painter_set_opacity(void* p, double o) { static_cast<QPainter*>(p)->setOpacity(o); }
+
+// ---------------------------------------------------------------------------
+// P2-2: QPropertyAnimation
+// ---------------------------------------------------------------------------
+
+void* rq_property_animation_new(void* target, const char* prop) {
+    QWidget* w = W(target);
+    return new QPropertyAnimation(w, QByteArray(prop ? prop : ""), w);
+}
+void rq_property_animation_set_duration(void* a, int ms) { static_cast<QPropertyAnimation*>(a)->setDuration(rq_animation_duration_ms(ms)); }
+void rq_property_animation_set_easing(void* a, int e) { static_cast<QPropertyAnimation*>(a)->setEasingCurve(static_cast<QEasingCurve::Type>(e)); }
+void rq_property_animation_set_start_geometry(void* a, int x, int y, int w, int h) { static_cast<QPropertyAnimation*>(a)->setStartValue(QRect(x,y,w,h)); }
+void rq_property_animation_set_end_geometry(void* a, int x, int y, int w, int h) { static_cast<QPropertyAnimation*>(a)->setEndValue(QRect(x,y,w,h)); }
+void rq_property_animation_set_start_double(void* a, double v) { static_cast<QPropertyAnimation*>(a)->setStartValue(v); }
+void rq_property_animation_set_end_double(void* a, double v) { static_cast<QPropertyAnimation*>(a)->setEndValue(v); }
+void rq_property_animation_start(void* a) { static_cast<QPropertyAnimation*>(a)->start(); }
+void rq_property_animation_stop(void* a) { static_cast<QPropertyAnimation*>(a)->stop(); }
+void rq_property_animation_set_loop_count(void* a, int n) { static_cast<QPropertyAnimation*>(a)->setLoopCount(n); }
+void rq_connect_property_animation_finished(void* a, Cb cb) {
+    QPropertyAnimation* an = static_cast<QPropertyAnimation*>(a);
+    QObject::connect(an, &QPropertyAnimation::finished, an, [a, cb]() { if (cb) cb(a); });
+}
 }

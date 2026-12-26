@@ -1140,3 +1140,47 @@ impl QWidget {
         let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().leave.push(Rc::new(slot))); ensure_event_hook(key);
     }
 }
+
+// ---------------------------------------------------------------------------
+// P2-2: QPropertyAnimation
+// ---------------------------------------------------------------------------
+
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Easing {
+    Linear = 0,
+    InQuad = 1,
+    OutQuad = 2,
+    InOutQuad = 3,
+    InCubic = 4,
+    OutCubic = 5,
+    InOutCubic = 6,
+}
+
+thread_local! {
+    static PROP_ANIM_FINISHED_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+}
+extern "C" fn prop_anim_finished_trampoline(a: *mut c_void) {
+    let key = a as usize;
+    let slots: Vec<Rc<dyn Fn()>> = PROP_ANIM_FINISHED_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+
+pub struct QPropertyAnimation { raw: ffi::Widget }
+impl QPropertyAnimation {
+    pub fn new(target: &QWidget, property: &str) -> Self { Self { raw: ffi::property_animation_new(target.raw, property) } }
+    pub fn set_duration(&mut self, ms: i32) -> &mut Self { ffi::property_animation_set_duration(self.raw, ms); self }
+    pub fn set_easing(&mut self, e: Easing) -> &mut Self { ffi::property_animation_set_easing(self.raw, e as i32); self }
+    pub fn set_start_geometry(&mut self, r: &QRect) -> &mut Self { ffi::property_animation_set_start_geometry(self.raw, r.x, r.y, r.width, r.height); self }
+    pub fn set_end_geometry(&mut self, r: &QRect) -> &mut Self { ffi::property_animation_set_end_geometry(self.raw, r.x, r.y, r.width, r.height); self }
+    pub fn set_start_double(&mut self, v: f64) -> &mut Self { ffi::property_animation_set_start_double(self.raw, v); self }
+    pub fn set_end_double(&mut self, v: f64) -> &mut Self { ffi::property_animation_set_end_double(self.raw, v); self }
+    pub fn start(&mut self) -> &mut Self { ffi::property_animation_start(self.raw); self }
+    pub fn stop(&mut self) -> &mut Self { ffi::property_animation_stop(self.raw); self }
+    pub fn set_loop_count(&mut self, n: i32) -> &mut Self { ffi::property_animation_set_loop_count(self.raw, n); self }
+    pub fn on_finished<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize;
+        let first = push_slot(&PROP_ANIM_FINISHED_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_property_animation_finished(self.raw, Some(prop_anim_finished_trampoline)); }
+    }
+}

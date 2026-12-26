@@ -712,3 +712,32 @@ extern "C" {
     fn rq_painter_draw_image(p: *mut c_void, path: *const c_char, x: f64, y: f64, w: f64, h: f64);
     fn rq_painter_set_opacity(p: *mut c_void, o: f64);
 }
+// ---------------------------------------------------------------------------
+// P2-2: QPropertyAnimation
+// ---------------------------------------------------------------------------
+
+pub fn property_animation_new(target: Widget, prop: &str) -> Widget { unsafe { rq_property_animation_new(target, cs(prop).as_ptr()) } }
+pub fn property_animation_set_duration(a: Widget, ms: i32) { unsafe { rq_property_animation_set_duration(a, ms) } }
+pub fn property_animation_set_easing(a: Widget, e: i32) { unsafe { rq_property_animation_set_easing(a, e) } }
+pub fn property_animation_set_start_geometry(a: Widget, x: i32, y: i32, w: i32, h: i32) { unsafe { rq_property_animation_set_start_geometry(a, x, y, w, h) } }
+pub fn property_animation_set_end_geometry(a: Widget, x: i32, y: i32, w: i32, h: i32) { unsafe { rq_property_animation_set_end_geometry(a, x, y, w, h) } }
+pub fn property_animation_set_start_double(a: Widget, v: f64) { unsafe { rq_property_animation_set_start_double(a, v) } }
+pub fn property_animation_set_end_double(a: Widget, v: f64) { unsafe { rq_property_animation_set_end_double(a, v) } }
+pub fn property_animation_start(a: Widget) { unsafe { rq_property_animation_start(a) } }
+pub fn property_animation_stop(a: Widget) { unsafe { rq_property_animation_stop(a) } }
+pub fn property_animation_set_loop_count(a: Widget, n: i32) { unsafe { rq_property_animation_set_loop_count(a, n) } }
+pub fn connect_property_animation_finished(a: Widget, cb: Cb) { unsafe { rq_connect_property_animation_finished(a, cb) } }
+
+extern "C" {
+    fn rq_property_animation_new(target: Widget, prop: *const c_char) -> Widget;
+    fn rq_property_animation_set_duration(a: Widget, ms: i32);
+    fn rq_property_animation_set_easing(a: Widget, e: i32);
+    fn rq_property_animation_set_start_geometry(a: Widget, x: i32, y: i32, w: i32, h: i32);
+    fn rq_property_animation_set_end_geometry(a: Widget, x: i32, y: i32, w: i32, h: i32);
+    fn rq_property_animation_set_start_double(a: Widget, v: f64);
+    fn rq_property_animation_set_end_double(a: Widget, v: f64);
+    fn rq_property_animation_start(a: Widget);
+    fn rq_property_animation_stop(a: Widget);
+    fn rq_property_animation_set_loop_count(a: Widget, n: i32);
+    fn rq_connect_property_animation_finished(a: Widget, cb: Cb);
+}
