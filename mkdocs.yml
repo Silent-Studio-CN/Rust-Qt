@@ -35,6 +35,11 @@ theme:
     - search.suggest
     - search.highlight
 
+extra_css:
+  - assets/extra.css
+
+copyright: Programmers are also human beings and deserve to be treated with care.
+
 extra:
   alternate:
     - name: 简体中文
