@@ -39,6 +39,7 @@ pub fn widget_set_min_width(w: Widget, v: i32) { unsafe { rq_widget_set_min_widt
 pub fn widget_set_min_height(w: Widget, v: i32) { unsafe { rq_widget_set_min_height(w, v) } }
 pub fn widget_set_max_width(w: Widget, v: i32) { unsafe { rq_widget_set_max_width(w, v) } }
 pub fn widget_set_property_bool(w: Widget, name: &str, value: bool) { unsafe { rq_widget_set_property_bool(w, cs(name).as_ptr(), value as i32) } }
+pub fn widget_set_font(w: Widget, family: &str, point_size: i32, bold: bool, italic: bool) { unsafe { rq_widget_set_font(w, cs(family).as_ptr(), point_size, bold as i32, italic as i32) } }
 pub fn widget_set_tooltip(w: Widget, t: &str) { unsafe { rq_widget_set_tooltip(w, cs(t).as_ptr()) } }
 pub fn widget_set_layout(w: Widget, l: Layout) { unsafe { rq_widget_set_layout(w, l) } }
 
@@ -121,6 +122,7 @@ extern "C" {
     fn rq_widget_set_min_height(w: Widget, v: i32);
     fn rq_widget_set_max_width(w: Widget, v: i32);
     fn rq_widget_set_property_bool(w: Widget, name: *const c_char, value: i32);
+    fn rq_widget_set_font(w: Widget, family: *const c_char, point_size: i32, bold: i32, italic: i32);
     fn rq_widget_set_tooltip(w: Widget, t: *const c_char);
     fn rq_widget_set_layout(w: Widget, l: Layout);
 
@@ -350,4 +352,79 @@ extern "C" {
     fn rq_toolbar_add_separator(tb: Widget);
     fn rq_statusbar_new() -> Widget;
     fn rq_statusbar_show_message(sb: Widget, text: *const c_char, timeout: i32);
+}
+// ---------------------------------------------------------------------------
+// P1-2: value controls
+// ---------------------------------------------------------------------------
+
+pub fn radiobutton_new(text: &str) -> Widget { unsafe { rq_radiobutton_new(cs(text).as_ptr()) } }
+pub fn radiobutton_checked(w: Widget) -> bool { unsafe { rq_radiobutton_checked(w) != 0 } }
+pub fn radiobutton_set_checked(w: Widget, on: bool) { unsafe { rq_radiobutton_set_checked(w, on as i32) } }
+pub fn radiobutton_set_text(w: Widget, t: &str) { unsafe { rq_radiobutton_set_text(w, cs(t).as_ptr()) } }
+pub fn connect_radiobutton_toggled(w: Widget, cb: Cb) { unsafe { rq_connect_radiobutton_toggled(w, cb) } }
+
+pub fn slider_new() -> Widget { unsafe { rq_slider_new() } }
+pub fn slider_set_range(w: Widget, lo: i32, hi: i32) { unsafe { rq_slider_set_range(w, lo, hi) } }
+pub fn slider_set_value(w: Widget, v: i32) { unsafe { rq_slider_set_value(w, v) } }
+pub fn slider_value(w: Widget) -> i32 { unsafe { rq_slider_value(w) } }
+pub fn connect_slider_changed(w: Widget, cb: Cb) { unsafe { rq_connect_slider_changed(w, cb) } }
+
+pub fn progress_new() -> Widget { unsafe { rq_progress_new() } }
+pub fn progress_set_range(w: Widget, lo: i32, hi: i32) { unsafe { rq_progress_set_range(w, lo, hi) } }
+pub fn progress_set_value(w: Widget, v: i32) { unsafe { rq_progress_set_value(w, v) } }
+pub fn progress_value(w: Widget) -> i32 { unsafe { rq_progress_value(w) } }
+pub fn progress_set_text_visible(w: Widget, on: bool) { unsafe { rq_progress_set_text_visible(w, on as i32) } }
+
+pub fn groupbox_new(title: &str) -> Widget { unsafe { rq_groupbox_new(cs(title).as_ptr()) } }
+pub fn groupbox_set_title(w: Widget, t: &str) { unsafe { rq_groupbox_set_title(w, cs(t).as_ptr()) } }
+pub fn groupbox_set_checkable(w: Widget, on: bool) { unsafe { rq_groupbox_set_checkable(w, on as i32) } }
+
+pub fn splitter_new() -> Widget { unsafe { rq_splitter_new() } }
+pub fn splitter_set_orientation(w: Widget, horizontal: bool) { unsafe { rq_splitter_set_orientation(w, horizontal as i32) } }
+pub fn splitter_add_widget(w: Widget, c: Widget) { unsafe { rq_splitter_add_widget(w, c) } }
+pub fn splitter_set_sizes(w: Widget, sizes: &[i32]) { unsafe { rq_splitter_set_sizes(w, sizes.as_ptr(), sizes.len() as i32) } }
+pub fn splitter_set_stretch(w: Widget, index: i32, stretch: i32) { unsafe { rq_splitter_set_stretch(w, index, stretch) } }
+
+pub fn formlayout_new() -> Layout { unsafe { rq_formlayout_new() } }
+pub fn formlayout_add_row(l: Layout, label: &str, field: Widget) { unsafe { rq_formlayout_add_row(l, cs(label).as_ptr(), field) } }
+
+pub fn doublespin_new(lo: f64, hi: f64, value: f64) -> Widget { unsafe { rq_doublespin_new(lo, hi, value) } }
+pub fn doublespin_set_range(w: Widget, lo: f64, hi: f64) { unsafe { rq_doublespin_set_range(w, lo, hi) } }
+pub fn doublespin_set_value(w: Widget, v: f64) { unsafe { rq_doublespin_set_value(w, v) } }
+pub fn doublespin_value(w: Widget) -> f64 { unsafe { rq_doublespin_value(w) } }
+pub fn doublespin_set_decimals(w: Widget, n: i32) { unsafe { rq_doublespin_set_decimals(w, n) } }
+pub fn connect_doublespin_changed(w: Widget, cb: Cb) { unsafe { rq_connect_doublespin_changed(w, cb) } }
+
+extern "C" {
+    fn rq_radiobutton_new(text: *const c_char) -> Widget;
+    fn rq_radiobutton_checked(w: Widget) -> i32;
+    fn rq_radiobutton_set_checked(w: Widget, on: i32);
+    fn rq_radiobutton_set_text(w: Widget, t: *const c_char);
+    fn rq_connect_radiobutton_toggled(w: Widget, cb: Cb);
+    fn rq_slider_new() -> Widget;
+    fn rq_slider_set_range(w: Widget, lo: i32, hi: i32);
+    fn rq_slider_set_value(w: Widget, v: i32);
+    fn rq_slider_value(w: Widget) -> i32;
+    fn rq_connect_slider_changed(w: Widget, cb: Cb);
+    fn rq_progress_new() -> Widget;
+    fn rq_progress_set_range(w: Widget, lo: i32, hi: i32);
+    fn rq_progress_set_value(w: Widget, v: i32);
+    fn rq_progress_value(w: Widget) -> i32;
+    fn rq_progress_set_text_visible(w: Widget, on: i32);
+    fn rq_groupbox_new(title: *const c_char) -> Widget;
+    fn rq_groupbox_set_title(w: Widget, t: *const c_char);
+    fn rq_groupbox_set_checkable(w: Widget, on: i32);
+    fn rq_splitter_new() -> Widget;
+    fn rq_splitter_set_orientation(w: Widget, horizontal: i32);
+    fn rq_splitter_add_widget(w: Widget, c: Widget);
+    fn rq_splitter_set_sizes(w: Widget, sizes: *const i32, n: i32);
+    fn rq_splitter_set_stretch(w: Widget, index: i32, stretch: i32);
+    fn rq_formlayout_new() -> Layout;
+    fn rq_formlayout_add_row(l: Layout, label: *const c_char, field: Widget);
+    fn rq_doublespin_new(lo: f64, hi: f64, value: f64) -> Widget;
+    fn rq_doublespin_set_range(w: Widget, lo: f64, hi: f64);
+    fn rq_doublespin_set_value(w: Widget, v: f64);
+    fn rq_doublespin_value(w: Widget) -> f64;
+    fn rq_doublespin_set_decimals(w: Widget, n: i32);
+    fn rq_connect_doublespin_changed(w: Widget, cb: Cb);
 }

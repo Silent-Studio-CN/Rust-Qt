@@ -29,6 +29,14 @@
 #include <QToolBar>
 #include <QStatusBar>
 #include <QKeySequence>
+#include <QFont>
+#include <QRadioButton>
+#include <QSlider>
+#include <QProgressBar>
+#include <QGroupBox>
+#include <QSplitter>
+#include <QFormLayout>
+#include <QDoubleSpinBox>
 #include <QTimer>
 #include <QPropertyAnimation>
 #include <QStyle>
@@ -166,6 +174,14 @@ void rq_widget_set_property_bool(void* w, const char* name, int value) {
     ww->style()->polish(ww);
     ww->update();
 }
+void rq_widget_set_font(void* w, const char* family, int point_size, int bold, int italic) {
+    QFont f(from_utf8(family));
+    f.setPointSize(point_size);
+    f.setBold(bold != 0);
+    f.setItalic(italic != 0);
+    static_cast<QWidget*>(w)->setFont(f);
+}
+
 void rq_widget_set_tooltip(void* w, const char* t) { W(w)->setToolTip(from_utf8(t)); }
 void rq_widget_set_contents_margins(void* w, int l, int t, int r, int b) { W(w)->setContentsMargins(l,t,r,b); }
 void rq_widget_set_layout(void* w, void* l) { W(w)->setLayout(L(l)); }
@@ -380,4 +396,60 @@ void rq_toolbar_add_action(void* tb, void* a) { static_cast<QToolBar*>(tb)->addA
 void rq_toolbar_add_separator(void* tb) { static_cast<QToolBar*>(tb)->addSeparator(); }
 void* rq_statusbar_new() { return new QStatusBar(); }
 void rq_statusbar_show_message(void* sb, const char* text, int timeout) { static_cast<QStatusBar*>(sb)->showMessage(from_utf8(text), timeout); }
+
+// ---------------------------------------------------------------------------
+// P1-2: value controls (radio, slider, progress, group box, splitter, form)
+// ---------------------------------------------------------------------------
+
+void* rq_radiobutton_new(const char* text) { return new QRadioButton(from_utf8(text)); }
+int rq_radiobutton_checked(void* w) { return static_cast<QRadioButton*>(w)->isChecked() ? 1 : 0; }
+void rq_radiobutton_set_checked(void* w, int on) { static_cast<QRadioButton*>(w)->setChecked(on != 0); }
+void rq_radiobutton_set_text(void* w, const char* t) { static_cast<QRadioButton*>(w)->setText(from_utf8(t)); }
+void rq_connect_radiobutton_toggled(void* w, Cb cb) {
+    QRadioButton* b = static_cast<QRadioButton*>(w);
+    QObject::connect(b, &QRadioButton::toggled, b, [w, cb](bool) { if (cb) cb(w); });
+}
+
+void* rq_slider_new() { return new QSlider(Qt::Horizontal); }
+void rq_slider_set_range(void* w, int lo, int hi) { static_cast<QSlider*>(w)->setRange(lo, hi); }
+void rq_slider_set_value(void* w, int v) { static_cast<QSlider*>(w)->setValue(v); }
+int rq_slider_value(void* w) { return static_cast<QSlider*>(w)->value(); }
+void rq_connect_slider_changed(void* w, Cb cb) {
+    QSlider* s = static_cast<QSlider*>(w);
+    QObject::connect(s, &QSlider::valueChanged, s, [w, cb](int) { if (cb) cb(w); });
+}
+
+void* rq_progress_new() { return new QProgressBar(); }
+void rq_progress_set_range(void* w, int lo, int hi) { static_cast<QProgressBar*>(w)->setRange(lo, hi); }
+void rq_progress_set_value(void* w, int v) { static_cast<QProgressBar*>(w)->setValue(v); }
+int rq_progress_value(void* w) { return static_cast<QProgressBar*>(w)->value(); }
+void rq_progress_set_text_visible(void* w, int on) { static_cast<QProgressBar*>(w)->setTextVisible(on != 0); }
+
+void* rq_groupbox_new(const char* title) { return new QGroupBox(from_utf8(title)); }
+void rq_groupbox_set_title(void* w, const char* t) { static_cast<QGroupBox*>(w)->setTitle(from_utf8(t)); }
+void rq_groupbox_set_checkable(void* w, int on) { static_cast<QGroupBox*>(w)->setCheckable(on != 0); }
+
+void* rq_splitter_new() { return new QSplitter(Qt::Horizontal); }
+void rq_splitter_set_orientation(void* w, int horizontal) { static_cast<QSplitter*>(w)->setOrientation(horizontal ? Qt::Horizontal : Qt::Vertical); }
+void rq_splitter_add_widget(void* w, void* c) { static_cast<QSplitter*>(w)->addWidget(W(c)); }
+void rq_splitter_set_sizes(void* w, const int* sizes, int n) {
+    QList<int> list; for (int i = 0; i < n; ++i) list.append(sizes[i]);
+    static_cast<QSplitter*>(w)->setSizes(list);
+}
+void rq_splitter_set_stretch(void* w, int index, int stretch) { static_cast<QSplitter*>(w)->setStretchFactor(index, stretch); }
+
+void* rq_formlayout_new() { return new QFormLayout(); }
+void rq_formlayout_add_row(void* l, const char* label, void* field) { static_cast<QFormLayout*>(l)->addRow(from_utf8(label), W(field)); }
+
+void* rq_doublespin_new(double lo, double hi, double val) {
+    QDoubleSpinBox* s = new QDoubleSpinBox(); s->setRange(lo, hi); s->setValue(val); return s;
+}
+void rq_doublespin_set_range(void* w, double lo, double hi) { static_cast<QDoubleSpinBox*>(w)->setRange(lo, hi); }
+void rq_doublespin_set_value(void* w, double v) { static_cast<QDoubleSpinBox*>(w)->setValue(v); }
+double rq_doublespin_value(void* w) { return static_cast<QDoubleSpinBox*>(w)->value(); }
+void rq_doublespin_set_decimals(void* w, int n) { static_cast<QDoubleSpinBox*>(w)->setDecimals(n); }
+void rq_connect_doublespin_changed(void* w, Cb cb) {
+    QDoubleSpinBox* s = static_cast<QDoubleSpinBox*>(w);
+    QObject::connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), s, [w, cb](double) { if (cb) cb(w); });
+}
 }

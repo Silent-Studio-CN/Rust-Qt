@@ -49,7 +49,8 @@ Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这�
 
 - Rust 1.85+（MSRV 未定）
 - 带开发头文件/框架的 Qt 6
-- macOS arm64 与 Windows x64 已实测（Qt 6.11.2）；Linux 分支已写，待 Ubuntu VM 验证
+- macOS arm64 与 Windows x64 已实测（Qt 6.11.2）
+- **Linux：计划在 0.1.0 之前发布；之后每次更新都会继续包含 Linux**
 
 `build.rs` 通过 `RUST_QT_DIR`（兼容旧 `WEBTOOL_QT_DIR`）找 Qt：
 

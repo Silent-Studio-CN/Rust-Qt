@@ -49,7 +49,8 @@ Qt itself ships official C++ and Python (PySide) bindings — no official Rust b
 
 - Rust 1.85+ (MSRV not fixed yet)
 - Qt 6 with development headers/frameworks
-- Tested on macOS arm64 and Windows x64 (Qt 6.11.2); Linux branch written, awaiting Ubuntu VM verification
+- Tested on macOS arm64 and Windows x64 (Qt 6.11.2)
+- **Linux: planned to ship before 0.1.0; every subsequent release will continue to include Linux**
 
 `build.rs` locates Qt via `RUST_QT_DIR` (legacy `WEBTOOL_QT_DIR` also accepted):
 

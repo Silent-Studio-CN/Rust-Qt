@@ -511,3 +511,176 @@ impl QStatusBar {
 }
 impl Deref for QStatusBar { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
 impl DerefMut for QStatusBar { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+// ---------------------------------------------------------------------------
+// P1-2: QRadioButton, QSlider, QProgressBar, QGroupBox, QSplitter, QFormLayout
+// ---------------------------------------------------------------------------
+
+thread_local! {
+    static RADIO_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(bool)>>>> = RefCell::new(HashMap::new());
+    static SLIDER_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32)>>>> = RefCell::new(HashMap::new());
+    static DOUBLESPIN_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(f64)>>>> = RefCell::new(HashMap::new());
+}
+extern "C" fn radio_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(bool)>> = RADIO_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::radiobutton_checked(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+extern "C" fn slider_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32)>> = SLIDER_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::slider_value(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+extern "C" fn doublespin_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(f64)>> = DOUBLESPIN_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::doublespin_value(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+
+pub struct QRadioButton { pub(crate) widget: QWidget }
+impl QRadioButton {
+    pub fn new(text: &str) -> Self { Self { widget: QWidget::from_raw(ffi::radiobutton_new(text)) } }
+    pub fn is_checked(&self) -> bool { ffi::radiobutton_checked(self.widget.raw) }
+    pub fn set_checked(&mut self, on: bool) -> &mut Self { ffi::radiobutton_set_checked(self.widget.raw, on); self }
+    pub fn set_text(&mut self, t: &str) -> &mut Self { ffi::radiobutton_set_text(self.widget.raw, t); self }
+    pub fn on_toggled<F: Fn(bool) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&RADIO_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_radiobutton_toggled(self.widget.raw, Some(radio_trampoline)); }
+    }
+}
+impl Deref for QRadioButton { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QRadioButton { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QSlider { pub(crate) widget: QWidget }
+impl QSlider {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::slider_new()) } }
+    pub fn set_range(&mut self, lo: i32, hi: i32) -> &mut Self { ffi::slider_set_range(self.widget.raw, lo, hi); self }
+    pub fn set_value(&mut self, v: i32) -> &mut Self { ffi::slider_set_value(self.widget.raw, v); self }
+    pub fn value(&self) -> i32 { ffi::slider_value(self.widget.raw) }
+    pub fn on_value_changed<F: Fn(i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&SLIDER_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_slider_changed(self.widget.raw, Some(slider_trampoline)); }
+    }
+}
+impl Deref for QSlider { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QSlider { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QProgressBar { pub(crate) widget: QWidget }
+impl QProgressBar {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::progress_new()) } }
+    pub fn set_range(&mut self, lo: i32, hi: i32) -> &mut Self { ffi::progress_set_range(self.widget.raw, lo, hi); self }
+    pub fn set_value(&mut self, v: i32) -> &mut Self { ffi::progress_set_value(self.widget.raw, v); self }
+    pub fn value(&self) -> i32 { ffi::progress_value(self.widget.raw) }
+    pub fn set_text_visible(&mut self, on: bool) -> &mut Self { ffi::progress_set_text_visible(self.widget.raw, on); self }
+}
+impl Deref for QProgressBar { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QProgressBar { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QGroupBox { pub(crate) widget: QWidget }
+impl QGroupBox {
+    pub fn new(title: &str) -> Self { Self { widget: QWidget::from_raw(ffi::groupbox_new(title)) } }
+    pub fn set_title(&mut self, t: &str) -> &mut Self { ffi::groupbox_set_title(self.widget.raw, t); self }
+    pub fn set_checkable(&mut self, on: bool) -> &mut Self { ffi::groupbox_set_checkable(self.widget.raw, on); self }
+}
+impl Deref for QGroupBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QGroupBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QSplitter { pub(crate) widget: QWidget }
+impl QSplitter {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::splitter_new()) } }
+    pub fn set_orientation(&mut self, horizontal: bool) -> &mut Self { ffi::splitter_set_orientation(self.widget.raw, horizontal); self }
+    pub fn add_widget(&mut self, w: &QWidget) -> &mut Self { ffi::splitter_add_widget(self.widget.raw, w.raw); self }
+    pub fn set_sizes(&mut self, sizes: &[i32]) -> &mut Self { ffi::splitter_set_sizes(self.widget.raw, sizes); self }
+    pub fn set_stretch_factor(&mut self, index: i32, stretch: i32) -> &mut Self { ffi::splitter_set_stretch(self.widget.raw, index, stretch); self }
+}
+impl Deref for QSplitter { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QSplitter { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QFormLayout { raw: ffi::Layout }
+impl QFormLayout {
+    pub fn new() -> Self { Self { raw: ffi::formlayout_new() } }
+    pub fn add_row(&self, label: &str, field: &QWidget) -> &Self { ffi::formlayout_add_row(self.raw, label, field.raw); self }
+}
+impl QLayoutLike for QFormLayout { fn layout_raw(&self) -> ffi::Layout { self.raw } }
+
+pub struct QDoubleSpinBox { pub(crate) widget: QWidget }
+impl QDoubleSpinBox {
+    pub fn new(lo: f64, hi: f64, value: f64) -> Self { Self { widget: QWidget::from_raw(ffi::doublespin_new(lo, hi, value)) } }
+    pub fn set_range(&mut self, lo: f64, hi: f64) -> &mut Self { ffi::doublespin_set_range(self.widget.raw, lo, hi); self }
+    pub fn set_value(&mut self, v: f64) -> &mut Self { ffi::doublespin_set_value(self.widget.raw, v); self }
+    pub fn value(&self) -> f64 { ffi::doublespin_value(self.widget.raw) }
+    pub fn set_decimals(&mut self, n: i32) -> &mut Self { ffi::doublespin_set_decimals(self.widget.raw, n); self }
+    pub fn on_value_changed<F: Fn(f64) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&DOUBLESPIN_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_doublespin_changed(self.widget.raw, Some(doublespin_trampoline)); }
+    }
+}
+impl Deref for QDoubleSpinBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QDoubleSpinBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+// ---------------------------------------------------------------------------
+// P1-2: value types
+// ---------------------------------------------------------------------------
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct QPoint { pub x: i32, pub y: i32 }
+impl QPoint { pub fn new(x: i32, y: i32) -> Self { Self { x, y } } }
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct QSize { pub width: i32, pub height: i32 }
+impl QSize { pub fn new(width: i32, height: i32) -> Self { Self { width, height } } }
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct QRect { pub x: i32, pub y: i32, pub width: i32, pub height: i32 }
+impl QRect {
+    pub fn new(x: i32, y: i32, width: i32, height: i32) -> Self { Self { x, y, width, height } }
+    pub fn right(&self) -> i32 { self.x + self.width }
+    pub fn bottom(&self) -> i32 { self.y + self.height }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct QColor { pub r: u8, pub g: u8, pub b: u8, pub a: u8 }
+impl QColor {
+    pub fn rgb(r: u8, g: u8, b: u8) -> Self { Self { r, g, b, a: 255 } }
+    pub fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self { Self { r, g, b, a } }
+    pub fn from_hex(hex: &str) -> Option<Self> {
+        let h = hex.trim().trim_start_matches('#');
+        let d = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok();
+        match h.len() {
+            6 => Some(Self { r: d(0)?, g: d(2)?, b: d(4)?, a: 255 }),
+            8 => Some(Self { r: d(0)?, g: d(2)?, b: d(4)?, a: d(6)? }),
+            _ => None,
+        }
+    }
+    pub fn to_hex(&self) -> String {
+        if self.a == 255 { format!("#{:02X}{:02X}{:02X}", self.r, self.g, self.b) }
+        else { format!("#{:02X}{:02X}{:02X}{:02X}", self.r, self.g, self.b, self.a) }
+    }
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct QFont { pub family: String, pub point_size: f32, pub bold: bool, pub italic: bool }
+impl QFont {
+    pub fn new(family: &str, point_size: f32) -> Self { Self { family: family.to_string(), point_size, bold: false, italic: false } }
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct QKeySequence { pub text: String }
+impl QKeySequence { pub fn new(text: &str) -> Self { Self { text: text.to_string() } } }
+
+impl QWidget {
+    pub fn set_font(&mut self, font: &QFont) -> &mut Self { ffi::widget_set_font(self.raw, &font.family, font.point_size.round() as i32, font.bold, font.italic); self }
+    pub fn set_geometry(&mut self, r: QRect) -> &mut Self { self.move_to(r.x, r.y); self.resize(r.width, r.height); self }
+    pub fn move_to_point(&mut self, p: QPoint) -> &mut Self { self.move_to(p.x, p.y); self }
+    pub fn set_fixed_size(&mut self, s: QSize) -> &mut Self { self.set_fixed_width(s.width); self.set_fixed_height(s.height); self }
+    pub fn set_minimum_size(&mut self, s: QSize) -> &mut Self { self.set_min_width(s.width); self.set_min_height(s.height); self }
+}
+
+impl QAction {
+    pub fn set_shortcut_sequence(&mut self, seq: &QKeySequence) -> &mut Self { self.set_shortcut(&seq.text); self }
+}

@@ -1,6 +1,6 @@
 [package]
 name = "rust-qt"
-version = "0.1.0"
+version = "0.0.1"
 edition = "2021"
 description = "Rust bindings for Qt 6 Widgets - a Q-first, slot-friendly minimal binding"
 license = "MIT OR Apache-2.0"
