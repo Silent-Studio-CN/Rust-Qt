@@ -825,4 +825,35 @@ void rq_widget_set_opacity_effect(void* w, double o) {
     W(w)->setGraphicsEffect(e);
 }
 void rq_widget_clear_opacity_effect(void* w) { W(w)->setGraphicsEffect(nullptr); }
+
+// ---------------------------------------------------------------------------
+// P2-4: QImage / QPixmap / QIcon objects
+// ---------------------------------------------------------------------------
+
+void* rq_image_from_file(const char* path) { QImage* i = new QImage(from_utf8(path)); if (i->isNull()) { delete i; return nullptr; } return i; }
+void* rq_image_new(int w, int h) { return new QImage(w, h, QImage::Format_ARGB32_Premultiplied); }
+void rq_image_delete(void* i) { delete static_cast<QImage*>(i); }
+int rq_image_width(void* i) { return static_cast<QImage*>(i)->width(); }
+int rq_image_height(void* i) { return static_cast<QImage*>(i)->height(); }
+int rq_image_is_null(void* i) { return static_cast<QImage*>(i)->isNull() ? 1 : 0; }
+void rq_image_fill(void* i, unsigned int rgba) { static_cast<QImage*>(i)->fill(QColor::fromRgba((QRgb)rgba)); }
+void* rq_image_scaled(void* i, int w, int h, int smooth) { Qt::TransformationMode m = smooth ? Qt::SmoothTransformation : Qt::FastTransformation; return new QImage(static_cast<QImage*>(i)->scaled(w, h, Qt::IgnoreAspectRatio, m)); }
+int rq_image_save(void* i, const char* path) { return static_cast<QImage*>(i)->save(from_utf8(path)) ? 1 : 0; }
+
+void* rq_pixmap_from_file(const char* path) { QPixmap* p = new QPixmap(from_utf8(path)); if (p->isNull()) { delete p; return nullptr; } return p; }
+void* rq_pixmap_from_image(void* i) { QPixmap p = QPixmap::fromImage(*static_cast<QImage*>(i)); if (p.isNull()) return nullptr; return new QPixmap(p); }
+void rq_pixmap_delete(void* p) { delete static_cast<QPixmap*>(p); }
+int rq_pixmap_width(void* p) { return static_cast<QPixmap*>(p)->width(); }
+int rq_pixmap_height(void* p) { return static_cast<QPixmap*>(p)->height(); }
+int rq_pixmap_is_null(void* p) { return static_cast<QPixmap*>(p)->isNull() ? 1 : 0; }
+void* rq_pixmap_scaled(void* p, int w, int h, int smooth) { Qt::TransformationMode m = smooth ? Qt::SmoothTransformation : Qt::FastTransformation; return new QPixmap(static_cast<QPixmap*>(p)->scaled(w, h, Qt::IgnoreAspectRatio, m)); }
+int rq_pixmap_save(void* p, const char* path) { return static_cast<QPixmap*>(p)->save(from_utf8(path)) ? 1 : 0; }
+
+void rq_painter_draw_qimage(void* p, void* i, double x, double y, double w, double h) { static_cast<QPainter*>(p)->drawImage(QRectF(x,y,w,h), *static_cast<QImage*>(i)); }
+void rq_painter_draw_pixmap(void* p, void* pm, double x, double y, double w, double h) { static_cast<QPainter*>(p)->drawPixmap(QRectF(x,y,w,h), *static_cast<QPixmap*>(pm), QRectF(0,0,static_cast<QPixmap*>(pm)->width(),static_cast<QPixmap*>(pm)->height())); }
+
+void* rq_icon_from_file(const char* path) { return new QIcon(from_utf8(path)); }
+void rq_icon_delete(void* i) { delete static_cast<QIcon*>(i); }
+int rq_icon_is_null(void* i) { return static_cast<QIcon*>(i)->isNull() ? 1 : 0; }
+void rq_widget_set_window_icon_obj(void* w, void* i) { W(w)->setWindowIcon(*static_cast<QIcon*>(i)); }
 }
