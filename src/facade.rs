@@ -1322,3 +1322,26 @@ impl QApplication {
     }
     pub fn current_hour() -> i32 { ffi::current_hour() }
 }
+
+// ---------------------------------------------------------------------------
+// frameless window support
+// ---------------------------------------------------------------------------
+
+pub const WINDOW_FLAG_FRAMELESS: i32 = 0x00000800;
+pub const WINDOW_FLAG_STAYS_ON_TOP: i32 = 0x00040000;
+pub const WINDOW_FLAG_TRANSPARENT_FOR_INPUT: i32 = 0x00080000;
+pub const WINDOW_FLAG_DOES_NOT_ACCEPT_FOCUS: i32 = 0x00200000;
+pub const WINDOW_FLAG_NO_DROP_SHADOW: i32 = 0x40000000;
+
+pub const EDGE_TOP: i32 = 0x1;
+pub const EDGE_LEFT: i32 = 0x2;
+pub const EDGE_RIGHT: i32 = 0x4;
+pub const EDGE_BOTTOM: i32 = 0x8;
+
+impl QWidget {
+    pub fn set_window_flag(&mut self, flag: i32, on: bool) -> &mut Self { ffi::widget_set_window_flag(self.raw, flag, on); self }
+    pub fn set_frameless(&mut self, on: bool) -> &mut Self { self.set_window_flag(WINDOW_FLAG_FRAMELESS, on) }
+    pub fn set_translucent_background(&mut self, on: bool) -> &mut Self { ffi::widget_set_translucent_background(self.raw, on); self }
+    pub fn start_system_move(&self) -> bool { ffi::widget_start_system_move(self.raw) }
+    pub fn start_system_resize(&self, edges: i32) -> bool { ffi::widget_start_system_resize(self.raw, edges) }
+}

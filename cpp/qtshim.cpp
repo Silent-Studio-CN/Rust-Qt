@@ -63,6 +63,7 @@
 #include <QLinearGradient>
 #include <QGraphicsOpacityEffect>
 #include <QTime>
+#include <QWindow>
 #include <QStyleHints>
 #include <QLocale>
 #include <QDragEnterEvent>
@@ -893,4 +894,24 @@ char* rq_locale_system_ui_language() {
 }
 int rq_style_hints_color_scheme() { return (int)QGuiApplication::styleHints()->colorScheme(); }
 int rq_current_hour() { return QTime::currentTime().hour(); }
+
+// ---------------------------------------------------------------------------
+// frameless window support
+// ---------------------------------------------------------------------------
+void rq_widget_set_window_flag(void* w, int flag, int on) { W(w)->setWindowFlag(static_cast<Qt::WindowType>(flag), on != 0); }
+void rq_widget_set_translucent_background(void* w, int on) { W(w)->setAttribute(Qt::WA_TranslucentBackground, on != 0); }
+int rq_widget_start_system_move(void* w) {
+    QWindow* wh = W(w)->windowHandle();
+    return (wh && wh->startSystemMove()) ? 1 : 0;
+}
+int rq_widget_start_system_resize(void* w, int edges) {
+    QWindow* wh = W(w)->windowHandle();
+    if (!wh) return 0;
+    Qt::Edges e;
+    if (edges & 1) e |= Qt::TopEdge;
+    if (edges & 2) e |= Qt::LeftEdge;
+    if (edges & 4) e |= Qt::RightEdge;
+    if (edges & 8) e |= Qt::BottomEdge;
+    return wh->startSystemResize(e) ? 1 : 0;
+}
 }

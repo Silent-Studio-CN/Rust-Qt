@@ -881,3 +881,18 @@ extern "C" {
     fn rq_style_hints_color_scheme() -> i32;
     fn rq_current_hour() -> i32;
 }
+
+// ---------------------------------------------------------------------------
+// frameless window support
+// ---------------------------------------------------------------------------
+pub fn widget_set_window_flag(w: Widget, flag: i32, on: bool) { unsafe { rq_widget_set_window_flag(w, flag, on as i32) } }
+pub fn widget_set_translucent_background(w: Widget, on: bool) { unsafe { rq_widget_set_translucent_background(w, on as i32) } }
+pub fn widget_start_system_move(w: Widget) -> bool { unsafe { rq_widget_start_system_move(w) != 0 } }
+pub fn widget_start_system_resize(w: Widget, edges: i32) -> bool { unsafe { rq_widget_start_system_resize(w, edges) != 0 } }
+
+extern "C" {
+    fn rq_widget_set_window_flag(w: Widget, flag: i32, on: i32);
+    fn rq_widget_set_translucent_background(w: Widget, on: i32);
+    fn rq_widget_start_system_move(w: Widget) -> i32;
+    fn rq_widget_start_system_resize(w: Widget, edges: i32) -> i32;
+}
