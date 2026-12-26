@@ -78,6 +78,8 @@ fn build_windows(qt: &Path) {
     let include = qt.join("include");
     let mut build = cc::Build::new();
     shim_sources(&mut build);
+    build.flag("/Zc:__cplusplus");
+    build.flag("/permissive-");
     build.define("NOMINMAX", None);
     build.include(&include);
     for m in MODULES { build.include(include.join(m)); }
