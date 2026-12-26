@@ -4,6 +4,8 @@
 
 </div>
 
+**文档站：** https://silent-studio-cn.github.io/Rust-Qt/ · [English](https://silent-studio-cn.github.io/Rust-Qt/en/)
+
 # Rust-Qt
 
 **Rust-Qt —— Rust 的 Qt 绑定。** 让 Rust 开发者用最优雅的方式写出漂亮的 Qt 桌面应用。

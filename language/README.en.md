@@ -4,6 +4,8 @@
 
 </div>
 
+**Documentation site:** https://silent-studio-cn.github.io/Rust-Qt/en/ · [简体中文](https://silent-studio-cn.github.io/Rust-Qt/)
+
 # Rust-Qt
 
 **Rust-Qt — Rust bindings for Qt.** Write beautiful Qt desktop applications in Rust, the most elegant way.
