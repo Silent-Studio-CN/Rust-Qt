@@ -7,8 +7,12 @@ docs_dir: site-docs/zh
 site_dir: site
 use_directory_urls: true
 
+hooks:
+  - hooks/doc_version.py
+
 theme:
   name: material
+  custom_dir: theme_overrides
   language: zh
   palette:
     - scheme: default
@@ -37,6 +41,8 @@ theme:
 
 extra_css:
   - assets/extra.css
+extra_javascript:
+  - assets/version.js
 
 copyright: Programmers are also human beings and deserve to be treated with care.
 
@@ -48,6 +54,9 @@ extra:
     - name: English
       link: /Rust-Qt/en/
       lang: en
+
+  doc_version_title: 点击复制文档站版本号
+  doc_version_copied: 文档站版本号已复制
 
 markdown_extensions:
   - admonition

@@ -27,6 +27,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Stamp documentation version
+        run: |
+          echo "DOC_VERSION=vQ6-11.12-$(TZ=Asia/Shanghai date '+%y.%m.%d-UTC+8-%H.%M.%S')" >> "$GITHUB_ENV"
+          echo "DOC_VERSION_TS=$(date +%s)" >> "$GITHUB_ENV"
       - name: Install MkDocs Material
         run: pip install mkdocs-material
       - name: Build Chinese docs

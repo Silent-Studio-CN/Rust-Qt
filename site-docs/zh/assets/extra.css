@@ -5,17 +5,64 @@
   max-width: none;
 }
 
-/* Footer: "Made with Material for MkDocs" stays left;
-   the copyright phrase sits on the right. */
+/* Footer: three centered columns with room on both sides. */
 .md-copyright {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 0.25rem;
+  gap: 2rem;
   width: 100%;
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
 }
-.md-copyright__highlight {
-  order: 2;
-  margin-left: auto;
-  text-align: right;
-  max-width: 62ch;
+.rq-footer-left { justify-self: start; }
+.rq-footer-quote { justify-self: end; text-align: right; max-width: 62ch; }
+.rq-doc-version {
+  justify-self: center;
+  padding: 0.15rem 0.7rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  font-family: var(--md-code-font-family, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace);
+  font-size: 0.68rem;
+  line-height: 1.5;
+  white-space: nowrap;
+  opacity: 0.8;
+  cursor: pointer;
+  transition: opacity 0.15s ease;
+}
+.rq-doc-version:hover,
+.rq-doc-version:focus-visible { opacity: 1; }
+
+/* Toast that drops in from the top after copying the version. */
+.rq-toast {
+  position: fixed;
+  top: 1.25rem;
+  left: 50%;
+  z-index: 100;
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  background: var(--md-primary-fg-color, #00796b);
+  color: var(--md-primary-bg-color, #fff);
+  font-size: 0.8rem;
+  font-weight: 600;
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.25);
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  pointer-events: none;
+  transition: transform 0.18s ease, opacity 0.18s ease;
+}
+.rq-toast.rq-toast--show { opacity: 1; transform: translate(-50%, 0); }
+
+@media screen and (max-width: 44.9375em) {
+  .md-copyright {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.45rem;
+    padding: 0 1rem;
+  }
+  .rq-footer-quote { text-align: left; }
 }
