@@ -4,6 +4,23 @@ use rust_qt::*;
 use std::cell::RefCell;
 use std::rc::Rc;
 
+fn find_asset_dir() -> String {
+    let mut candidates = Vec::new();
+    if let Ok(exe) = std::env::current_exe() {
+        if let Some(dir) = exe.parent() {
+            candidates.push(dir.join("community/fluent/assets"));
+            candidates.push(dir.join("../Resources/community/fluent/assets"));
+            candidates.push(dir.join("../community/fluent/assets"));
+        }
+    }
+    candidates.push(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("community/fluent/assets"));
+    for c in candidates {
+        if c.exists() { return c.canonicalize().unwrap_or(c).to_string_lossy().replace('\\', "/"); }
+    }
+    panic!("community/fluent/assets not found");
+}
+
+
 fn main() {
     QApplication::init();
     QApplication::set_application_name("Rust-Qt P1-4 Extras");
@@ -57,7 +74,8 @@ fn main() {
     shortcut.on_activated(|| println!("shortcut activated"));
     println!("clipboard has_text={} text={}", QApplication::clipboard_has_text(), QApplication::clipboard_text());
 
-    let icon = format!("{}/community/fluent/assets/app-icon.svg", env!("CARGO_MANIFEST_DIR"));
+    let asset_dir = find_asset_dir();
+    let icon = format!("{}/app-icon.svg", asset_dir);
     let mut tray = QSystemTrayIcon::new(&icon);
     tray.set_tooltip("Rust-Qt · P1-4 Extras");
     let mut tray_menu = QMenu::new("");
