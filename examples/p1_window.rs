@@ -1,3 +1,4 @@
+#![cfg_attr(windows, windows_subsystem = "windows")]
 use rust_qt::*;
 use std::cell::RefCell;
 use std::rc::Rc;
