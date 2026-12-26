@@ -1185,3 +1185,52 @@ impl QPropertyAnimation {
         if first { ffi::connect_property_animation_finished(self.raw, Some(prop_anim_finished_trampoline)); }
     }
 }
+
+// ---------------------------------------------------------------------------
+// P2-3: QPainterPath, QLinearGradient, FocusPolicy, opacity effect
+// ---------------------------------------------------------------------------
+
+pub struct QPainterPath { raw: *mut c_void }
+impl QPainterPath {
+    pub fn new() -> Self { Self { raw: ffi::path_new() } }
+    pub fn move_to(&mut self, x: f64, y: f64) -> &mut Self { ffi::path_move_to(self.raw, x, y); self }
+    pub fn line_to(&mut self, x: f64, y: f64) -> &mut Self { ffi::path_line_to(self.raw, x, y); self }
+    pub fn quad_to(&mut self, cx: f64, cy: f64, x: f64, y: f64) -> &mut Self { ffi::path_quad_to(self.raw, cx, cy, x, y); self }
+    pub fn cubic_to(&mut self, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64) -> &mut Self { ffi::path_cubic_to(self.raw, c1x, c1y, c2x, c2y, x, y); self }
+    pub fn close_subpath(&mut self) -> &mut Self { ffi::path_close(self.raw); self }
+    pub fn add_rect(&mut self, x: f64, y: f64, w: f64, h: f64) -> &mut Self { ffi::path_add_rect(self.raw, x, y, w, h); self }
+    pub fn add_rounded_rect(&mut self, x: f64, y: f64, w: f64, h: f64, rx: f64, ry: f64) -> &mut Self { ffi::path_add_rounded_rect(self.raw, x, y, w, h, rx, ry); self }
+    pub fn add_ellipse(&mut self, x: f64, y: f64, w: f64, h: f64) -> &mut Self { ffi::path_add_ellipse(self.raw, x, y, w, h); self }
+}
+impl Drop for QPainterPath { fn drop(&mut self) { ffi::path_delete(self.raw); } }
+
+pub struct QLinearGradient { raw: *mut c_void }
+impl QLinearGradient {
+    pub fn new(x1: f64, y1: f64, x2: f64, y2: f64) -> Self { Self { raw: ffi::linear_gradient_new(x1, y1, x2, y2) } }
+    pub fn set_color_at(&mut self, pos: f64, color: QColor) -> &mut Self { ffi::linear_gradient_set_color_at(self.raw, pos, color.argb()); self }
+}
+impl Drop for QLinearGradient { fn drop(&mut self) { ffi::linear_gradient_delete(self.raw); } }
+
+impl QPainter {
+    pub fn set_brush_gradient(&self, g: &QLinearGradient) -> &Self { ffi::painter_set_brush_gradient(self.raw, g.raw); self }
+    pub fn draw_path(&self, path: &QPainterPath) -> &Self { ffi::painter_draw_path(self.raw, path.raw); self }
+    pub fn fill_path(&self, path: &QPainterPath) -> &Self { ffi::painter_fill_path(self.raw, path.raw); self }
+}
+
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum FocusPolicy {
+    NoFocus = 0,
+    TabFocus = 1,
+    ClickFocus = 2,
+    StrongFocus = 11,
+    WheelFocus = 15,
+}
+
+impl QWidget {
+    pub fn set_focus_policy(&mut self, p: FocusPolicy) -> &mut Self { ffi::widget_set_focus_policy(self.raw, p as i32); self }
+    pub fn set_focus(&mut self) -> &mut Self { ffi::widget_set_focus(self.raw); self }
+    pub fn has_focus(&self) -> bool { ffi::widget_has_focus(self.raw) }
+    pub fn set_opacity_effect(&mut self, opacity: f64) -> &mut Self { ffi::widget_set_opacity_effect(self.raw, opacity); self }
+    pub fn clear_opacity_effect(&mut self) -> &mut Self { ffi::widget_clear_opacity_effect(self.raw); self }
+}

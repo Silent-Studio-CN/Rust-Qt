@@ -743,3 +743,54 @@ extern "C" {
     fn rq_property_animation_set_loop_count(a: Widget, n: i32);
     fn rq_connect_property_animation_finished(a: Widget, cb: Cb);
 }
+
+// ---------------------------------------------------------------------------
+// P2-3: QPainterPath, QLinearGradient, focus policy, opacity effect
+// ---------------------------------------------------------------------------
+
+pub fn path_new() -> *mut c_void { unsafe { rq_path_new() } }
+pub fn path_delete(p: *mut c_void) { unsafe { rq_path_delete(p) } }
+pub fn path_move_to(p: *mut c_void, x: f64, y: f64) { unsafe { rq_path_move_to(p, x, y) } }
+pub fn path_line_to(p: *mut c_void, x: f64, y: f64) { unsafe { rq_path_line_to(p, x, y) } }
+pub fn path_quad_to(p: *mut c_void, cx: f64, cy: f64, x: f64, y: f64) { unsafe { rq_path_quad_to(p, cx, cy, x, y) } }
+pub fn path_cubic_to(p: *mut c_void, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64) { unsafe { rq_path_cubic_to(p, c1x, c1y, c2x, c2y, x, y) } }
+pub fn path_close(p: *mut c_void) { unsafe { rq_path_close(p) } }
+pub fn path_add_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_path_add_rect(p, x, y, w, h) } }
+pub fn path_add_rounded_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64, rx: f64, ry: f64) { unsafe { rq_path_add_rounded_rect(p, x, y, w, h, rx, ry) } }
+pub fn path_add_ellipse(p: *mut c_void, x: f64, y: f64, w: f64, h: f64) { unsafe { rq_path_add_ellipse(p, x, y, w, h) } }
+
+pub fn linear_gradient_new(x1: f64, y1: f64, x2: f64, y2: f64) -> *mut c_void { unsafe { rq_linear_gradient_new(x1, y1, x2, y2) } }
+pub fn linear_gradient_set_color_at(g: *mut c_void, pos: f64, rgba: u32) { unsafe { rq_linear_gradient_set_color_at(g, pos, rgba) } }
+pub fn linear_gradient_delete(g: *mut c_void) { unsafe { rq_linear_gradient_delete(g) } }
+pub fn painter_set_brush_gradient(p: *mut c_void, g: *mut c_void) { unsafe { rq_painter_set_brush_gradient(p, g) } }
+pub fn painter_draw_path(p: *mut c_void, path: *mut c_void) { unsafe { rq_painter_draw_path(p, path) } }
+pub fn painter_fill_path(p: *mut c_void, path: *mut c_void) { unsafe { rq_painter_fill_path(p, path) } }
+pub fn widget_set_focus_policy(w: Widget, p: i32) { unsafe { rq_widget_set_focus_policy(w, p) } }
+pub fn widget_set_focus(w: Widget) { unsafe { rq_widget_set_focus(w) } }
+pub fn widget_has_focus(w: Widget) -> bool { unsafe { rq_widget_has_focus(w) != 0 } }
+pub fn widget_set_opacity_effect(w: Widget, o: f64) { unsafe { rq_widget_set_opacity_effect(w, o) } }
+pub fn widget_clear_opacity_effect(w: Widget) { unsafe { rq_widget_clear_opacity_effect(w) } }
+
+extern "C" {
+    fn rq_path_new() -> *mut c_void;
+    fn rq_path_delete(p: *mut c_void);
+    fn rq_path_move_to(p: *mut c_void, x: f64, y: f64);
+    fn rq_path_line_to(p: *mut c_void, x: f64, y: f64);
+    fn rq_path_quad_to(p: *mut c_void, cx: f64, cy: f64, x: f64, y: f64);
+    fn rq_path_cubic_to(p: *mut c_void, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64);
+    fn rq_path_close(p: *mut c_void);
+    fn rq_path_add_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64);
+    fn rq_path_add_rounded_rect(p: *mut c_void, x: f64, y: f64, w: f64, h: f64, rx: f64, ry: f64);
+    fn rq_path_add_ellipse(p: *mut c_void, x: f64, y: f64, w: f64, h: f64);
+    fn rq_linear_gradient_new(x1: f64, y1: f64, x2: f64, y2: f64) -> *mut c_void;
+    fn rq_linear_gradient_set_color_at(g: *mut c_void, pos: f64, rgba: u32);
+    fn rq_linear_gradient_delete(g: *mut c_void);
+    fn rq_painter_set_brush_gradient(p: *mut c_void, g: *mut c_void);
+    fn rq_painter_draw_path(p: *mut c_void, path: *mut c_void);
+    fn rq_painter_fill_path(p: *mut c_void, path: *mut c_void);
+    fn rq_widget_set_focus_policy(w: Widget, p: i32);
+    fn rq_widget_set_focus(w: Widget);
+    fn rq_widget_has_focus(w: Widget) -> i32;
+    fn rq_widget_set_opacity_effect(w: Widget, o: f64);
+    fn rq_widget_clear_opacity_effect(w: Widget);
+}
