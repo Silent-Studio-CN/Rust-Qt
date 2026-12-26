@@ -2,7 +2,7 @@
 
 > 源文件： [docs/BINDING-PLAN.md](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/BINDING-PLAN.md)
 
-状态：2026-12-26 · 0.0.1 已发布 P0+P1 · 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
+状态：2026-12-26 · 0.0.2 已发布 P2-1/P2-2（自绘 / 事件 / 动画）· 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
 
 ## 阶段总览（当前：P2）
 

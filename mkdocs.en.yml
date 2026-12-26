@@ -77,6 +77,7 @@ nav:
       - Signals and slots: signals-slots.md
       - Styling and QSS: styling.md
       - QComboBox popup: combo.md
+      - Custom painting: custom-paint.md
   - Reference:
       - API Reference: api.md
       - FAQ: faq.md
