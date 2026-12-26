@@ -5,7 +5,7 @@
 ## Qt 6
 
 **Which Qt version is supported?**  
-Tested on **Qt 6.11.2** (macOS arm64 and Windows 10 x64). Qt 6.12 LTS has been released, but the local 6.12 kits are not complete for both platforms yet; Qt 6.8 LTS is untested. Qt 6 only.
+Verified on **Qt 6.11.2** (macOS arm64 and Windows 10 x64). Qt 6.12 LTS has been released but is not in the verified matrix yet; Qt 6.8 LTS is likewise untested. Qt 6 only.
 
 **Windows error C1189: "Qt requires a C++17 compiler … /Zc:__cplusplus"?**  
 Qt 6.11 requires `/Zc:__cplusplus` on MSVC. `build.rs` adds `/Zc:__cplusplus` and `/permissive-`; make sure you are on the recent `build.rs`.

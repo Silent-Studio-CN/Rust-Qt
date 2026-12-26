@@ -72,8 +72,8 @@ nav:
       - API Reference: api.md
       - FAQ: faq.md
   - 开发:
-      - 规划: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/PLAN.md
-      - 绑定计划: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/BINDING-PLAN.md
-      - 设计: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/DESIGN.md
-      - 生成器: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/GENERATOR.md
-      - 槽模型: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/SLOTS.md
+      - 规划: development/plan.md
+      - 绑定计划: development/binding-plan.md
+      - 设计: development/design.md
+      - 生成器: development/generator.md
+      - 槽模型: development/slots.md

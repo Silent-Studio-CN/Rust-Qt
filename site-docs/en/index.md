@@ -54,7 +54,7 @@ fn main() {
 
 - Version: **0.1 · alpha**
 - Verified: macOS arm64 and Windows 10 x64, **Qt 6.11.2**
-- Qt 6 only. Qt 6.12 LTS has been released (2026-09-30; latest patch 6.12.1), but the local 6.12 kits are not complete for both platforms yet; adding it to the test matrix is the next step.
+- Qt 6 only. Verified: Qt 6.11.2. Qt 6.12 LTS (released 2026-09-30; latest patch 6.12.1) is not yet in the verified matrix.
 - The public API does not expose `unsafe`; FFI stays inside the crate.
 
 ## Relationship to the Qt documentation

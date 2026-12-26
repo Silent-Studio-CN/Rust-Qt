@@ -72,8 +72,8 @@ nav:
       - API Reference: api.md
       - FAQ: faq.md
   - Development:
-      - Plan: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/PLAN.en.md
-      - Binding plan: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/BINDING-PLAN.en.md
-      - Design: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/DESIGN.en.md
-      - Generator: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/GENERATOR.en.md
-      - Slots: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/SLOTS.en.md
+      - Plan: development/plan.md
+      - Binding plan: development/binding-plan.md
+      - Design: development/design.md
+      - Generator: development/generator.md
+      - Slots: development/slots.md

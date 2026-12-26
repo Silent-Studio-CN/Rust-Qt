@@ -5,7 +5,7 @@
 ## Qt 6 相关
 
 **Q: 支持哪些 Qt 版本？**  
-A: 已实测 **Qt 6.11.2**（macOS arm64 + Windows 10 x64）。Qt 6.12 LTS 已发布，但本机还没装齐两平台的 6.12 套件；6.8 LTS 未测。Qt 6 only。
+A: 已验证 **Qt 6.11.2**（macOS arm64 + Windows 10 x64）。Qt 6.12 LTS 已发布，但尚未纳入验证矩阵；6.8 LTS 同样未验证。当前仅支持 Qt 6。
 
 **Q: Windows 报 C1189 “Qt requires a C++17 compiler … /Zc:__cplusplus”？**  
 A: 这是 Qt 6.11 的 MSVC 要求。`build.rs` 已加 `/Zc:__cplusplus` + `/permissive-`；你只需确认走的是我们最新的 `build.rs`。
