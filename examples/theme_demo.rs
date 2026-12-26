@@ -82,7 +82,7 @@ fn main() {
     combo.on_current_index_changed(|i| println!("combo index: {i}"));
     row2.add_widget(&combo);
     let mut anim_combo = QComboBox::new();
-    anim_combo.add_item("向下延伸动画");
+    for i in 1..=8 { anim_combo.add_item(&format!("向下延伸动画 {i}")); }
     anim_combo.set_popup_animation(PopupAnimation::SlideDown);
     row2.add_widget(&anim_combo);
     let mut spin = QSpinBox::new(1, 600, 12);
