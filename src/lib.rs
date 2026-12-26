@@ -88,7 +88,7 @@ unsafe fn take_string(p: *mut c_char) -> String {
     s
 }
 
-pub fn qt_dir() -> &'static str { option_env!("WEBTOOL_QT_DIR").unwrap_or("") }
+pub fn qt_dir() -> &'static str { option_env!("RUST_QT_DIR").or(option_env!("WEBTOOL_QT_DIR")).unwrap_or("") }
 
 extern "C" {
     fn rq_app_init();
