@@ -40,8 +40,9 @@ fn main() {
 
     let anim = Rc::new(RefCell::new(anim));
     let a2 = Rc::clone(&anim);
+    let t0 = std::time::Instant::now();
     anim.borrow().on_finished(move || {
-        println!("anim finished");
+        println!("anim finished at {}ms", t0.elapsed().as_millis());
         a2.borrow_mut().start();
     });
     anim.borrow_mut().start();
