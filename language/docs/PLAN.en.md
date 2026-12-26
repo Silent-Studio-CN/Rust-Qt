@@ -19,25 +19,25 @@
 - Verified: macOS arm64 Qt 6.11.2 + Windows 10 x64 Qt 6.11.2 msvc2022_64, same commit; Windows foreground via session 1
 - The WebTool Rust-Qt demo is the first consumer, paused while Rust-Qt itself is the focus.
 
-## Milestones
+## Phase status (aligned with the P phases in BINDING-PLAN)
 
-### M0 — Dual-platform baseline — DONE (2026-12-26)
+### P0.1 — Dual-platform baseline — DONE (2026-12-26)
 - [x] OS-aware build.rs: macOS frameworks; Windows include + Qt6Core/Gui/Widgets/Svg.lib; Linux branch
 - [x] RUST_QT_DIR env support; MSVC /Zc:__cplusplus + /permissive-
 - [x] Windows x64 smoke build + run; macOS arm64 smoke
 - [x] Windows interactive foreground: Task Scheduler Interactive token session 1
 - [x] user-verified: signal click → Rust callback → terminal clicked!
 
-### M1 — Qt-style facade + signals/slots — DONE (2026-12-26)
+### P0.2 — Qt-style facade + signals/slots — DONE (2026-12-26)
 - [x] Q-prefixed widget/layout classes and Qt-style method names
 - [x] closure slot registry + signal trampolines (thread-local, GUI thread)
 - [x] QApplication / QTimer facade; public API has no unsafe
 - [x] smoke rewritten with facade
 - [x] theme_demo + full theme.qss on both macOS/Windows
 - [x] combo popup: arrow, radius, shadow, hover, capsule scrollbar, open/close animation, global speed + opt-out
-- [x] user-verified visually on both platforms (M1 accepted: "两个都好了")
+- [x] user-verified visually on both platforms (P0.2 accepted: "两个都好了")
 
-### M2 — P1 common widgets / dialogs — NEXT (in progress)
+### P1 — Common widgets / dialogs — CURRENT (next)
 - QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
 - QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar
 - QFormLayout, QSplitter, QGroupBox, QRadioButton, QSlider, QProgressBar, QDialogButtonBox
@@ -45,11 +45,11 @@
 - value types: QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings, QShortcut
 
-### M3 — rq-gen (Qt 7/8/9 readiness)
+### Cross-cutting — rq-gen (Qt 7/8/9 readiness)
 - Qt metatypes JSON + libclang AST → model → generate cpp/*.inc + Rust
 - golden snapshot; Qt 6.8 LTS / 6.11 / 6.12 compile matrix
 
-### M4 — Packaging / CI
+### Cross-cutting — Packaging / CI
 - GitHub Actions macOS arm64 + Windows x64
 - Cargo crate primary; JQt-style per-platform release packets
 - LGPL dynamic-link compliance

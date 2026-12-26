@@ -8,6 +8,19 @@
 
 状态：2026-12-26 · 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
 
+## 阶段总览（当前：P1）
+
+| 阶段 | 主题 | 状态 |
+|---|---|---|
+| **P0** | 地基：C++ shim、FFI、双平台 build、Q facade + 槽、theme/QSS | ✅ 已完成（2026-12-26 用户验收） |
+| **P1** | 常用控件、对话框、窗口壳 | ▶ 当前（下一步） |
+| **P2** | 绘制 / 事件 / 动画 | ⬜ |
+| **P3** | 异步 / 线程 / 系统集成 | ⬜ |
+| **P4** | 工业 / 附加模块（QtNetwork、QtSql、QtSerialPort…） | ⬜ |
+
+横切工作：**rq-gen**（生成器，为 Qt7/8/9 准备）与 **CI/打包**，不占 P 阶段编号。
+
+
 ## 范围
 
 **在范围内：** Qt Core、Qt Gui、Qt Widgets，以及选定的附加（“工业”）模块。
@@ -25,7 +38,7 @@
 
 ## 2. 构建顺序：P0 → P4
 
-### P0 — 地基（当前；基本已落地）
+### P0 — 地基 — ✅ 已完成
 
 - QApplication：`exec`、`quit`、`processEvents`、应用名、样式表、窗口图标、剪贴板
 - QObject/QWidget 基础：object name、property、show/hide、resize/move、fixed/min 尺寸、enabled、tooltip、style sheet、layout
@@ -35,7 +48,7 @@
 - QTimer（single-shot）、QSS
 - **状态：** 已完成；103 个公共 FFI wrapper + 110 个 facade 方法；macOS arm64 / Windows x64 smoke 均通过
 
-### P1 — 日常应用（下一大批）
+### P1 — 日常应用 — ▶ 当前（下一阶段）
 
 - **对话框**：QDialog、QMessageBox、QInputDialog、QFileDialog、QColorDialog、QFontDialog
 - **窗口外壳**：QMainWindow、QMenuBar、QMenu、QAction、QToolBar、QStatusBar、QSystemTrayIcon
@@ -44,21 +57,21 @@
 - **值类型**：QColor、QFont、QPoint、QSize、QRect、QKeySequence
 - **小服务**：QSettings、QShortcut、clipboard（补全）
 
-### P2 — 绘制、事件、动画
+### P2 — 绘制、事件、动画 — ⬜
 
 - QPainter、QPen、QBrush、QPainterPath、QLinearGradient、QPixmap、QImage、QIcon
 - Widget 子类钩子：paintEvent、mouse/key/focus/resize/wheel 事件、event filter
 - QPropertyAnimation、QEasingCurve、QGraphicsOpacityEffect（focus underline / 按压手感）
 - 焦点策略/焦点链、拖放、QMimeData
 
-### P3 — 异步、线程、系统集成
+### P3 — 异步、线程、系统集成 — ⬜
 
 - QThread、QThreadPool、queued signal delivery、主线程派发
 - QProcess、QFileSystemWatcher、QFile/QDir/QFileInfo、QStandardPaths
 - QJsonDocument/QJsonObject（或 serde bridge）、QSaveFile
 - QDateTime、QTimer（重复）
 
-### P4 — 工业 / 附加模块（可选 features）
+### P4 — 工业 / 附加模块（可选 features） — ⬜
 
 做成 Cargo feature；build.rs 只在模块存在时链接它。这些是 JQt 点名的 Qt “工业”模块，外加 network。
 
@@ -79,12 +92,11 @@ Qt3D（Qt3DCore/Qt3DRender/Qt3DExtras/Qt3DInput/Qt3DLogic）是一整套 3D 引�
 
 ## 3. 最先做的几刀
 
-1. **M0（当前）**：双平台 smoke（macOS arm64 + Windows x64）
-2. **M1**：在现有 P0 面上做 Q 前缀 facade + 槽（不加新类）
-3. **P1 第 1 刀**：QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
-4. **P1 第 2 刀**：QFormLayout/QSplitter/QGroupBox/QRadioButton/QSlider/QProgressBar + 值类型
-5. **M3 / rq-gen**：facade 稳定后生成机械绑定（Qt7/8/9）
-6. **P4 工业**：QtNetwork 先（网络工具），然后 QtSql、QtSerialPort
+1. **P0 — 已完成**：双平台 smoke + Q 前缀 facade + 槽 + theme
+2. **P1 第 1 刀**：QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
+3. **P1 第 2 刀**：QFormLayout/QSplitter/QGroupBox/QRadioButton/QSlider/QProgressBar + 值类型
+4. **横切 rq-gen**：facade 稳定后生成机械绑定（Qt7/8/9）
+5. **P4 工业**：QtNetwork 先（网络工具），然后 QtSql、QtSerialPort
 
 ## 4. 完成的定义
 

@@ -84,16 +84,26 @@ fn main() {
 }
 ```
 
-The Q-prefixed widget/slot facade (M1) is implemented: `QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ... and closure slots such as `on_clicked(|| ...)` (see `docs/DESIGN.md`).
+The Q-prefixed widget/slot facade (P0) is implemented: `QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ... and closure slots such as `on_clicked(|| ...)` (see `docs/DESIGN.md`).
 
 ## Roadmap
 
 See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules). Current status: **[docs/PLAN.en.md](docs/PLAN.en.md)**.
 
+### Phase overview (current: P1)
+
+| Phase | Content | Status |
+|---|---|---|
+| **P0** | Foundation: C++ shim / FFI / dual-platform build / Q facade + slots / theme | ✅ DONE |
+| **P1** | Common widgets, dialogs, window shell | ▶ CURRENT |
+| **P2** | Painting / events / animation | ⬜ |
+| **P3** | Async / threads / system | ⬜ |
+| **P4** | Industrial modules | ⬜ |
+
 - [x] Minimal Qt 6 Widgets C++ shim + Rust FFI
 - [x] Layouts, core widgets, signals
 - [x] QSS theme compatibility (Fluent theme, 10 KB QSS)
-- [x] Q-prefixed widget/slot facade + closure slots (M1 — verified macOS arm64 + Windows x64)
+- [x] Q-prefixed widget/slot facade + closure slots (P0 — verified macOS arm64 + Windows x64)
 - [x] Combo arrow, SlideDown open/close animation, capsule scrollbar, hover highlight (toggleable)
 - [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
 - [ ] QSettings/QFileDialog/QMessageBox and more QtCore/QtGui value types

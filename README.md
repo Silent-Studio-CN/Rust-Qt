@@ -84,16 +84,26 @@ fn main() {
 }
 ```
 
-Q 前缀的控件/槽 facade（M1）已经实现：`QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ...，以及 `on_clicked(|| ...)` 这样的闭包槽（见 `docs/DESIGN.md`）。
+Q 前缀的控件/槽 facade（P0）已经实现：`QWidget` / `QLabel` / `QPushButton` / `QLineEdit` / ...，以及 `on_clicked(|| ...)` 这样的闭包槽（见 `docs/DESIGN.md`）。
 
 ## 路线图
 
 完整绑定计划见 **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)**（L1/L2/L3 分级、P0–P4 批次、工业模块）。当前状态见 **[docs/PLAN.md](docs/PLAN.md)**。
 
+### 阶段总览（当前：P1）
+
+| 阶段 | 内容 | 状态 |
+|---|---|---|
+| **P0** | 地基：C++ shim / FFI / 双平台 build / Q facade + 槽 / theme | ✅ 已完成 |
+| **P1** | 常用控件、对话框、窗口壳 | ▶ 当前 |
+| **P2** | 绘制 / 事件 / 动画 | ⬜ |
+| **P3** | 异步 / 线程 / 系统 | ⬜ |
+| **P4** | 工业模块 | ⬜ |
+
 - [x] 最小 Qt 6 Widgets C++ shim + Rust FFI
 - [x] 布局、核心控件、信号
 - [x] QSS 主题兼容（Fluent 主题，10KB QSS）
-- [x] Q 前缀控件/槽 facade + 闭包槽（M1，macOS arm64 + Windows x64 已验证）
+- [x] Q 前缀控件/槽 facade + 闭包槽（P0，macOS arm64 + Windows x64 已验证）
 - [x] Combo 箭头、SlideDown 开/关动画、胶囊滚动条、hover 高亮（可关）
 - [ ] 句柄注册表 + 安全所有权模型 / 线程感知信号
 - [ ] QSettings/QFileDialog/QMessageBox 等 QtCore/QtGui 值类型

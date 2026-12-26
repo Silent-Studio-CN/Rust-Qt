@@ -8,6 +8,19 @@
 
 Status: 2026-12-26 · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
 
+## Phase overview (current: P1)
+
+| Phase | Theme | Status |
+|---|---|---|
+| **P0** | Foundation: C++ shim, FFI, dual-platform build, Q facade + slots, theme/QSS | ✅ DONE (user-verified 2026-12-26) |
+| **P1** | Common widgets, dialogs, window shell | ▶ CURRENT (next) |
+| **P2** | Painting / events / animation | ⬜ |
+| **P3** | Async / threads / system integration | ⬜ |
+| **P4** | Industrial / add-on modules (QtNetwork, QtSql, QtSerialPort…) | ⬜ |
+
+Cross-cutting: **rq-gen** (generator for Qt7/8/9) and **CI/packaging**; these do not get a P number.
+
+
 ## Scope
 
 **In:** Qt Core, Qt Gui, Qt Widgets, and selected add-on ("industrial") modules.
@@ -25,7 +38,7 @@ Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObj
 
 ## 2. Build order: P0 → P4
 
-### P0 — Foundation (mostly landed)
+### P0 — Foundation — ✅ DONE
 
 - QApplication: `exec`, `quit`, `processEvents`, application name, style sheet, window icon, clipboard
 - QObject/QWidget base: object name, property, show/hide, resize/move, fixed/min sizes, enabled, tooltip, style sheet, layout
@@ -35,7 +48,7 @@ Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObj
 - QTimer (single-shot), QSS
 - **Status:** done; 103 public FFI wrappers + 110 facade methods; macOS arm64 and Windows x64 smoke both pass
 
-### P1 — Everyday application (next big batch)
+### P1 — Everyday application — ▶ CURRENT (next)
 
 - **Dialogs**: QDialog, QMessageBox, QInputDialog, QFileDialog, QColorDialog, QFontDialog
 - **Window shell**: QMainWindow, QMenuBar, QMenu, QAction, QToolBar, QStatusBar, QSystemTrayIcon
@@ -44,21 +57,21 @@ Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObj
 - **Value types**: QColor, QFont, QPoint, QSize, QRect, QKeySequence
 - **Small services**: QSettings, QShortcut, clipboard (complete)
 
-### P2 — Painting, events, animation
+### P2 — Painting, events, animation — ⬜
 
 - QPainter, QPen, QBrush, QPainterPath, QLinearGradient, QPixmap, QImage, QIcon
 - Widget subclass hooks: paintEvent, mouse/key/focus/resize/wheel events, event filter
 - QPropertyAnimation, QEasingCurve, QGraphicsOpacityEffect (focus underline / press feel)
 - Focus policy/chains, drag & drop, QMimeData
 
-### P3 — Async, threads, system integration
+### P3 — Async, threads, system integration — ⬜
 
 - QThread, QThreadPool, queued signal delivery, main-thread dispatch
 - QProcess, QFileSystemWatcher, QFile/QDir/QFileInfo, QStandardPaths
 - QJsonDocument/QJsonObject (or serde bridge), QSaveFile
 - QDateTime, QTimer (repeating)
 
-### P4 — Industrial / add-on modules (opt-in features)
+### P4 — Industrial / add-on modules (opt-in features) — ⬜
 
 Built as optional Cargo features; build.rs links the module only if present. These are the Qt "industrial" modules JQt calls out, plus network.
 
@@ -79,12 +92,11 @@ Not planned for this binding path: QML/QtQuick integration (a separate binding m
 
 ## 3. First slices
 
-1. **M0 (done)**: dual-platform smoke (macOS arm64 + Windows x64)
-2. **M1 (done)**: Q-prefixed facade + slots over the existing P0 surface (no new classes)
-3. **P1 slice 1**: QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
-4. **P1 slice 2**: QFormLayout/QSplitter/QGroupBox/QSplitter/QRadioButton/QSlider/QProgressBar + value types
-5. **M3 / rq-gen**: mechanical bindings generated after the facade is stable (Qt7/8/9)
-6. **P4 industrial**: QtNetwork first (network tool), then QtSql, QtSerialPort
+1. **P0 — done**: dual-platform smoke + Q-prefixed facade + slots + theme
+2. **P1 slice 1**: QDialog/QMessageBox/QFileDialog + QMainWindow/QMenuBar/QMenu/QAction/QToolBar/QStatusBar
+3. **P1 slice 2**: QFormLayout/QSplitter/QGroupBox/QSplitter/QRadioButton/QSlider/QProgressBar + value types
+4. **Cross-cutting rq-gen**: mechanical bindings generated after the facade is stable (Qt7/8/9)
+5. **P4 industrial**: QtNetwork first (network tool), then QtSql, QtSerialPort
 
 ## 4. Definition of done
 
