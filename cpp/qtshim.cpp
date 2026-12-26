@@ -209,7 +209,7 @@ public:
             break;
         default: break;
         }
-        return false;
+        return kind >= 13 && kind <= 15;
     }
 private:
     QWidget* target_;

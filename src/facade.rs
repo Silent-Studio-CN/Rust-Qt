@@ -1019,6 +1019,9 @@ impl QPainter {
     pub fn set_opacity(&self, o: f64) -> &Self { ffi::painter_set_opacity(self.raw, o); self }
 }
 
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct DropEvent { pub x: f64, pub y: f64, pub text: String }
+
 #[derive(Default)]
 struct WidgetEventSlots {
     mouse_press: Vec<Rc<dyn Fn(MouseEvent)>>,
@@ -1033,6 +1036,9 @@ struct WidgetEventSlots {
     resize: Vec<Rc<dyn Fn(ResizeEvent)>>,
     enter: Vec<Rc<dyn Fn()>>,
     leave: Vec<Rc<dyn Fn()>>,
+    drag_enter: Vec<Rc<dyn Fn(DropEvent)>>,
+    drag_move: Vec<Rc<dyn Fn(DropEvent)>>,
+    drop: Vec<Rc<dyn Fn(DropEvent)>>,
 }
 
 thread_local! {
@@ -1088,6 +1094,13 @@ extern "C" fn event_trampoline(w: *mut c_void, ev: *mut c_void) {
             match m.get(&key) { Some(s) => if kind == 11 { s.enter.clone() } else { s.leave.clone() }, None => Vec::new() }
         });
         for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+    } else if kind == 13 || kind == 14 || kind == 15 {
+        let de = DropEvent { x: ffi::drop_event_x(ev), y: ffi::drop_event_y(ev), text: ffi::drop_event_text(ev) };
+        let slots: Vec<Rc<dyn Fn(DropEvent)>> = EVENT_SLOTS.with(|m| {
+            let m = m.borrow();
+            match m.get(&key) { Some(s) => if kind == 13 { s.drag_enter.clone() } else if kind == 14 { s.drag_move.clone() } else { s.drop.clone() }, None => Vec::new() }
+        });
+        for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(de.clone()))); }
     }
 }
 
@@ -1278,4 +1291,18 @@ impl QPainter {
 
 impl QWidget {
     pub fn set_window_icon_obj(&mut self, icon: &QIcon) -> &mut Self { ffi::widget_set_window_icon_obj(self.raw, icon.raw); self }
+}
+
+impl QWidget {
+    pub fn set_accept_drops(&mut self, on: bool) -> &mut Self { ffi::widget_set_accept_drops(self.raw, on); self }
+    pub fn start_drag_text(&self, text: &str) -> i32 { ffi::widget_start_drag_text(self.raw, text) }
+    pub fn on_drag_enter<F: Fn(DropEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().drag_enter.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_drag_move<F: Fn(DropEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().drag_move.push(Rc::new(slot))); ensure_event_hook(key);
+    }
+    pub fn on_drop<F: Fn(DropEvent) + 'static>(&self, slot: F) {
+        let key = self.raw as usize; EVENT_SLOTS.with(|m| m.borrow_mut().entry(key).or_default().drop.push(Rc::new(slot))); ensure_event_hook(key);
+    }
 }

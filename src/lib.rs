@@ -850,3 +850,21 @@ extern "C" {
     fn rq_icon_is_null(i: *mut c_void) -> i32;
     fn rq_widget_set_window_icon_obj(w: Widget, i: *mut c_void);
 }
+
+// ---------------------------------------------------------------------------
+// P2-5: drag & drop text
+// ---------------------------------------------------------------------------
+
+pub fn widget_set_accept_drops(w: Widget, on: bool) { unsafe { rq_widget_set_accept_drops(w, on as i32) } }
+pub fn widget_start_drag_text(w: Widget, text: &str) -> i32 { unsafe { rq_widget_start_drag_text(w, cs(text).as_ptr()) } }
+pub fn drop_event_text(ev: *mut c_void) -> String { unsafe { take_string(rq_drop_event_text(ev)) } }
+pub fn drop_event_x(ev: *mut c_void) -> f64 { unsafe { rq_drop_event_x(ev) } }
+pub fn drop_event_y(ev: *mut c_void) -> f64 { unsafe { rq_drop_event_y(ev) } }
+
+extern "C" {
+    fn rq_widget_set_accept_drops(w: Widget, on: i32);
+    fn rq_widget_start_drag_text(w: Widget, text: *const c_char) -> i32;
+    fn rq_drop_event_text(ev: *mut c_void) -> *mut c_char;
+    fn rq_drop_event_x(ev: *mut c_void) -> f64;
+    fn rq_drop_event_y(ev: *mut c_void) -> f64;
+}
