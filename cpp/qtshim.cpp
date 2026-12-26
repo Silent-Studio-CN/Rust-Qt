@@ -36,6 +36,12 @@
 #include <QGroupBox>
 #include <QSplitter>
 #include <QFormLayout>
+#include <QTextEdit>
+#include <QTextBrowser>
+#include <QListWidget>
+#include <QTableWidget>
+#include <QTreeWidget>
+#include <QStringList>
 #include <QDoubleSpinBox>
 #include <QTimer>
 #include <QPropertyAnimation>
@@ -452,4 +458,95 @@ void rq_connect_doublespin_changed(void* w, Cb cb) {
     QDoubleSpinBox* s = static_cast<QDoubleSpinBox*>(w);
     QObject::connect(s, qOverload<double>(&QDoubleSpinBox::valueChanged), s, [w, cb](double) { if (cb) cb(w); });
 }
+
+// ---------------------------------------------------------------------------
+// P1-3: text and item views
+// ---------------------------------------------------------------------------
+
+void* rq_textedit_new() { return new QTextEdit(); }
+char* rq_textedit_to_plain_text(void* w) { return to_utf8(static_cast<QTextEdit*>(w)->toPlainText()); }
+void rq_textedit_set_plain_text(void* w, const char* t) { static_cast<QTextEdit*>(w)->setPlainText(from_utf8(t)); }
+char* rq_textedit_to_html(void* w) { return to_utf8(static_cast<QTextEdit*>(w)->toHtml()); }
+void rq_textedit_set_html(void* w, const char* t) { static_cast<QTextEdit*>(w)->setHtml(from_utf8(t)); }
+void rq_textedit_append(void* w, const char* t) { static_cast<QTextEdit*>(w)->append(from_utf8(t)); }
+void rq_textedit_set_read_only(void* w, int on) { static_cast<QTextEdit*>(w)->setReadOnly(on != 0); }
+void rq_textedit_set_placeholder_text(void* w, const char* t) { static_cast<QTextEdit*>(w)->setPlaceholderText(from_utf8(t)); }
+void rq_connect_textedit_changed(void* w, Cb cb) {
+    QTextEdit* e = static_cast<QTextEdit*>(w);
+    QObject::connect(e, &QTextEdit::textChanged, e, [w, cb]() { if (cb) cb(w); });
+}
+
+void* rq_textbrowser_new() { return new QTextBrowser(); }
+void rq_textbrowser_set_open_external_links(void* w, int on) { static_cast<QTextBrowser*>(w)->setOpenExternalLinks(on != 0); }
+void rq_textbrowser_set_open_links(void* w, int on) { static_cast<QTextBrowser*>(w)->setOpenLinks(on != 0); }
+
+void* rq_listwidget_new() { return new QListWidget(); }
+void rq_listwidget_add_item(void* w, const char* t) { static_cast<QListWidget*>(w)->addItem(from_utf8(t)); }
+void rq_listwidget_clear(void* w) { static_cast<QListWidget*>(w)->clear(); }
+int rq_listwidget_count(void* w) { return static_cast<QListWidget*>(w)->count(); }
+int rq_listwidget_current_row(void* w) { return static_cast<QListWidget*>(w)->currentRow(); }
+void rq_listwidget_set_current_row(void* w, int row) { static_cast<QListWidget*>(w)->setCurrentRow(row); }
+char* rq_listwidget_item_text(void* w, int row) {
+    QListWidgetItem* it = static_cast<QListWidget*>(w)->item(row);
+    return it ? to_utf8(it->text()) : to_utf8(QString());
+}
+char* rq_listwidget_current_text(void* w) {
+    QListWidgetItem* it = static_cast<QListWidget*>(w)->currentItem();
+    return it ? to_utf8(it->text()) : to_utf8(QString());
+}
+void rq_listwidget_set_item_text(void* w, int row, const char* t) {
+    QListWidgetItem* it = static_cast<QListWidget*>(w)->item(row);
+    if (it) it->setText(from_utf8(t));
+}
+void rq_connect_listwidget_row_changed(void* w, Cb cb) {
+    QListWidget* l = static_cast<QListWidget*>(w);
+    QObject::connect(l, &QListWidget::currentRowChanged, l, [w, cb](int) { if (cb) cb(w); });
+}
+
+void* rq_tablewidget_new(int rows, int cols) { return new QTableWidget(rows, cols); }
+int rq_tablewidget_row_count(void* w) { return static_cast<QTableWidget*>(w)->rowCount(); }
+int rq_tablewidget_col_count(void* w) { return static_cast<QTableWidget*>(w)->columnCount(); }
+void rq_tablewidget_set_headers(void* w, const char* const* labels, int n) {
+    QStringList list; for (int i = 0; i < n; ++i) list << from_utf8(labels[i]);
+    static_cast<QTableWidget*>(w)->setHorizontalHeaderLabels(list);
+}
+void rq_tablewidget_set_item(void* w, int r, int c, const char* t) {
+    static_cast<QTableWidget*>(w)->setItem(r, c, new QTableWidgetItem(from_utf8(t)));
+}
+char* rq_tablewidget_item_text(void* w, int r, int c) {
+    QTableWidgetItem* it = static_cast<QTableWidget*>(w)->item(r, c);
+    return it ? to_utf8(it->text()) : to_utf8(QString());
+}
+void rq_tablewidget_set_current_cell(void* w, int r, int c) { static_cast<QTableWidget*>(w)->setCurrentCell(r, c); }
+int rq_tablewidget_current_row(void* w) { return static_cast<QTableWidget*>(w)->currentRow(); }
+int rq_tablewidget_current_col(void* w) { return static_cast<QTableWidget*>(w)->currentColumn(); }
+void rq_tablewidget_clear(void* w) { static_cast<QTableWidget*>(w)->clearContents(); }
+void rq_connect_tablewidget_cell_clicked(void* w, Cb cb) {
+    QTableWidget* t = static_cast<QTableWidget*>(w);
+    QObject::connect(t, &QTableWidget::cellClicked, t, [w, cb](int, int) { if (cb) cb(w); });
+}
+
+void* rq_treewidget_new() { return new QTreeWidget(); }
+void rq_treewidget_set_headers(void* w, const char* const* labels, int n) {
+    QStringList list; for (int i = 0; i < n; ++i) list << from_utf8(labels[i]);
+    static_cast<QTreeWidget*>(w)->setHeaderLabels(list);
+}
+void* rq_treewidget_add_top_item(void* w, const char* text) {
+    QStringList list; list << from_utf8(text);
+    return new QTreeWidgetItem(static_cast<QTreeWidget*>(w), list);
+}
+void* rq_treewidget_add_child_item(void* parent, const char* text) {
+    QStringList list; list << from_utf8(text);
+    return new QTreeWidgetItem(static_cast<QTreeWidgetItem*>(parent), list);
+}
+void rq_treewidget_item_set_text(void* item, int col, const char* text) {
+    static_cast<QTreeWidgetItem*>(item)->setText(col, from_utf8(text));
+}
+char* rq_treewidget_item_text(void* item, int col) {
+    return to_utf8(static_cast<QTreeWidgetItem*>(item)->text(col));
+}
+void rq_treewidget_expand_all(void* w) { static_cast<QTreeWidget*>(w)->expandAll(); }
+void rq_treewidget_clear(void* w) { static_cast<QTreeWidget*>(w)->clear(); }
+int rq_treewidget_top_count(void* w) { return static_cast<QTreeWidget*>(w)->topLevelItemCount(); }
+void* rq_treewidget_top_item(void* w, int i) { return static_cast<QTreeWidget*>(w)->topLevelItem(i); }
 }

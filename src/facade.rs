@@ -684,3 +684,119 @@ impl QWidget {
 impl QAction {
     pub fn set_shortcut_sequence(&mut self, seq: &QKeySequence) -> &mut Self { self.set_shortcut(&seq.text); self }
 }
+// ---------------------------------------------------------------------------
+// P1-3: QTextEdit, QTextBrowser, QListWidget, QTableWidget, QTreeWidget
+// ---------------------------------------------------------------------------
+
+thread_local! {
+    static TEXTEDIT_CHANGED_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+    static LISTWIDGET_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32)>>>> = RefCell::new(HashMap::new());
+    static TABLEWIDGET_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32, i32)>>>> = RefCell::new(HashMap::new());
+}
+extern "C" fn textedit_changed_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = TEXTEDIT_CHANGED_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+extern "C" fn listwidget_row_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32)>> = LISTWIDGET_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::listwidget_current_row(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+extern "C" fn tablewidget_click_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32, i32)>> = TABLEWIDGET_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let r = ffi::tablewidget_current_row(w);
+    let c = ffi::tablewidget_current_col(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(r, c))); }
+}
+
+pub struct QTextEdit { pub(crate) widget: QWidget }
+impl QTextEdit {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::textedit_new()) } }
+    pub fn to_plain_text(&self) -> String { ffi::textedit_to_plain_text(self.widget.raw) }
+    pub fn set_plain_text(&mut self, t: &str) -> &mut Self { ffi::textedit_set_plain_text(self.widget.raw, t); self }
+    pub fn to_html(&self) -> String { ffi::textedit_to_html(self.widget.raw) }
+    pub fn set_html(&mut self, t: &str) -> &mut Self { ffi::textedit_set_html(self.widget.raw, t); self }
+    pub fn append(&mut self, t: &str) -> &mut Self { ffi::textedit_append(self.widget.raw, t); self }
+    pub fn set_read_only(&mut self, on: bool) -> &mut Self { ffi::textedit_set_read_only(self.widget.raw, on); self }
+    pub fn set_placeholder_text(&mut self, t: &str) -> &mut Self { ffi::textedit_set_placeholder_text(self.widget.raw, t); self }
+    pub fn on_text_changed<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&TEXTEDIT_CHANGED_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_textedit_changed(self.widget.raw, Some(textedit_changed_trampoline)); }
+    }
+}
+impl Deref for QTextEdit { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QTextEdit { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QTextBrowser { text: QTextEdit }
+impl QTextBrowser {
+    pub fn new() -> Self { Self { text: QTextEdit { widget: QWidget::from_raw(ffi::textbrowser_new()) } } }
+    pub fn set_open_external_links(&mut self, on: bool) -> &mut Self { ffi::textbrowser_set_open_external_links(self.text.widget.raw, on); self }
+    pub fn set_open_links(&mut self, on: bool) -> &mut Self { ffi::textbrowser_set_open_links(self.text.widget.raw, on); self }
+}
+impl Deref for QTextBrowser { type Target = QTextEdit; fn deref(&self) -> &QTextEdit { &self.text } }
+impl DerefMut for QTextBrowser { fn deref_mut(&mut self) -> &mut QTextEdit { &mut self.text } }
+
+pub struct QListWidget { pub(crate) widget: QWidget }
+impl QListWidget {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::listwidget_new()) } }
+    pub fn add_item(&mut self, t: &str) -> &mut Self { ffi::listwidget_add_item(self.widget.raw, t); self }
+    pub fn clear(&mut self) -> &mut Self { ffi::listwidget_clear(self.widget.raw); self }
+    pub fn count(&self) -> i32 { ffi::listwidget_count(self.widget.raw) }
+    pub fn current_row(&self) -> i32 { ffi::listwidget_current_row(self.widget.raw) }
+    pub fn set_current_row(&mut self, row: i32) -> &mut Self { ffi::listwidget_set_current_row(self.widget.raw, row); self }
+    pub fn current_text(&self) -> String { ffi::listwidget_current_text(self.widget.raw) }
+    pub fn item_text(&self, row: i32) -> String { ffi::listwidget_item_text(self.widget.raw, row) }
+    pub fn set_item_text(&mut self, row: i32, t: &str) -> &mut Self { ffi::listwidget_set_item_text(self.widget.raw, row, t); self }
+    pub fn on_current_row_changed<F: Fn(i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&LISTWIDGET_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_listwidget_row_changed(self.widget.raw, Some(listwidget_row_trampoline)); }
+    }
+}
+impl Deref for QListWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QListWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QTableWidget { pub(crate) widget: QWidget }
+impl QTableWidget {
+    pub fn new(rows: i32, cols: i32) -> Self { Self { widget: QWidget::from_raw(ffi::tablewidget_new(rows, cols)) } }
+    pub fn row_count(&self) -> i32 { ffi::tablewidget_row_count(self.widget.raw) }
+    pub fn column_count(&self) -> i32 { ffi::tablewidget_col_count(self.widget.raw) }
+    pub fn set_horizontal_header_labels(&mut self, labels: &[&str]) -> &mut Self { ffi::tablewidget_set_headers(self.widget.raw, labels); self }
+    pub fn set_item(&mut self, row: i32, col: i32, t: &str) -> &mut Self { ffi::tablewidget_set_item(self.widget.raw, row, col, t); self }
+    pub fn item_text(&self, row: i32, col: i32) -> String { ffi::tablewidget_item_text(self.widget.raw, row, col) }
+    pub fn set_current_cell(&mut self, row: i32, col: i32) -> &mut Self { ffi::tablewidget_set_current_cell(self.widget.raw, row, col); self }
+    pub fn current_row(&self) -> i32 { ffi::tablewidget_current_row(self.widget.raw) }
+    pub fn current_column(&self) -> i32 { ffi::tablewidget_current_col(self.widget.raw) }
+    pub fn clear_contents(&mut self) -> &mut Self { ffi::tablewidget_clear(self.widget.raw); self }
+    pub fn on_cell_clicked<F: Fn(i32, i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&TABLEWIDGET_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_tablewidget_cell_clicked(self.widget.raw, Some(tablewidget_click_trampoline)); }
+    }
+}
+impl Deref for QTableWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QTableWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QTreeWidgetItem { raw: ffi::Widget }
+impl QTreeWidgetItem {
+    pub fn add_child(&mut self, t: &str) -> Self { Self { raw: ffi::treewidget_add_child_item(self.raw, t) } }
+    pub fn set_text(&mut self, col: i32, t: &str) -> &mut Self { ffi::treewidget_item_set_text(self.raw, col, t); self }
+    pub fn text(&self, col: i32) -> String { ffi::treewidget_item_text(self.raw, col) }
+}
+
+pub struct QTreeWidget { pub(crate) widget: QWidget }
+impl QTreeWidget {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::treewidget_new()) } }
+    pub fn set_header_labels(&mut self, labels: &[&str]) -> &mut Self { ffi::treewidget_set_headers(self.widget.raw, labels); self }
+    pub fn add_top_level_item(&mut self, t: &str) -> QTreeWidgetItem { QTreeWidgetItem { raw: ffi::treewidget_add_top_item(self.widget.raw, t) } }
+    pub fn expand_all(&mut self) -> &mut Self { ffi::treewidget_expand_all(self.widget.raw); self }
+    pub fn clear(&mut self) -> &mut Self { ffi::treewidget_clear(self.widget.raw); self }
+    pub fn top_level_count(&self) -> i32 { ffi::treewidget_top_count(self.widget.raw) }
+    pub fn top_level_item(&self, i: i32) -> QTreeWidgetItem { QTreeWidgetItem { raw: ffi::treewidget_top_item(self.widget.raw, i) } }
+}
+impl Deref for QTreeWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QTreeWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }

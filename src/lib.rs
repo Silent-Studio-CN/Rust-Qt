@@ -428,3 +428,108 @@ extern "C" {
     fn rq_doublespin_set_decimals(w: Widget, n: i32);
     fn rq_connect_doublespin_changed(w: Widget, cb: Cb);
 }
+// ---------------------------------------------------------------------------
+// P1-3: text and item views
+// ---------------------------------------------------------------------------
+
+pub fn textedit_new() -> Widget { unsafe { rq_textedit_new() } }
+pub fn textedit_to_plain_text(w: Widget) -> String { unsafe { take_string(rq_textedit_to_plain_text(w)) } }
+pub fn textedit_set_plain_text(w: Widget, t: &str) { unsafe { rq_textedit_set_plain_text(w, cs(t).as_ptr()) } }
+pub fn textedit_to_html(w: Widget) -> String { unsafe { take_string(rq_textedit_to_html(w)) } }
+pub fn textedit_set_html(w: Widget, t: &str) { unsafe { rq_textedit_set_html(w, cs(t).as_ptr()) } }
+pub fn textedit_append(w: Widget, t: &str) { unsafe { rq_textedit_append(w, cs(t).as_ptr()) } }
+pub fn textedit_set_read_only(w: Widget, on: bool) { unsafe { rq_textedit_set_read_only(w, on as i32) } }
+pub fn textedit_set_placeholder_text(w: Widget, t: &str) { unsafe { rq_textedit_set_placeholder_text(w, cs(t).as_ptr()) } }
+pub fn connect_textedit_changed(w: Widget, cb: Cb) { unsafe { rq_connect_textedit_changed(w, cb) } }
+
+pub fn textbrowser_new() -> Widget { unsafe { rq_textbrowser_new() } }
+pub fn textbrowser_set_open_external_links(w: Widget, on: bool) { unsafe { rq_textbrowser_set_open_external_links(w, on as i32) } }
+pub fn textbrowser_set_open_links(w: Widget, on: bool) { unsafe { rq_textbrowser_set_open_links(w, on as i32) } }
+
+pub fn listwidget_new() -> Widget { unsafe { rq_listwidget_new() } }
+pub fn listwidget_add_item(w: Widget, t: &str) { unsafe { rq_listwidget_add_item(w, cs(t).as_ptr()) } }
+pub fn listwidget_clear(w: Widget) { unsafe { rq_listwidget_clear(w) } }
+pub fn listwidget_count(w: Widget) -> i32 { unsafe { rq_listwidget_count(w) } }
+pub fn listwidget_current_row(w: Widget) -> i32 { unsafe { rq_listwidget_current_row(w) } }
+pub fn listwidget_set_current_row(w: Widget, row: i32) { unsafe { rq_listwidget_set_current_row(w, row) } }
+pub fn listwidget_item_text(w: Widget, row: i32) -> String { unsafe { take_string(rq_listwidget_item_text(w, row)) } }
+pub fn listwidget_current_text(w: Widget) -> String { unsafe { take_string(rq_listwidget_current_text(w)) } }
+pub fn listwidget_set_item_text(w: Widget, row: i32, t: &str) { unsafe { rq_listwidget_set_item_text(w, row, cs(t).as_ptr()) } }
+pub fn connect_listwidget_row_changed(w: Widget, cb: Cb) { unsafe { rq_connect_listwidget_row_changed(w, cb) } }
+
+pub fn tablewidget_new(rows: i32, cols: i32) -> Widget { unsafe { rq_tablewidget_new(rows, cols) } }
+pub fn tablewidget_row_count(w: Widget) -> i32 { unsafe { rq_tablewidget_row_count(w) } }
+pub fn tablewidget_col_count(w: Widget) -> i32 { unsafe { rq_tablewidget_col_count(w) } }
+pub fn tablewidget_set_headers(w: Widget, labels: &[&str]) {
+    let v: Vec<CString> = labels.iter().map(|s| cs(s)).collect();
+    let p: Vec<*const c_char> = v.iter().map(|s| s.as_ptr()).collect();
+    unsafe { rq_tablewidget_set_headers(w, p.as_ptr(), p.len() as i32) }
+}
+pub fn tablewidget_set_item(w: Widget, r: i32, c: i32, t: &str) { unsafe { rq_tablewidget_set_item(w, r, c, cs(t).as_ptr()) } }
+pub fn tablewidget_item_text(w: Widget, r: i32, c: i32) -> String { unsafe { take_string(rq_tablewidget_item_text(w, r, c)) } }
+pub fn tablewidget_set_current_cell(w: Widget, r: i32, c: i32) { unsafe { rq_tablewidget_set_current_cell(w, r, c) } }
+pub fn tablewidget_current_row(w: Widget) -> i32 { unsafe { rq_tablewidget_current_row(w) } }
+pub fn tablewidget_current_col(w: Widget) -> i32 { unsafe { rq_tablewidget_current_col(w) } }
+pub fn tablewidget_clear(w: Widget) { unsafe { rq_tablewidget_clear(w) } }
+pub fn connect_tablewidget_cell_clicked(w: Widget, cb: Cb) { unsafe { rq_connect_tablewidget_cell_clicked(w, cb) } }
+
+pub fn treewidget_new() -> Widget { unsafe { rq_treewidget_new() } }
+pub fn treewidget_set_headers(w: Widget, labels: &[&str]) {
+    let v: Vec<CString> = labels.iter().map(|s| cs(s)).collect();
+    let p: Vec<*const c_char> = v.iter().map(|s| s.as_ptr()).collect();
+    unsafe { rq_treewidget_set_headers(w, p.as_ptr(), p.len() as i32) }
+}
+pub fn treewidget_add_top_item(w: Widget, t: &str) -> Widget { unsafe { rq_treewidget_add_top_item(w, cs(t).as_ptr()) } }
+pub fn treewidget_add_child_item(parent: Widget, t: &str) -> Widget { unsafe { rq_treewidget_add_child_item(parent, cs(t).as_ptr()) } }
+pub fn treewidget_item_set_text(item: Widget, col: i32, t: &str) { unsafe { rq_treewidget_item_set_text(item, col, cs(t).as_ptr()) } }
+pub fn treewidget_item_text(item: Widget, col: i32) -> String { unsafe { take_string(rq_treewidget_item_text(item, col)) } }
+pub fn treewidget_expand_all(w: Widget) { unsafe { rq_treewidget_expand_all(w) } }
+pub fn treewidget_clear(w: Widget) { unsafe { rq_treewidget_clear(w) } }
+pub fn treewidget_top_count(w: Widget) -> i32 { unsafe { rq_treewidget_top_count(w) } }
+pub fn treewidget_top_item(w: Widget, i: i32) -> Widget { unsafe { rq_treewidget_top_item(w, i) } }
+
+extern "C" {
+    fn rq_textedit_new() -> Widget;
+    fn rq_textedit_to_plain_text(w: Widget) -> *mut c_char;
+    fn rq_textedit_set_plain_text(w: Widget, t: *const c_char);
+    fn rq_textedit_to_html(w: Widget) -> *mut c_char;
+    fn rq_textedit_set_html(w: Widget, t: *const c_char);
+    fn rq_textedit_append(w: Widget, t: *const c_char);
+    fn rq_textedit_set_read_only(w: Widget, on: i32);
+    fn rq_textedit_set_placeholder_text(w: Widget, t: *const c_char);
+    fn rq_connect_textedit_changed(w: Widget, cb: Cb);
+    fn rq_textbrowser_new() -> Widget;
+    fn rq_textbrowser_set_open_external_links(w: Widget, on: i32);
+    fn rq_textbrowser_set_open_links(w: Widget, on: i32);
+    fn rq_listwidget_new() -> Widget;
+    fn rq_listwidget_add_item(w: Widget, t: *const c_char);
+    fn rq_listwidget_clear(w: Widget);
+    fn rq_listwidget_count(w: Widget) -> i32;
+    fn rq_listwidget_current_row(w: Widget) -> i32;
+    fn rq_listwidget_set_current_row(w: Widget, row: i32);
+    fn rq_listwidget_item_text(w: Widget, row: i32) -> *mut c_char;
+    fn rq_listwidget_current_text(w: Widget) -> *mut c_char;
+    fn rq_listwidget_set_item_text(w: Widget, row: i32, t: *const c_char);
+    fn rq_connect_listwidget_row_changed(w: Widget, cb: Cb);
+    fn rq_tablewidget_new(rows: i32, cols: i32) -> Widget;
+    fn rq_tablewidget_row_count(w: Widget) -> i32;
+    fn rq_tablewidget_col_count(w: Widget) -> i32;
+    fn rq_tablewidget_set_headers(w: Widget, labels: *const *const c_char, n: i32);
+    fn rq_tablewidget_set_item(w: Widget, r: i32, c: i32, t: *const c_char);
+    fn rq_tablewidget_item_text(w: Widget, r: i32, c: i32) -> *mut c_char;
+    fn rq_tablewidget_set_current_cell(w: Widget, r: i32, c: i32);
+    fn rq_tablewidget_current_row(w: Widget) -> i32;
+    fn rq_tablewidget_current_col(w: Widget) -> i32;
+    fn rq_tablewidget_clear(w: Widget);
+    fn rq_connect_tablewidget_cell_clicked(w: Widget, cb: Cb);
+    fn rq_treewidget_new() -> Widget;
+    fn rq_treewidget_set_headers(w: Widget, labels: *const *const c_char, n: i32);
+    fn rq_treewidget_add_top_item(w: Widget, t: *const c_char) -> Widget;
+    fn rq_treewidget_add_child_item(parent: Widget, t: *const c_char) -> Widget;
+    fn rq_treewidget_item_set_text(item: Widget, col: i32, t: *const c_char);
+    fn rq_treewidget_item_text(item: Widget, col: i32) -> *mut c_char;
+    fn rq_treewidget_expand_all(w: Widget);
+    fn rq_treewidget_clear(w: Widget);
+    fn rq_treewidget_top_count(w: Widget) -> i32;
+    fn rq_treewidget_top_item(w: Widget, i: i32) -> Widget;
+}
