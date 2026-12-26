@@ -117,7 +117,7 @@ See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding 
 
 All documents: 
 
-- [0.0.1 release notes](language/releases/v0.0.1.en.md)
+- [0.0.1 release notes](releases/v0.0.1.en.md)
 [Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
 
 ## Community assets
