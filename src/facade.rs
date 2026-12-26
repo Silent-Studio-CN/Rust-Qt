@@ -800,3 +800,170 @@ impl QTreeWidget {
 }
 impl Deref for QTreeWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
 impl DerefMut for QTreeWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+// ---------------------------------------------------------------------------
+// P1-4: scroll bar, datetime, dialog button box, tray, settings, shortcut, font dialog
+// ---------------------------------------------------------------------------
+
+thread_local! {
+    static SCROLLBAR_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn(i32)>>>> = RefCell::new(HashMap::new());
+    static DATETIME_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+    static DBB_ACCEPT_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+    static DBB_REJECT_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+    static TRAY_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+    static SHORTCUT_SLOTS: RefCell<HashMap<usize, Vec<Rc<dyn Fn()>>>> = RefCell::new(HashMap::new());
+}
+extern "C" fn scrollbar_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn(i32)>> = SCROLLBAR_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    let v = ffi::scrollbar_value(w);
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f(v))); }
+}
+extern "C" fn datetime_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = DATETIME_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+extern "C" fn dbb_accept_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = DBB_ACCEPT_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+extern "C" fn dbb_reject_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = DBB_REJECT_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+extern "C" fn tray_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = TRAY_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+extern "C" fn shortcut_trampoline(w: *mut c_void) {
+    let key = w as usize;
+    let slots: Vec<Rc<dyn Fn()>> = SHORTCUT_SLOTS.with(|m| m.borrow().get(&key).cloned().unwrap_or_default());
+    for f in slots { let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| f())); }
+}
+
+pub struct QScrollBar { pub(crate) widget: QWidget }
+impl QScrollBar {
+    pub fn new(horizontal: bool) -> Self { Self { widget: QWidget::from_raw(ffi::scrollbar_new(horizontal)) } }
+    pub fn set_range(&mut self, lo: i32, hi: i32) -> &mut Self { ffi::scrollbar_set_range(self.widget.raw, lo, hi); self }
+    pub fn set_value(&mut self, v: i32) -> &mut Self { ffi::scrollbar_set_value(self.widget.raw, v); self }
+    pub fn value(&self) -> i32 { ffi::scrollbar_value(self.widget.raw) }
+    pub fn on_value_changed<F: Fn(i32) + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&SCROLLBAR_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_scrollbar_changed(self.widget.raw, Some(scrollbar_trampoline)); }
+    }
+}
+impl Deref for QScrollBar { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QScrollBar { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QDateTimeEdit { pub(crate) widget: QWidget }
+impl QDateTimeEdit {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::datetimeedit_new()) } }
+    pub fn set_display_format(&mut self, fmt: &str) -> &mut Self { ffi::datetimeedit_set_display_format(self.widget.raw, fmt); self }
+    pub fn datetime_iso(&self) -> String { ffi::datetimeedit_datetime_iso(self.widget.raw) }
+    pub fn set_datetime_iso(&mut self, iso: &str) -> &mut Self { ffi::datetimeedit_set_datetime_iso(self.widget.raw, iso); self }
+    pub fn set_calendar_popup(&mut self, on: bool) -> &mut Self { ffi::datetimeedit_set_calendar_popup(self.widget.raw, on); self }
+    pub fn on_date_time_changed<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&DATETIME_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_datetimeedit_changed(self.widget.raw, Some(datetime_trampoline)); }
+    }
+}
+impl Deref for QDateTimeEdit { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QDateTimeEdit { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+#[repr(i32)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum DialogButtonRole {
+    AcceptRole = 0,
+    RejectRole = 1,
+    DestructiveRole = 2,
+    ActionRole = 3,
+    HelpRole = 4,
+    YesRole = 5,
+    NoRole = 6,
+    ResetRole = 7,
+    ApplyRole = 8,
+}
+
+pub struct QDialogButtonBox { pub(crate) widget: QWidget }
+impl QDialogButtonBox {
+    pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::dialogbuttonbox_new()) } }
+    pub fn add_button(&mut self, text: &str, role: DialogButtonRole) -> QPushButton {
+        let raw = ffi::dialogbuttonbox_add_button(self.widget.raw, text, role as i32);
+        QPushButton { widget: QWidget::from_raw(raw) }
+    }
+    pub fn on_accepted<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&DBB_ACCEPT_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_dialogbuttonbox_accepted(self.widget.raw, Some(dbb_accept_trampoline)); }
+    }
+    pub fn on_rejected<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.widget.raw as usize;
+        let first = push_slot(&DBB_REJECT_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_dialogbuttonbox_rejected(self.widget.raw, Some(dbb_reject_trampoline)); }
+    }
+}
+impl Deref for QDialogButtonBox { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
+impl DerefMut for QDialogButtonBox { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
+
+pub struct QSystemTrayIcon { raw: ffi::Widget }
+impl QSystemTrayIcon {
+    pub fn new(icon_path: &str) -> Self { Self { raw: ffi::systemtray_new(icon_path) } }
+    pub fn set_icon(&mut self, icon_path: &str) -> &mut Self { ffi::systemtray_set_icon(self.raw, icon_path); self }
+    pub fn set_tooltip(&mut self, t: &str) -> &mut Self { ffi::systemtray_set_tooltip(self.raw, t); self }
+    pub fn show(&mut self) { ffi::systemtray_show(self.raw); }
+    pub fn hide(&mut self) { ffi::systemtray_hide(self.raw); }
+    pub fn is_visible(&self) -> bool { ffi::systemtray_is_visible(self.raw) }
+    pub fn show_message(&mut self, title: &str, msg: &str, ms: i32) -> &mut Self { ffi::systemtray_show_message(self.raw, title, msg, ms); self }
+    pub fn set_context_menu(&mut self, menu: &QMenu) -> &mut Self { ffi::systemtray_set_context_menu(self.raw, menu.widget.raw); self }
+    pub fn is_available() -> bool { ffi::systemtray_is_available() }
+    pub fn on_activated<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize;
+        let first = push_slot(&TRAY_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_systemtray_activated(self.raw, Some(tray_trampoline)); }
+    }
+}
+
+pub struct QSettings { pub(crate) raw: ffi::Widget }
+impl QSettings {
+    pub fn new(org: &str, app: &str) -> Self { Self { raw: ffi::settings_new(org, app) } }
+    pub fn set_string(&mut self, key: &str, val: &str) -> &mut Self { ffi::settings_set_string(self.raw, key, val); self }
+    pub fn string(&self, key: &str) -> Option<String> { ffi::settings_get_string(self.raw, key) }
+    pub fn set_int(&mut self, key: &str, val: i32) -> &mut Self { ffi::settings_set_int(self.raw, key, val); self }
+    pub fn int(&self, key: &str, default: i32) -> i32 { ffi::settings_get_int(self.raw, key, default) }
+    pub fn set_bool(&mut self, key: &str, val: bool) -> &mut Self { ffi::settings_set_bool(self.raw, key, val); self }
+    pub fn bool(&self, key: &str, default: bool) -> bool { ffi::settings_get_bool(self.raw, key, default) }
+    pub fn contains(&self, key: &str) -> bool { ffi::settings_contains(self.raw, key) }
+    pub fn remove(&mut self, key: &str) -> &mut Self { ffi::settings_remove(self.raw, key); self }
+    pub fn sync(&mut self) { ffi::settings_sync(self.raw); }
+}
+
+pub struct QShortcut { pub(crate) raw: ffi::Widget }
+impl QShortcut {
+    pub fn new(key: &str, parent: &QWidget) -> Self { Self { raw: ffi::shortcut_new(parent.raw, key) } }
+    pub fn set_enabled(&mut self, on: bool) -> &mut Self { ffi::shortcut_set_enabled(self.raw, on); self }
+    pub fn on_activated<F: Fn() + 'static>(&self, slot: F) {
+        let key = self.raw as usize;
+        let first = push_slot(&SHORTCUT_SLOTS, key, Rc::new(slot));
+        if first { ffi::connect_shortcut_activated(self.raw, Some(shortcut_trampoline)); }
+    }
+}
+
+pub struct QFontDialog;
+impl QFontDialog {
+    pub fn get_font(parent: Option<&QWidget>, title: &str, initial: &QFont) -> Option<QFont> {
+        let r = ffi::font_dialog_get_font(parent.map(|w| w.raw).unwrap_or(std::ptr::null_mut()), title,
+            &initial.family, initial.point_size.round() as i32, initial.bold, initial.italic);
+        r.map(|(family, point_size, bold, italic)| QFont { family, point_size: point_size as f32, bold, italic })
+    }
+}
+
+impl QApplication {
+    pub fn clipboard_text() -> String { ffi::clipboard_get_text() }
+    pub fn clipboard_clear() { ffi::clipboard_clear(); }
+    pub fn clipboard_has_text() -> bool { ffi::clipboard_has_text() }
+}

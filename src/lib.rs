@@ -533,3 +533,106 @@ extern "C" {
     fn rq_treewidget_top_count(w: Widget) -> i32;
     fn rq_treewidget_top_item(w: Widget, i: i32) -> Widget;
 }
+// ---------------------------------------------------------------------------
+// P1-4: scroll bar, datetime, dialog button box, tray, settings, shortcut, font dialog
+// ---------------------------------------------------------------------------
+
+pub fn scrollbar_new(horizontal: bool) -> Widget { unsafe { rq_scrollbar_new(horizontal as i32) } }
+pub fn scrollbar_set_range(w: Widget, lo: i32, hi: i32) { unsafe { rq_scrollbar_set_range(w, lo, hi) } }
+pub fn scrollbar_set_value(w: Widget, v: i32) { unsafe { rq_scrollbar_set_value(w, v) } }
+pub fn scrollbar_value(w: Widget) -> i32 { unsafe { rq_scrollbar_value(w) } }
+pub fn connect_scrollbar_changed(w: Widget, cb: Cb) { unsafe { rq_connect_scrollbar_changed(w, cb) } }
+
+pub fn datetimeedit_new() -> Widget { unsafe { rq_datetimeedit_new() } }
+pub fn datetimeedit_set_display_format(w: Widget, fmt: &str) { unsafe { rq_datetimeedit_set_display_format(w, cs(fmt).as_ptr()) } }
+pub fn datetimeedit_datetime_iso(w: Widget) -> String { unsafe { take_string(rq_datetimeedit_datetime_iso(w)) } }
+pub fn datetimeedit_set_datetime_iso(w: Widget, iso: &str) { unsafe { rq_datetimeedit_set_datetime_iso(w, cs(iso).as_ptr()) } }
+pub fn datetimeedit_set_calendar_popup(w: Widget, on: bool) { unsafe { rq_datetimeedit_set_calendar_popup(w, on as i32) } }
+pub fn connect_datetimeedit_changed(w: Widget, cb: Cb) { unsafe { rq_connect_datetimeedit_changed(w, cb) } }
+
+pub fn dialogbuttonbox_new() -> Widget { unsafe { rq_dialogbuttonbox_new() } }
+pub fn dialogbuttonbox_add_button(w: Widget, text: &str, role: i32) -> Widget { unsafe { rq_dialogbuttonbox_add_button(w, cs(text).as_ptr(), role) } }
+pub fn connect_dialogbuttonbox_accepted(w: Widget, cb: Cb) { unsafe { rq_connect_dialogbuttonbox_accepted(w, cb) } }
+pub fn connect_dialogbuttonbox_rejected(w: Widget, cb: Cb) { unsafe { rq_connect_dialogbuttonbox_rejected(w, cb) } }
+
+pub fn systemtray_new(icon_path: &str) -> Widget { unsafe { rq_systemtray_new(cs(icon_path).as_ptr()) } }
+pub fn systemtray_set_icon(w: Widget, icon_path: &str) { unsafe { rq_systemtray_set_icon(w, cs(icon_path).as_ptr()) } }
+pub fn systemtray_set_tooltip(w: Widget, t: &str) { unsafe { rq_systemtray_set_tooltip(w, cs(t).as_ptr()) } }
+pub fn systemtray_show(w: Widget) { unsafe { rq_systemtray_show(w) } }
+pub fn systemtray_hide(w: Widget) { unsafe { rq_systemtray_hide(w) } }
+pub fn systemtray_is_visible(w: Widget) -> bool { unsafe { rq_systemtray_is_visible(w) != 0 } }
+pub fn systemtray_show_message(w: Widget, title: &str, msg: &str, ms: i32) { unsafe { rq_systemtray_show_message(w, cs(title).as_ptr(), cs(msg).as_ptr(), ms) } }
+pub fn systemtray_set_context_menu(w: Widget, menu: Widget) { unsafe { rq_systemtray_set_context_menu(w, menu) } }
+pub fn systemtray_is_available() -> bool { unsafe { rq_systemtray_is_available() != 0 } }
+pub fn connect_systemtray_activated(w: Widget, cb: Cb) { unsafe { rq_connect_systemtray_activated(w, cb) } }
+
+pub fn settings_new(org: &str, app: &str) -> Widget { unsafe { rq_settings_new(cs(org).as_ptr(), cs(app).as_ptr()) } }
+pub fn settings_set_string(w: Widget, key: &str, val: &str) { unsafe { rq_settings_set_string(w, cs(key).as_ptr(), cs(val).as_ptr()) } }
+pub fn settings_get_string(w: Widget, key: &str) -> Option<String> { unsafe { let p = rq_settings_get_string(w, cs(key).as_ptr()); if p.is_null() { None } else { Some(take_string(p)) } } }
+pub fn settings_set_int(w: Widget, key: &str, val: i32) { unsafe { rq_settings_set_int(w, cs(key).as_ptr(), val) } }
+pub fn settings_get_int(w: Widget, key: &str, def: i32) -> i32 { unsafe { rq_settings_get_int(w, cs(key).as_ptr(), def) } }
+pub fn settings_set_bool(w: Widget, key: &str, val: bool) { unsafe { rq_settings_set_bool(w, cs(key).as_ptr(), val as i32) } }
+pub fn settings_get_bool(w: Widget, key: &str, def: bool) -> bool { unsafe { rq_settings_get_bool(w, cs(key).as_ptr(), def as i32) != 0 } }
+pub fn settings_contains(w: Widget, key: &str) -> bool { unsafe { rq_settings_contains(w, cs(key).as_ptr()) != 0 } }
+pub fn settings_remove(w: Widget, key: &str) { unsafe { rq_settings_remove(w, cs(key).as_ptr()) } }
+pub fn settings_sync(w: Widget) { unsafe { rq_settings_sync(w) } }
+
+pub fn shortcut_new(parent: Widget, key: &str) -> Widget { unsafe { rq_shortcut_new(parent, cs(key).as_ptr()) } }
+pub fn shortcut_set_enabled(s: Widget, on: bool) { unsafe { rq_shortcut_set_enabled(s, on as i32) } }
+pub fn connect_shortcut_activated(s: Widget, cb: Cb) { unsafe { rq_connect_shortcut_activated(s, cb) } }
+
+pub fn font_dialog_get_font(parent: Widget, title: &str, family: &str, pt: i32, bold: bool, italic: bool) -> Option<(String, i32, bool, bool)> {
+    let mut fam: *mut c_char = std::ptr::null_mut();
+    let mut opt = 0i32; let mut obl = 0i32; let mut oit = 0i32;
+    let ok = unsafe { rq_font_dialog_get_font(parent, cs(title).as_ptr(), cs(family).as_ptr(), pt, bold as i32, italic as i32, &mut fam, &mut opt, &mut obl, &mut oit) };
+    if ok == 0 { None } else { Some((unsafe { if fam.is_null() { String::new() } else { take_string(fam) } }, opt, obl != 0, oit != 0)) }
+}
+
+pub fn clipboard_get_text() -> String { unsafe { take_string(rq_clipboard_get_text()) } }
+pub fn clipboard_clear() { unsafe { rq_clipboard_clear() } }
+pub fn clipboard_has_text() -> bool { unsafe { rq_clipboard_has_text() != 0 } }
+
+extern "C" {
+    fn rq_scrollbar_new(horizontal: i32) -> Widget;
+    fn rq_scrollbar_set_range(w: Widget, lo: i32, hi: i32);
+    fn rq_scrollbar_set_value(w: Widget, v: i32);
+    fn rq_scrollbar_value(w: Widget) -> i32;
+    fn rq_connect_scrollbar_changed(w: Widget, cb: Cb);
+    fn rq_datetimeedit_new() -> Widget;
+    fn rq_datetimeedit_set_display_format(w: Widget, fmt: *const c_char);
+    fn rq_datetimeedit_datetime_iso(w: Widget) -> *mut c_char;
+    fn rq_datetimeedit_set_datetime_iso(w: Widget, iso: *const c_char);
+    fn rq_datetimeedit_set_calendar_popup(w: Widget, on: i32);
+    fn rq_connect_datetimeedit_changed(w: Widget, cb: Cb);
+    fn rq_dialogbuttonbox_new() -> Widget;
+    fn rq_dialogbuttonbox_add_button(w: Widget, text: *const c_char, role: i32) -> Widget;
+    fn rq_connect_dialogbuttonbox_accepted(w: Widget, cb: Cb);
+    fn rq_connect_dialogbuttonbox_rejected(w: Widget, cb: Cb);
+    fn rq_systemtray_new(icon_path: *const c_char) -> Widget;
+    fn rq_systemtray_set_icon(w: Widget, icon_path: *const c_char);
+    fn rq_systemtray_set_tooltip(w: Widget, t: *const c_char);
+    fn rq_systemtray_show(w: Widget);
+    fn rq_systemtray_hide(w: Widget);
+    fn rq_systemtray_is_visible(w: Widget) -> i32;
+    fn rq_systemtray_show_message(w: Widget, title: *const c_char, msg: *const c_char, ms: i32);
+    fn rq_systemtray_set_context_menu(w: Widget, menu: Widget);
+    fn rq_systemtray_is_available() -> i32;
+    fn rq_connect_systemtray_activated(w: Widget, cb: Cb);
+    fn rq_settings_new(org: *const c_char, app: *const c_char) -> Widget;
+    fn rq_settings_set_string(w: Widget, key: *const c_char, val: *const c_char);
+    fn rq_settings_get_string(w: Widget, key: *const c_char) -> *mut c_char;
+    fn rq_settings_set_int(w: Widget, key: *const c_char, val: i32);
+    fn rq_settings_get_int(w: Widget, key: *const c_char, def: i32) -> i32;
+    fn rq_settings_set_bool(w: Widget, key: *const c_char, val: i32);
+    fn rq_settings_get_bool(w: Widget, key: *const c_char, def: i32) -> i32;
+    fn rq_settings_contains(w: Widget, key: *const c_char) -> i32;
+    fn rq_settings_remove(w: Widget, key: *const c_char);
+    fn rq_settings_sync(w: Widget);
+    fn rq_shortcut_new(parent: Widget, key: *const c_char) -> Widget;
+    fn rq_shortcut_set_enabled(s: Widget, on: i32);
+    fn rq_connect_shortcut_activated(s: Widget, cb: Cb);
+    fn rq_font_dialog_get_font(parent: Widget, title: *const c_char, init_family: *const c_char, init_pt: i32, init_bold: i32, init_italic: i32, out_family: *mut *mut c_char, out_pt: *mut i32, out_bold: *mut i32, out_italic: *mut i32) -> i32;
+    fn rq_clipboard_get_text() -> *mut c_char;
+    fn rq_clipboard_clear();
+    fn rq_clipboard_has_text() -> i32;
+}

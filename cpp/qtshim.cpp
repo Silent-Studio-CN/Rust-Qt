@@ -42,6 +42,15 @@
 #include <QTableWidget>
 #include <QTreeWidget>
 #include <QStringList>
+#include <QDateTimeEdit>
+#include <QDateTime>
+#include <QDialogButtonBox>
+#include <QSystemTrayIcon>
+#include <QIcon>
+#include <QSettings>
+#include <QShortcut>
+#include <QFontDialog>
+#include <QClipboard>
 #include <QDoubleSpinBox>
 #include <QTimer>
 #include <QPropertyAnimation>
@@ -549,4 +558,97 @@ void rq_treewidget_expand_all(void* w) { static_cast<QTreeWidget*>(w)->expandAll
 void rq_treewidget_clear(void* w) { static_cast<QTreeWidget*>(w)->clear(); }
 int rq_treewidget_top_count(void* w) { return static_cast<QTreeWidget*>(w)->topLevelItemCount(); }
 void* rq_treewidget_top_item(void* w, int i) { return static_cast<QTreeWidget*>(w)->topLevelItem(i); }
+
+// ---------------------------------------------------------------------------
+// P1-4: scroll bar, datetime, dialog buttons, tray, settings, shortcut, font dialog
+// ---------------------------------------------------------------------------
+
+void* rq_scrollbar_new(int horizontal) { return new QScrollBar(horizontal ? Qt::Horizontal : Qt::Vertical); }
+void rq_scrollbar_set_range(void* w, int lo, int hi) { static_cast<QScrollBar*>(w)->setRange(lo, hi); }
+void rq_scrollbar_set_value(void* w, int v) { static_cast<QScrollBar*>(w)->setValue(v); }
+int rq_scrollbar_value(void* w) { return static_cast<QScrollBar*>(w)->value(); }
+void rq_connect_scrollbar_changed(void* w, Cb cb) {
+    QScrollBar* s = static_cast<QScrollBar*>(w);
+    QObject::connect(s, &QScrollBar::valueChanged, s, [w, cb](int) { if (cb) cb(w); });
+}
+
+void* rq_datetimeedit_new() { return new QDateTimeEdit(QDateTime::currentDateTime()); }
+void rq_datetimeedit_set_display_format(void* w, const char* fmt) { static_cast<QDateTimeEdit*>(w)->setDisplayFormat(from_utf8(fmt)); }
+char* rq_datetimeedit_datetime_iso(void* w) { return to_utf8(static_cast<QDateTimeEdit*>(w)->dateTime().toString(Qt::ISODate)); }
+void rq_datetimeedit_set_datetime_iso(void* w, const char* iso) {
+    QDateTime d = QDateTime::fromString(from_utf8(iso), Qt::ISODate);
+    if (d.isValid()) static_cast<QDateTimeEdit*>(w)->setDateTime(d);
+}
+void rq_datetimeedit_set_calendar_popup(void* w, int on) { static_cast<QDateTimeEdit*>(w)->setCalendarPopup(on != 0); }
+void rq_connect_datetimeedit_changed(void* w, Cb cb) {
+    QDateTimeEdit* d = static_cast<QDateTimeEdit*>(w);
+    QObject::connect(d, &QDateTimeEdit::dateTimeChanged, d, [w, cb](const QDateTime&) { if (cb) cb(w); });
+}
+
+void* rq_dialogbuttonbox_new() { return new QDialogButtonBox(); }
+void* rq_dialogbuttonbox_add_button(void* w, const char* text, int role) {
+    return static_cast<QDialogButtonBox*>(w)->addButton(from_utf8(text), static_cast<QDialogButtonBox::ButtonRole>(role));
+}
+void rq_connect_dialogbuttonbox_accepted(void* w, Cb cb) {
+    QDialogButtonBox* b = static_cast<QDialogButtonBox*>(w);
+    QObject::connect(b, &QDialogButtonBox::accepted, b, [w, cb]() { if (cb) cb(w); });
+}
+void rq_connect_dialogbuttonbox_rejected(void* w, Cb cb) {
+    QDialogButtonBox* b = static_cast<QDialogButtonBox*>(w);
+    QObject::connect(b, &QDialogButtonBox::rejected, b, [w, cb]() { if (cb) cb(w); });
+}
+
+void* rq_systemtray_new(const char* icon_path) { return new QSystemTrayIcon(QIcon(from_utf8(icon_path))); }
+void rq_systemtray_set_icon(void* w, const char* icon_path) { static_cast<QSystemTrayIcon*>(w)->setIcon(QIcon(from_utf8(icon_path))); }
+void rq_systemtray_set_tooltip(void* w, const char* t) { static_cast<QSystemTrayIcon*>(w)->setToolTip(from_utf8(t)); }
+void rq_systemtray_show(void* w) { static_cast<QSystemTrayIcon*>(w)->show(); }
+void rq_systemtray_hide(void* w) { static_cast<QSystemTrayIcon*>(w)->hide(); }
+int rq_systemtray_is_visible(void* w) { return static_cast<QSystemTrayIcon*>(w)->isVisible() ? 1 : 0; }
+void rq_systemtray_show_message(void* w, const char* title, const char* msg, int ms) {
+    static_cast<QSystemTrayIcon*>(w)->showMessage(from_utf8(title), from_utf8(msg), QSystemTrayIcon::Information, ms);
+}
+void rq_systemtray_set_context_menu(void* w, void* menu) { static_cast<QSystemTrayIcon*>(w)->setContextMenu(static_cast<QMenu*>(menu)); }
+int rq_systemtray_is_available() { return QSystemTrayIcon::isSystemTrayAvailable() ? 1 : 0; }
+void rq_connect_systemtray_activated(void* w, Cb cb) {
+    QSystemTrayIcon* t = static_cast<QSystemTrayIcon*>(w);
+    QObject::connect(t, &QSystemTrayIcon::activated, t, [w, cb](QSystemTrayIcon::ActivationReason) { if (cb) cb(w); });
+}
+
+void* rq_settings_new(const char* org, const char* app) { return new QSettings(from_utf8(org), from_utf8(app)); }
+void rq_settings_set_string(void* w, const char* key, const char* val) { static_cast<QSettings*>(w)->setValue(from_utf8(key), from_utf8(val)); }
+char* rq_settings_get_string(void* w, const char* key) {
+    QVariant v = static_cast<QSettings*>(w)->value(from_utf8(key));
+    return v.isValid() ? to_utf8(v.toString()) : nullptr;
+}
+void rq_settings_set_int(void* w, const char* key, int val) { static_cast<QSettings*>(w)->setValue(from_utf8(key), val); }
+int rq_settings_get_int(void* w, const char* key, int def) { return static_cast<QSettings*>(w)->value(from_utf8(key), def).toInt(); }
+void rq_settings_set_bool(void* w, const char* key, int val) { static_cast<QSettings*>(w)->setValue(from_utf8(key), val != 0); }
+int rq_settings_get_bool(void* w, const char* key, int def) { return static_cast<QSettings*>(w)->value(from_utf8(key), def != 0).toBool() ? 1 : 0; }
+int rq_settings_contains(void* w, const char* key) { return static_cast<QSettings*>(w)->contains(from_utf8(key)) ? 1 : 0; }
+void rq_settings_remove(void* w, const char* key) { static_cast<QSettings*>(w)->remove(from_utf8(key)); }
+void rq_settings_sync(void* w) { static_cast<QSettings*>(w)->sync(); }
+
+void* rq_shortcut_new(void* parent, const char* key) {
+    return new QShortcut(QKeySequence(from_utf8(key)), static_cast<QObject*>(W(parent)));
+}
+void rq_shortcut_set_enabled(void* s, int on) { static_cast<QShortcut*>(s)->setEnabled(on != 0); }
+void rq_connect_shortcut_activated(void* s, Cb cb) {
+    QShortcut* sc = static_cast<QShortcut*>(s);
+    QObject::connect(sc, &QShortcut::activated, sc, [s, cb]() { if (cb) cb(s); });
+}
+
+int rq_font_dialog_get_font(void* parent, const char* title, const char* init_family, int init_pt, int init_bold, int init_italic, char** out_family, int* out_pt, int* out_bold, int* out_italic) {
+    QFont init(from_utf8(init_family));
+    init.setPointSize(init_pt); init.setBold(init_bold != 0); init.setItalic(init_italic != 0);
+    bool ok = false;
+    QFont f = QFontDialog::getFont(&ok, init, parent ? static_cast<QWidget*>(parent) : nullptr, from_utf8(title));
+    if (!ok) return 0;
+    *out_family = to_utf8(f.family()); *out_pt = f.pointSize();
+    *out_bold = f.bold() ? 1 : 0; *out_italic = f.italic() ? 1 : 0;
+    return 1;
+}
+
+char* rq_clipboard_get_text() { return to_utf8(QApplication::clipboard()->text()); }
+void rq_clipboard_clear() { QApplication::clipboard()->clear(); }
+int rq_clipboard_has_text() { return QApplication::clipboard()->text().isEmpty() ? 0 : 1; }
 }
