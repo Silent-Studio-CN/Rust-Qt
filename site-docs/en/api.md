@@ -2,7 +2,7 @@
 
 > [简体中文](/Rust-Qt/api/) · [Back to index](index.md)
 
-Public methods of the current **0.0.1** facade (277 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are at the bottom. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
+Public methods of the current **0.0.2** facade (323 methods in `src/facade.rs`). This page lists the P0 core; P1 additions are below; P2 additions are at the very end. Every widget type implements `Deref<Target=QWidget>`; only widget-specific methods are listed; QWidget methods are available on all widgets.
 
 > Source: https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -145,3 +145,11 @@ There is also a lower-level **free-function layer** (`src/lib.rs`, 103 functions
 - Services: QSettings, QShortcut, clipboard_text / clipboard_clear / clipboard_has_text
 
 Full signatures and slot APIs: see `src/facade.rs` (or `cargo doc --open`).
+
+## P2 additions (0.0.2, in development)
+
+- Custom painting: QWidget::on_paint, QPainter, QPen, QBrush, QColor::argb/from_argb
+- QPainter: set_antialiasing / save / restore / set_pen / set_brush / set_no_pen / set_no_brush / draw_line / draw_rect / draw_rounded_rect / draw_ellipse / draw_text / draw_text_center / draw_image / set_opacity
+- Events: on_mouse_press / on_mouse_release / on_mouse_move / on_double_click / on_wheel / on_key_press / on_key_release / on_focus_in / on_focus_out / on_resize / on_enter / on_leave; MouseEvent · WheelEvent · KeyEvent · ResizeEvent
+- QWidget: update / set_mouse_tracking / set_parent
+- Animation: QPropertyAnimation (geometry / double / windowOpacity, set_easing, set_loop_count, on_finished); Easing enum
