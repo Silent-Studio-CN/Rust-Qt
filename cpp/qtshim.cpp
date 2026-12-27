@@ -80,6 +80,11 @@
 #include <cstring>
 #include <cmath>
 
+#ifdef __APPLE__
+#include <objc/message.h>
+#include <objc/runtime.h>
+#endif
+
 using Cb = void (*)(void*);
 
 static double g_rq_animation_speed = 1.0;
@@ -750,6 +755,8 @@ void rq_widget_install_event_hook(void* w, Cb2 cb) {
 int rq_event_kind(void* ev) { return rq_classify_event(static_cast<QEvent*>(ev)); }
 double rq_mouse_event_x(void* ev) { return static_cast<QMouseEvent*>(ev)->position().x(); }
 double rq_mouse_event_y(void* ev) { return static_cast<QMouseEvent*>(ev)->position().y(); }
+double rq_mouse_event_global_x(void* ev) { return static_cast<QMouseEvent*>(ev)->globalPosition().x(); }
+double rq_mouse_event_global_y(void* ev) { return static_cast<QMouseEvent*>(ev)->globalPosition().y(); }
 int rq_mouse_event_button(void* ev) { return (int)static_cast<QMouseEvent*>(ev)->button(); }
 int rq_mouse_event_buttons(void* ev) { return (int)static_cast<QMouseEvent*>(ev)->buttons(); }
 int rq_event_modifiers(void* ev) { return (int)static_cast<QInputEvent*>(ev)->modifiers(); }
@@ -913,5 +920,25 @@ int rq_widget_start_system_resize(void* w, int edges) {
     if (edges & 4) e |= Qt::RightEdge;
     if (edges & 8) e |= Qt::BottomEdge;
     return wh->startSystemResize(e) ? 1 : 0;
+}
+
+// Hide the native NSWindow title text and traffic-light buttons while keeping
+// the native titled window shape (rounded corners, shadow, native resize edges).
+void rq_widget_hide_macos_titlebar_chrome(void* w) {
+#ifdef __APPLE__
+    QWidget* ww = W(w);
+    id view = (id)ww->winId();
+    if (!view) return;
+    id nsw = ((id (*)(id, SEL))objc_msgSend)(view, sel_registerName("window"));
+    if (!nsw) return;
+    for (long i : {0L, 1L, 2L, 7L}) {
+        id btn = ((id (*)(id, SEL, long))objc_msgSend)(nsw, sel_registerName("standardWindowButton:"), i);
+        if (btn) ((void (*)(id, SEL, bool))objc_msgSend)(btn, sel_registerName("setHidden:"), true);
+    }
+    ((void (*)(id, SEL, long))objc_msgSend)(nsw, sel_registerName("setTitleVisibility:"), 1L);
+    ((void (*)(id, SEL, bool))objc_msgSend)(nsw, sel_registerName("setTitlebarAppearsTransparent:"), true);
+#else
+    (void)w;
+#endif
 }
 }

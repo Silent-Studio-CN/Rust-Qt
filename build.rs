@@ -70,6 +70,7 @@ fn build_macos(qt: &Path) {
     println!("cargo:rustc-link-search=framework={}", lib.display());
     println!("cargo:rustc-link-arg=-F{}", lib.display());
     for m in MODULES { println!("cargo:rustc-link-lib=framework={m}"); }
+    println!("cargo:rustc-link-lib=objc");
     println!("cargo:rustc-link-arg=-Wl,-rpath,{}", lib.display());
 }
 

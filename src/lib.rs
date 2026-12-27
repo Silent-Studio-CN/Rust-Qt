@@ -896,3 +896,18 @@ extern "C" {
     fn rq_widget_start_system_move(w: Widget) -> i32;
     fn rq_widget_start_system_resize(w: Widget, edges: i32) -> i32;
 }
+
+// ---------------------------------------------------------------------------
+// global mouse coordinates (for manual window dragging/resizing)
+// ---------------------------------------------------------------------------
+pub fn mouse_event_global_x(ev: *mut c_void) -> f64 { unsafe { rq_mouse_event_global_x(ev) } }
+pub fn mouse_event_global_y(ev: *mut c_void) -> f64 { unsafe { rq_mouse_event_global_y(ev) } }
+
+extern "C" {
+    fn rq_mouse_event_global_x(ev: *mut c_void) -> f64;
+    fn rq_mouse_event_global_y(ev: *mut c_void) -> f64;
+}
+
+// hide macOS native title text + traffic lights (no-op on other platforms)
+pub fn widget_hide_macos_titlebar_chrome(w: Widget) { unsafe { rq_widget_hide_macos_titlebar_chrome(w) } }
+extern "C" { fn rq_widget_hide_macos_titlebar_chrome(w: Widget); }

@@ -974,7 +974,7 @@ impl QApplication {
 // ---------------------------------------------------------------------------
 
 #[derive(Clone, Debug, Default, PartialEq)]
-pub struct MouseEvent { pub x: f64, pub y: f64, pub button: i32, pub buttons: i32, pub modifiers: i32 }
+pub struct MouseEvent { pub x: f64, pub y: f64, pub global_x: f64, pub global_y: f64, pub button: i32, pub buttons: i32, pub modifiers: i32 }
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WheelEvent { pub x: f64, pub y: f64, pub delta: i32, pub modifiers: i32 }
 #[derive(Clone, Debug, Default, PartialEq)]
@@ -1058,7 +1058,7 @@ extern "C" fn event_trampoline(w: *mut c_void, ev: *mut c_void) {
     let key = w as usize;
     let kind = ffi::event_kind(ev);
     if kind == 1 || kind == 2 || kind == 3 || kind == 4 {
-        let me = MouseEvent { x: ffi::mouse_event_x(ev), y: ffi::mouse_event_y(ev), button: ffi::mouse_event_button(ev), buttons: ffi::mouse_event_buttons(ev), modifiers: ffi::event_modifiers(ev) };
+        let me = MouseEvent { x: ffi::mouse_event_x(ev), y: ffi::mouse_event_y(ev), global_x: ffi::mouse_event_global_x(ev), global_y: ffi::mouse_event_global_y(ev), button: ffi::mouse_event_button(ev), buttons: ffi::mouse_event_buttons(ev), modifiers: ffi::event_modifiers(ev) };
         let slots: Vec<Rc<dyn Fn(MouseEvent)>> = EVENT_SLOTS.with(|m| {
             let m = m.borrow();
             match m.get(&key) {
@@ -1332,6 +1332,8 @@ pub const WINDOW_FLAG_STAYS_ON_TOP: i32 = 0x00040000;
 pub const WINDOW_FLAG_TRANSPARENT_FOR_INPUT: i32 = 0x00080000;
 pub const WINDOW_FLAG_DOES_NOT_ACCEPT_FOCUS: i32 = 0x00200000;
 pub const WINDOW_FLAG_NO_DROP_SHADOW: i32 = 0x40000000;
+pub const WINDOW_FLAG_EXPANDED_CLIENT_AREA: i32 = 0x00400000;
+pub const WINDOW_FLAG_NO_TITLEBAR_BACKGROUND: i32 = 0x00800000;
 
 pub const EDGE_TOP: i32 = 0x1;
 pub const EDGE_LEFT: i32 = 0x2;
@@ -1344,4 +1346,9 @@ impl QWidget {
     pub fn set_translucent_background(&mut self, on: bool) -> &mut Self { ffi::widget_set_translucent_background(self.raw, on); self }
     pub fn start_system_move(&self) -> bool { ffi::widget_start_system_move(self.raw) }
     pub fn start_system_resize(&self, edges: i32) -> bool { ffi::widget_start_system_resize(self.raw, edges) }
+}
+
+impl QWidget {
+    /// macOS only: hide the native title text and traffic-light buttons while keeping the native titled window shape (rounded corners, shadow). No-op on other platforms.
+    pub fn hide_macos_titlebar_chrome(&mut self) -> &mut Self { ffi::widget_hide_macos_titlebar_chrome(self.raw); self }
 }
