@@ -15,7 +15,7 @@
 - macOS frameless uses native rounded corners + system shadow with native title/buttons hidden; manual titlebar drag and bottom-right resize
 - Qt version auto-discovery + `qt-support.txt` verified list + `RUST_QT_ALLOW_UNTESTED=1` forced builds
 - Code-review fixes: raw FFI is `pub(crate)`, slot registries cleared on QObject destruction, QTreeWidgetItem lifetime, font/property guards, timer panic boundary, etc.
-- Fluent light starter (`starter/`) source is in the repo; basic/full zips are not packaged or uploaded yet
+- The Starter example is withdrawn from 0.0.2 and will be refined in 0.0.3 / 0.0.4
 
 0.0.2 is still in development and unreleased. Before release it goes through the [pre-release checklist](development/release-checklist.md).
 

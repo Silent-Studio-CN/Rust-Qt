@@ -21,7 +21,7 @@ Record what is real vs false positive; fix only real and worthwhile findings; me
 ## 2. Build and regression
 
 - `cargo build --examples` passes
-- Run key examples: p2_paint, p2_anim, p2_shapes, p2_image, p2_dnd, p2_frameless, starter
+- Run key examples: p2_paint, p2_anim, p2_shapes, p2_image, p2_dnd, p2_frameless
 - macOS and Windows; state untested platforms in the release notes
 - Platform-specific: macOS native rounded corners; Windows frameless square corners are acceptable
 

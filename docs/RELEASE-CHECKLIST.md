@@ -25,7 +25,7 @@
 ## 2. 构建与回归
 
 - `cargo build --examples` 全量过
-- 跑关键 examples：p2_paint、p2_anim、p2_shapes、p2_image、p2_dnd、p2_frameless、starter
+- 跑关键 examples：p2_paint、p2_anim、p2_shapes、p2_image、p2_dnd、p2_frameless
 - macOS / Windows 双平台；没实测的平台必须在 release notes 写明
 - 平台相关：macOS 原生圆角 / OpenGL? / Windows frameless 方角可接受
 

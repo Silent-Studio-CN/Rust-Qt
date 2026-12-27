@@ -15,7 +15,7 @@
 - macOS 无边框改为系统原生圆角 + 系统阴影，隐藏原生标题/按钮，标题栏拖动与右下角缩放手动实现
 - Qt 版本自动扫描 + `qt-support.txt` 已验证清单 + `RUST_QT_ALLOW_UNTESTED=1` 强制编译
 - Code review 修复：raw FFI 收为 `pub(crate)`、QObject 析构清槽表、QTreeWidgetItem 生命周期、字体/属性校验、timer panic 边界等
-- Fluent light starter（`starter/`）源码在仓库里；basic/full zip 尚未打包/上传
+- Starter 示例从 0.0.2 中撤出，计划在 0.0.3 / 0.0.4 再精调
 
 0.0.2 仍在开发中，尚未发布。发布前会按 [发布前检查清单](development/release-checklist.md) 做完整检查。
 
