@@ -1,0 +1,5 @@
+# Rust-Qt verified Qt versions (one exact version per line; # comments ignored).
+# Maintainers: only add a version after it has been tested on the platforms in the release notes.
+# Users: you can point RUST_QT_SUPPORT_FILE at your own copy; editing this list is at your own risk.
+# To force-compile with an untested installed Qt anyway, set RUST_QT_ALLOW_UNTESTED=1.
+6.11.2

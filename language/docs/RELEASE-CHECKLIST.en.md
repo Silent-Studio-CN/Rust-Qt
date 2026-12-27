@@ -29,6 +29,8 @@ Record what is real vs false positive; fix only real and worthwhile findings; me
 - macOS and Windows; state untested platforms in the release notes
 - Platform-specific: macOS native rounded corners; Windows frameless square corners are acceptable
 
+- Only add verified Qt versions to `qt-support.txt`; record the tested platforms in the commit/release notes
+
 ## 3. Documentation site
 
 - `mkdocs build --strict` passes for both languages

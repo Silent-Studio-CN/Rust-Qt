@@ -25,6 +25,8 @@
 - macOS / Windows 双平台；没实测的平台必须在 release notes 写明
 - 平台相关：macOS 原生圆角 / OpenGL? / Windows frameless 方角可接受
 
+- `qt-support.txt` 只能加入实际验证过的 Qt 版本；新增时在 commit/release notes 记录验证的平台
+
 ## 3. 文档站
 
 - `mkdocs build --strict` 中英都过
