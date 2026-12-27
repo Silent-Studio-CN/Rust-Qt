@@ -1,6 +1,6 @@
 # 下一次更新
 
-> [English](/Rust-Qt/en/future/next/) · [返回首页](../index.md) · [当前版本](current.md)
+> [English](/Rust-Qt/en/future/next/) · [返回首页](../index.md) · [当前版本](../current.md)
 
 > 计划不是承诺；实际发布内容以 release notes 和 `git tag` 为准。
 

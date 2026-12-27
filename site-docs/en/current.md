@@ -1,6 +1,6 @@
 # Current version
 
-> [简体中文](/Rust-Qt/future/current/) · [Back to index](../index.md) · [Next update](next.md)
+> [简体中文](/Rust-Qt/current/) · [Back to index](index.md) · [Next update](future/next.md)
 
 ## Released: 0.0.1 (2026-12-26)
 
@@ -17,9 +17,9 @@
 - Code-review fixes: raw FFI is `pub(crate)`, slot registries cleared on QObject destruction, QTreeWidgetItem lifetime, font/property guards, timer panic boundary, etc.
 - Fluent light starter (`starter/`) source is in the repo; basic/full zips are not packaged or uploaded yet
 
-0.0.2 is still in development and unreleased. Before release it goes through the [pre-release checklist](../development/release-checklist.md).
+0.0.2 is still in development and unreleased. Before release it goes through the [pre-release checklist](development/release-checklist.md).
 
 ## Related
 
-- [Next update](next.md)
+- [Next update](future/next.md)
 - [Plan](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/PLAN.en.md) · [Binding plan](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/BINDING-PLAN.en.md)

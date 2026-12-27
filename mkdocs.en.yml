@@ -68,6 +68,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Current version: current.md
   - Start:
       - Getting started: getting-started.md
       - Core concepts: concepts.md
@@ -91,5 +92,4 @@ nav:
       - Generator: development/generator.md
       - Slots: development/slots.md
   - Future:
-      - Current version: future/current.md
       - Next update: future/next.md

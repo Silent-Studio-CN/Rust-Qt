@@ -1,6 +1,6 @@
 # Next update
 
-> [简体中文](/Rust-Qt/future/next/) · [Back to index](../index.md) · [Current version](current.md)
+> [简体中文](/Rust-Qt/future/next/) · [Back to index](../index.md) · [Current version](../current.md)
 
 > Plans are not promises; the actual release is defined by release notes and `git tag`.
 

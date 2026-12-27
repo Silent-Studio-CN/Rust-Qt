@@ -1,6 +1,6 @@
 # 当前版本
 
-> [English](/Rust-Qt/en/future/current/) · [返回首页](../index.md) · [下一次更新](next.md)
+> [English](/Rust-Qt/en/current/) · [返回首页](index.md) · [下一次更新](future/next.md)
 
 ## 已发布：0.0.1（2026-12-26）
 
@@ -17,9 +17,9 @@
 - Code review 修复：raw FFI 收为 `pub(crate)`、QObject 析构清槽表、QTreeWidgetItem 生命周期、字体/属性校验、timer panic 边界等
 - Fluent light starter（`starter/`）源码在仓库里；basic/full zip 尚未打包/上传
 
-0.0.2 仍在开发中，尚未发布。发布前会按 [发布前检查清单](../development/release-checklist.md) 做完整检查。
+0.0.2 仍在开发中，尚未发布。发布前会按 [发布前检查清单](development/release-checklist.md) 做完整检查。
 
 ## 相关
 
-- [下一次更新](next.md)
+- [下一次更新](future/next.md)
 - [规划](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/PLAN.md) · [绑定计划](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/BINDING-PLAN.md)
