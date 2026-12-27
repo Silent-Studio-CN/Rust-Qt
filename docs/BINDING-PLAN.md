@@ -6,7 +6,7 @@
 
 # Rust-Qt 绑定规划 — 分级、批次与工业模块
 
-状态：2026-12-27 · 0.0.2 开发完成（未发布）；P2 自绘/事件/动画已完成· 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
+状态：2026-12-27 · 0.0.2 已发布；P2 自绘/事件/动画已完成· 受 JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md` 启发
 
 ## 阶段总览（当前：P2）
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | **P0** | 地基：C++ shim、FFI、双平台 build、Q facade + 槽、theme/QSS | ✅ 已完成（2026-12-26 用户验收） |
 | **P1** | 常用控件、对话框、窗口壳 | ✅ 已完成（0.0.1） |
-| **P2** | 绘制 / 事件 / 动画 | ✅ 开发完成（0.0.2 未发布） |
+| **P2** | 绘制 / 事件 / 动画 | ✅ 已发布（0.0.2） |
 | **P3** | 异步 / 线程 / 系统集成 | ⬜ |
 | **P4** | 工业 / 附加模块（QtNetwork、QtSql、QtSerialPort…） | ⬜ |
 
@@ -57,7 +57,7 @@
 - **值类型**：QColor、QFont、QPoint、QSize、QRect、QKeySequence
 - **小服务**：QSettings、QShortcut、clipboard（补全）
 
-### P2 — 绘制、事件、动画 — ✅ 开发完成（0.0.2 未发布）
+### P2 — 绘制、事件、动画 — ✅ 已发布（0.0.2）
 
 - QPainter、QPen、QBrush、QPainterPath、QLinearGradient、QPixmap、QImage、QIcon
 - Widget 子类钩子：paintEvent、mouse/key/focus/resize/wheel 事件、event filter

@@ -2,7 +2,7 @@
 
 > [简体中文](/Rust-Qt/build-and-test/qt-version/) · [Back to index](../index.md) · [Testing and verification](testing.md)
 
-> **Version note**: this page documents GitHub `main` (0.0.2 development, **not released yet**). The **0.0.1** crate on crates.io does **not** have the Qt auto-discovery / verified list / force-build logic below; it only reads `RUST_QT_DIR` (and legacy `WEBTOOL_QT_DIR`), and its missing-Qt error may print a misleading macOS path.
+> **Version note**: this page documents rust-qt **0.0.2 (released)**. The 0.0.1 crate on crates.io did not have the Qt auto-discovery / verified-list / force-build logic below.
 
 ## Requirements
 

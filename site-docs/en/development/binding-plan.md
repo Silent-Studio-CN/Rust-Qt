@@ -2,7 +2,7 @@
 
 > Source: [language/docs/BINDING-PLAN.en.md](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/BINDING-PLAN.en.md)
 
-Status: 2026-12-27 · 0.0.2 development complete (unreleased); P2 paint/events/animation done · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
+Status: 2026-12-27 · 0.0.2 released; P2 paint/events/animation done · Inspired by JQt `docs/api-tiering.md` + `docs/roadmap-v0.5.0.md`
 
 ## Phase overview (current: P2)
 
@@ -10,7 +10,7 @@ Status: 2026-12-27 · 0.0.2 development complete (unreleased); P2 paint/events/a
 |---|---|---|
 | **P0** | Foundation: C++ shim, FFI, dual-platform build, Q facade + slots, theme/QSS | ✅ DONE (user-verified 2026-12-26) |
 | **P1** | Common widgets, dialogs, window shell | ✅ DONE (0.0.1) |
-| **P2** | Painting / events / animation | ✅ development complete (0.0.2 unreleased) |
+| **P2** | Painting / events / animation | ✅ released (0.0.2) |
 | **P3** | Async / threads / system integration | ⬜ |
 | **P4** | Industrial / add-on modules (QtNetwork, QtSql, QtSerialPort…) | ⬜ |
 
@@ -53,7 +53,7 @@ Naming rules (same as JQt's habit): Q-prefixed classes, Qt method names (`setObj
 - **Value types**: QColor, QFont, QPoint, QSize, QRect, QKeySequence
 - **Small services**: QSettings, QShortcut, clipboard (complete)
 
-### P2 — Painting, events, animation — ✅ development complete (0.0.2 unreleased)
+### P2 — Painting, events, animation — ✅ released (0.0.2)
 
 - QPainter, QPen, QBrush, QPainterPath, QLinearGradient, QPixmap, QImage, QIcon
 - Widget subclass hooks: paintEvent, mouse/key/focus/resize/wheel events, event filter

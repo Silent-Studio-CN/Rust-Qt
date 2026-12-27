@@ -4,26 +4,17 @@
 
 > Plans are not promises; the actual release is defined by release notes and `git tag`.
 
-## Next release: 0.0.2
+## 0.0.3 / 0.0.4 (not scheduled yet)
 
-0.0.2 is **in development and unreleased**, and is the next release. Expected contents:
+0.0.2 was released on 2026-12-27. The next update has no date yet; currently planned directions:
 
-- **P2 painting / events / animation**: QPainter, QPen/QBrush, QPainterPath, QLinearGradient, QImage/QPixmap/QIcon, QPropertyAnimation/Easing, focus/opacity, drag & drop, event hooks
-- **Frameless windows**: macOS `ExpandedClientAreaHint | NoTitleBarBackgroundHint` + native rounded corners/shadow + custom titlebar; manual move and bottom-right resize; `MouseEvent.global_x/global_y`
-- **Qt build experience**: multi-version scanning, `qt-support.txt` verified list, `RUST_QT_ALLOW_UNTESTED=1` forced build + warning, `RUST_QT_SUPPORT_FILE`, correct Windows path guidance
-- **Code-review fixes**: raw FFI private, slot cleanup on QObject destruction, QTreeWidgetItem lifetime, timer panic boundary, font/color validation, pre-release checklist
-- **Docs**: Build & test section, current/future pages, official Qt Bridge for Rust status, independent-community disclaimer
+- **Starter example / template**: withdrawn from 0.0.2; planned for refinement in 0.0.3–0.0.4; basic / full packages later
+- **Linux verification**: target before 0.1.0
+- **Automated tests / CI**: currently only examples and manual checks; the [pre-release checklist](../development/release-checklist.md) stays mandatory
+- **Cleanup and robustness**: per-slot `disconnect`, more handle lifetime / ownership modeling, Qt `QThreadStorage` shutdown warnings
+- **rq-gen / packaging**: long-term tooling and the 0.1.0 milestone
 
-Before release:
+## Related
 
-- Complete the [pre-release checklist](../development/release-checklist.md)
-
-## After 0.0.2 (planned)
-
-- **Linux verification** (target: before 0.1.0)
-- **Automated tests**: currently only examples and manual checks, no `#[test]`
-- Robustness: per-slot `disconnect`, more handle lifetime/ownership modeling
-- Starter examples / basic / full zips (planned for refinement in 0.0.3–0.0.4)
-- rq-gen, CI, 0.1.0 milestone (near-zero-translation-loss Qt usage)
-
-See the [binding plan](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/BINDING-PLAN.en.md) for the long-term plan.
+- [Current version](../current.md) · [0.0.2 release notes](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/releases/v0.0.2.en.md)
+- [Plan](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/PLAN.en.md) · [Binding plan](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/language/docs/BINDING-PLAN.en.md)

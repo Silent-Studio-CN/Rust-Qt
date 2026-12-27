@@ -4,13 +4,13 @@
 
 </div>
 
-# Rust-Qt Plan — 2026-12-26 (status update)
+# Rust-Qt Plan — 2026-12-27 (status update)
 
-## Snapshot (0.0.2 in development · 2026-12-27)
+## Snapshot (0.0.2 released · 2026-12-27)
 
 - Repo: https://github.com/Silent-Studio-CN/Rust-Qt
-- Code: src/lib.rs 700+ lines · src/facade.rs 1186 · cpp/qtshim.cpp 795
-- Public surface: 361 free FFI wrapper fns + 376 facade methods (69 pub structs)
+- Code: src/lib.rs 917 lines · src/facade.rs 1402 · cpp/qtshim.cpp 958
+- Public surface: 376 facade methods (69 pub structs); 362 internal raw FFI wrappers (pub(crate), not public)
 - Facade types: 55 Q-prefixed types (windows, layouts, widgets, dialogs, menus, value types, QSettings, QShortcut…)
 - Signals/slots: on_clicked, on_text_edited, on_text_changed, on_toggled, on_value_changed, on_current_index_changed, on_current_changed, on_triggered, on_current_row_changed, on_cell_clicked, on_date_time_changed, on_accepted, on_rejected, on_activated
 - QSS: community/fluent/theme.qss + Fluent theme; theme_demo is the visual reference
@@ -45,7 +45,7 @@
 - value types: QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings, QShortcut
 
-### P2 — Painting / events / animation — ✅ development complete (0.0.2 unreleased)
+### P2 — Painting / events / animation — ✅ released (0.0.2)
 - QPainter, QPen, QBrush, QPainterPath, QPixmap, QImage, QIcon
 - paintEvent / mouse / key / focus / resize / wheel / event filter hooks
 - QPropertyAnimation, QEasingCurve
@@ -70,6 +70,6 @@
 
 ## Next three actions
 
-1. Publish 0.0.2 (P2 / code review / build detection done; run the pre-release checklist)
+1. 0.0.2 released (2026-12-27); next: 0.0.3 / 0.0.4 (Starter example refinement)
 2. Linux verification (before 0.1.0)
 3. rq-gen and packaging (0.1.0)

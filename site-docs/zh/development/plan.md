@@ -1,12 +1,12 @@
-# Rust-Qt 规划 — 2026-12-26（状态更新）
+# Rust-Qt 规划 — 2026-12-27（状态更新）
 
-> 源文件： [docs/PLAN.md](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/PLAN.md)
+> 源文件：[docs/PLAN.md](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/PLAN.md)
 
-## 快照（0.0.2 开发中 · 2026-12-27）
+## 快照（0.0.2 已发布 · 2026-12-27）
 
 - 仓库：https://github.com/Silent-Studio-CN/Rust-Qt
-- 代码：src/lib.rs 917 行 · src/facade.rs 1399 · cpp/qtshim.cpp 957
-- 公共面：323 个自由 FFI wrapper 函数 + 342 个 facade 方法（65 个 pub struct）
+- 代码：src/lib.rs 917 行 · src/facade.rs 1402 · cpp/qtshim.cpp 958
+- 公共面：376 个 facade 方法（69 个 pub struct）；内部 raw FFI wrapper 362 个（pub(crate)，不对外）
 - Facade 类型：55 个 Q 前缀类型（窗口、布局、控件、对话框、菜单、值类型、QSettings、QShortcut…）
 - 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
 - QSS：community/fluent/theme.qss + Fluent 主题；theme_demo 是视觉基准
@@ -41,7 +41,7 @@
 - 值类型：QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings、QShortcut
 
-### P2 — 绘制 / 事件 / 动画 — ✅ 开发完成（0.0.2 未发布）
+### P2 — 绘制 / 事件 / 动画 — ✅ 已发布（0.0.2）
 - [x] QPainter、QPen、QBrush、QPainterPath、QPixmap、QImage、QIcon
 - [x] paintEvent / mouse / key / focus / resize / wheel / event filter 钩子
 - [x] QPropertyAnimation、QEasingCurve（focus underline / 按压手感）
@@ -68,6 +68,6 @@
 
 ## 接下来三步
 
-1. 发布 0.0.2（P2 / code review / 构建检测已完成；发布前走发布前检查清单）
+1. 0.0.2 已发布（2026-12-27）；下一步 0.0.3 / 0.0.4（Starter 示例精调）
 2. Linux 验证（0.1.0 之前）
 3. rq-gen 与打包 (0.1.0)

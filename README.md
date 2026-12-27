@@ -14,14 +14,14 @@ Rust-Qt 是面向 **Qt 6 Widgets** 的 Rust 绑定。它要补上 QML-first 的 
 
 Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一个用 Rust 编写、使用 Qt Widgets 界面的网络诊断桌面工具。我们做 Rust-Qt，是因为 WebTool 必须用 Rust 写，同时保留真正的 Qt Widgets UI，并且对每一个像素有完全控制。绑定的每一部分都被这个真实应用检验：从窗口外壳到 QSS 主题和后台工作。
 
-> 状态：**0.0.2 · 开发中（未发布）**。面向 Qt 6 Widgets 的 Rust 绑定——P2 已完成开发（0.0.2 未发布）：自定义绘制、事件、属性动画。
+> 状态：**0.0.2 · 已发布（2026-12-27）**。面向 Qt 6 Widgets 的 Rust 绑定——P2：自定义绘制、事件、属性动画 + 原生 macOS 圆角无边框 + Qt 构建检测。
 
 > Rust-Qt 是独立的社区项目，与 Qt Group 无隶属或背书关系。Qt 是 The Qt Company Ltd. 的注册商标。
 
 ## 下载
 
-- crates.io（推荐）：[rust-qt 0.0.1](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.1`
-- [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1)：`rust-qt-0.0.1.zip` 源码包；解压后可用 `rust-qt = { path = "../rust-qt-0.0.1" }`
+- crates.io（推荐）：[rust-qt 0.0.2](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.2`
+- [GitHub Release v0.0.2](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.2)：`rust-qt-0.0.2.zip` 源码包；解压后可用 `rust-qt = { path = "../rust-qt-0.0.2" }`
 - 示例源码在 `examples/`，不再发布 demo 二进制包。
 
 ## 空档
@@ -109,26 +109,27 @@ Q 前缀的控件/槽 facade（P0）已经实现：`QWidget` / `QLabel` / `QPush
 
 完整绑定计划见 **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)**（L1/L2/L3 分级、P0–P4 批次、工业模块）。当前状态见 **[docs/PLAN.md](docs/PLAN.md)**。
 
-### 阶段总览（当前：P2 开发完成，0.0.2 未发布）
+### 阶段总览（0.0.2 已发布）
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | **P0** | 地基：C++ shim / FFI / 双平台 build / Q facade + 槽 / theme | ✅ 已完成 |
 | **P1** | 常用控件、对话框、窗口壳 | ✅ 已完成（0.0.1） |
-| **P2** | 绘制 / 事件 / 动画 | ✅ 开发完成（0.0.2 未发布） |
+| **P2** | 绘制 / 事件 / 动画 | ✅ 已发布（0.0.2） |
 | **P3** | 异步 / 线程 / 系统 | ⬜ |
 | **P4** | 工业模块 | ⬜ |
 
 - [x] P0：最小 Qt 6 Widgets C++ shim + FFI + Q facade + 闭包槽 + theme（macOS arm64 + Windows x64 已验证）
 - [x] P1：对话框、窗口壳、常用控件、文本/视图、值类型、QSettings/QShortcut（0.0.1 完成）
 - [x] API 文档站：GitHub Pages 中英双语
-- [x] P2：绘制 / 事件 / 动画（0.0.2 开发完成，未发布）
+- [x] P2：绘制 / 事件 / 动画（0.0.2 已发布）
 - [ ] 句柄注册表 + 安全所有权模型 / 线程感知信号
 - [ ] Linux build 说明（Ubuntu VM 待验证；计划 0.1.0 之前）
 - [x] 自定义绘制钩子（QPainter）
 
 所有文档：
 
+- [0.0.2 发布说明](docs/releases/v0.0.2.md)
 - [0.0.1 发布说明](docs/releases/v0.0.1.md)
 
 - [规划](docs/PLAN.md) · [绑定计划](docs/BINDING-PLAN.md) · [设计](docs/DESIGN.md) · [生成器](docs/GENERATOR.md) · [槽](docs/SLOTS.md)

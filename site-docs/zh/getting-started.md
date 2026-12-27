@@ -2,7 +2,7 @@
 
 > [English](/Rust-Qt/en/getting-started/) · [返回首页](index.md)
 
-> **版本说明**：本页依赖安装示例使用 crates.io 当前发布版 **0.0.1**；Qt 自动发现 / 支持清单 / 强制编译是 main（**0.0.2 开发版**）的新逻辑，见 [编译与 Qt 版本](build-and-test/qt-version.md)。
+> **版本说明**：本页依赖安装示例使用 crates.io 当前发布版 **0.0.2**。
 
 ## 要求
 
@@ -11,19 +11,19 @@
   - macOS：Qt 6.11.2 `macos`（framework）
   - Windows：Qt 6.11.2 `msvc2022_64` + MSVC（VS 18 Insiders / vcvars64）
   - Linux：include + lib 分支已写，等 Ubuntu VM 验证
-- 已有 Qt 6 SDK 的目录（`RUST_QT_DIR`）
+- Qt 6 开发套件（可自动发现，也可用 `RUST_QT_DIR` 指定）
 
 ## 作为依赖
 
 ```bash
-cargo add rust-qt@0.0.1
+cargo add rust-qt@0.0.2
 ```
 
 或在 Cargo.toml：
 
 ```toml
 [dependencies]
-rust-qt = "0.0.1"
+rust-qt = "0.0.2"
 ```
 
 源码 / 本地开发也可用 git 或 path 依赖。
@@ -33,8 +33,6 @@ rust-qt = "0.0.1"
 Qt 6 开发套件是编译前提。`build.rs` 会优先读 `RUST_QT_DIR`（也认旧 `WEBTOOL_QT_DIR` / `QTDIR`），否则自动扫描常见 Qt 安装目录，并对照已验证版本清单；只找到未验证版本时会拒绝编译并提示用 `RUST_QT_ALLOW_UNTESTED=1` 强制编译。
 
 完整规则、支持清单、强制编译开关和 Windows / macOS 步骤见 **[编译与 Qt 版本](build-and-test/qt-version.md)**。
-
-> crates.io 当前发布的 **0.0.1** 还没有自动发现 / 支持清单 / 强制编译逻辑，只能手动设置 `RUST_QT_DIR`。
 
 ## 构建
 

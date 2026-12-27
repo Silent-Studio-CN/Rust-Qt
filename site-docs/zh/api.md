@@ -150,7 +150,7 @@ Animation::duration(base_ms: i32) -> i32
 
 各类型的完整签名与槽 API 见 `src/facade.rs`（或 `cargo doc --open`）。
 
-## P2 新增（0.0.2，开发中）
+## P2 新增（0.0.2）
 
 - 自绘：QWidget::on_paint、QPainter、QPen、QBrush、QColor::argb/from_argb
 - QPainter：set_antialiasing / save / restore / set_pen / set_brush / set_no_pen / set_no_brush / draw_line / draw_rect / draw_rounded_rect / draw_ellipse / draw_text / draw_text_center / draw_image / set_opacity

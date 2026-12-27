@@ -14,14 +14,14 @@ Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by 
 
 Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
 
-> Status: **0.0.2 · development (unreleased)**. Rust bindings for Qt 6 Widgets — P2 development complete (0.0.2 unreleased): custom painting, events, property animation.
+> Status: **0.0.2 · released (2026-12-27)**. Rust bindings for Qt 6 Widgets — P2: custom painting, events, property animation + native macOS rounded frameless windows + Qt build detection.
 
 > Rust-Qt is an independent community project, not affiliated with or endorsed by Qt Group. Qt is a registered trademark of The Qt Company Ltd.
 
 ## Downloads
 
-- crates.io (recommended): [rust-qt 0.0.1](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.1`
-- [GitHub Release v0.0.1](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.1): `rust-qt-0.0.1.zip` source package; after extraction use `rust-qt = { path = "../rust-qt-0.0.1" }`
+- crates.io (recommended): [rust-qt 0.0.2](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.2`
+- [GitHub Release v0.0.2](https://github.com/Silent-Studio-CN/Rust-Qt/releases/tag/v0.0.2): `rust-qt-0.0.2.zip` source package; after extraction use `rust-qt = { path = "../rust-qt-0.0.2" }`
 - Example sources live in `examples/`; no demo binaries are published.
 
 ## The gap
@@ -109,26 +109,27 @@ The Q-prefixed widget/slot facade (P0) is implemented: `QWidget` / `QLabel` / `Q
 
 See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules). Current status: **[docs/PLAN.en.md](docs/PLAN.en.md)**.
 
-### Phase overview (current: P2 complete in development; 0.0.2 unreleased)
+### Phase overview (0.0.2 released)
 
 | Phase | Content | Status |
 |---|---|---|
 | **P0** | Foundation: C++ shim / FFI / dual-platform build / Q facade + slots / theme | ✅ DONE |
 | **P1** | Common widgets, dialogs, window shell | ✅ DONE (0.0.1) |
-| **P2** | Painting / events / animation | ✅ development complete (0.0.2 unreleased) |
+| **P2** | Painting / events / animation | ✅ released (0.0.2) |
 | **P3** | Async / threads / system | ⬜ |
 | **P4** | Industrial modules | ⬜ |
 
 - [x] P0: minimal Qt 6 Widgets C++ shim + FFI + Q facade + closure slots + theme (verified macOS arm64 + Windows x64)
 - [x] P1: dialogs, window shell, common widgets, text/views, value types, QSettings/QShortcut (0.0.1 complete)
 - [x] Documentation site: GitHub Pages, bilingual
-- [x] P2: painting / events / animation (0.0.2 development complete, unreleased)
+- [x] P2: painting / events / animation (0.0.2 released)
 - [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
 - [ ] Linux build instructions (Ubuntu VM pending; planned before 0.1.0)
 - [ ] Custom paint hooks (QPainter)
 
 All documents: 
 
+- [0.0.2 release notes](releases/v0.0.2.en.md)
 - [0.0.1 release notes](releases/v0.0.1.en.md)
 [Plan](docs/PLAN.en.md) · [Binding plan](docs/BINDING-PLAN.en.md) · [Design](docs/DESIGN.en.md) · [Generator](docs/GENERATOR.en.md) · [Slots](docs/SLOTS.en.md)
 

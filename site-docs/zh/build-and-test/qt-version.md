@@ -2,7 +2,7 @@
 
 > [English](/Rust-Qt/en/build-and-test/qt-version/) · [返回首页](../index.md) · [测试与验收](testing.md)
 
-> **版本说明**：本文档对应 GitHub `main`（0.0.2 开发版，**尚未发布**）。crates.io 上的 **0.0.1 没有**下面的 Qt 自动发现/支持清单/强制编译逻辑，只认 `RUST_QT_DIR`（及旧 `WEBTOOL_QT_DIR`）；找不到 Qt 时还可能打印误导性的 macOS 路径。
+> **版本说明**：本文档对应 rust-qt **0.0.2（已发布）**。crates.io 上的 0.0.1 没有下面的 Qt 自动发现/支持清单/强制编译逻辑。
 
 ## 要求
 

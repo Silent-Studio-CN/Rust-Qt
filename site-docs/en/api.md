@@ -146,7 +146,7 @@ There is also a lower-level **free-function layer** (`src/lib.rs`, 103 functions
 
 Full signatures and slot APIs: see `src/facade.rs` (or `cargo doc --open`).
 
-## P2 additions (0.0.2, in development)
+## P2 additions (0.0.2)
 
 - Custom painting: QWidget::on_paint, QPainter, QPen, QBrush, QColor::argb/from_argb
 - QPainter: set_antialiasing / save / restore / set_pen / set_brush / set_no_pen / set_no_brush / draw_line / draw_rect / draw_rounded_rect / draw_ellipse / draw_text / draw_text_center / draw_image / set_opacity

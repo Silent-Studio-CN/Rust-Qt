@@ -7,7 +7,7 @@
 **Q: 支持哪些 Qt 版本？**  
 A: 已验证 **Qt 6.11.2**（macOS arm64 + Windows 10 x64）。Qt 6.12 LTS 已发布，但尚未纳入验证矩阵；6.8 LTS 同样未验证。当前仅支持 Qt 6。
 
-main（0.0.2 开发版）的 `build.rs` 会自动扫描 Qt 版本并对照 `qt-support.txt`；只找到未验证版本时默认拒绝编译。详见 [编译与 Qt 版本](build-and-test/qt-version.md)。
+0.0.2 的 `build.rs` 会自动扫描 Qt 版本并对照 `qt-support.txt`；只找到未验证版本时默认拒绝编译。详见 [编译与 Qt 版本](build-and-test/qt-version.md)。
 
 **Q: Windows 报 C1189 “Qt requires a C++17 compiler … /Zc:__cplusplus”？**  
 A: 这是 Qt 6.11 的 MSVC 要求。`build.rs` 已加 `/Zc:__cplusplus` + `/permissive-`；你只需确认走的是我们最新的 `build.rs`。
@@ -22,7 +22,7 @@ A: 先 call `vcvars64.bat`（VS 18 Insiders 里 `VC/Auxiliary/Build/vcvars64.bat
 A: include/lib 分支在 `build.rs` 写了但还没实测（Ubuntu VM 待验证）。报问题欢迎指出。
 
 **Q: 只装了我自己的 Qt 版本，`build.rs` 不让编译？**  
-A: main（0.0.2）会扫描标准安装目录，只找到清单外版本时默认报错并列出检测到的版本。确认风险后设置 `RUST_QT_ALLOW_UNTESTED=1` 可强制编译（会输出 warning）；也可以用 `RUST_QT_SUPPORT_FILE` 指向自己的支持清单。见 [编译与 Qt 版本](build-and-test/qt-version.md)。
+A: 0.0.2 会扫描标准安装目录，只找到清单外版本时默认报错并列出检测到的版本。确认风险后设置 `RUST_QT_ALLOW_UNTESTED=1` 可强制编译（会输出 warning）；也可以用 `RUST_QT_SUPPORT_FILE` 指向自己的支持清单。见 [编译与 Qt 版本](build-and-test/qt-version.md)。
 
 **Q: Qt 官方不是有 Rust 支持了吗？**  
 A: 官方有 **Qt Bridge for Rust**（Technology Preview，Qt 6.10+），但它是 Qt Quick/QML 的 Rust 后端，不是完整 Qt API 绑定、不暴露 QWidget。Rust-Qt 是 Qt 6 Widgets-first 绑定，二者互补。见 [官方博客](https://www.qt.io/blog/qt-bridges-technology-preview-rust-csharp) 与 [Qt Bridges 文档](https://doc-snapshots.qt.io/qtbridges-dev/)。
