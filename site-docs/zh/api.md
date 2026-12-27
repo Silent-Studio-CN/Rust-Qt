@@ -2,7 +2,7 @@
 
 > [English](/Rust-Qt/en/api/) · [返回首页](index.md)
 
-当前 **0.0.2** facade 的公共方法（`src/facade.rs` 367 个方法）。本页列出 P0 核心；P1 新增类型见 P1 小节；P2 新增见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
+当前 **0.0.2** facade 的公共方法（`src/facade.rs` 376 个方法）。本页列出 P0 核心；P1 新增类型见 P1 小节；P2 新增见页末。每个控件类型都 `Deref<Target=QWidget>`，下表只列它自己额外的方法；QWidget 的通用方法对所有控件可用。
 
 > 完整源码：https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/src/facade.rs
 
@@ -177,3 +177,10 @@ Animation::duration(base_ms: i32) -> i32
 - QWidget::set_accept_drops(bool)、QWidget::start_drag_text(&str) → i32
 - on_drag_enter / on_drag_move / on_drop → DropEvent { x, y, text }
 - 事件：QEvent::DragEnter(13) / DragMove(14) / Drop(15)，自动 acceptProposedAction 并消费事件
+
+### 无边框窗口 / 本地化 / 全局鼠标
+
+- 窗口 flag：WINDOW_FLAG_FRAMELESS / STAYS_ON_TOP / TRANSPARENT_FOR_INPUT / DOES_NOT_ACCEPT_FOCUS / NO_DROP_SHADOW / EXPANDED_CLIENT_AREA / NO_TITLEBAR_BACKGROUND
+- QWidget：set_window_flag / set_frameless / set_translucent_background / start_system_move / start_system_resize（EDGE_TOP/LEFT/RIGHT/BOTTOM）/ hide_macos_titlebar_chrome
+- MouseEvent 新增 global_x / global_y（用于手动拖窗/缩放）
+- QApplication：system_language / color_scheme → ColorScheme / current_hour
