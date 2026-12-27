@@ -722,6 +722,7 @@ void rq_connect_shortcut_activated(void* s, Cb cb) {
 
 int rq_font_dialog_get_font(void* parent, const char* title, const char* init_family, int init_pt, int init_bold, int init_italic, char** out_family, int* out_pt, int* out_bold, int* out_italic) {
     QFont init(from_utf8(init_family));
+    if (init_pt < 1) init_pt = 1;
     init.setPointSize(init_pt); init.setBold(init_bold != 0); init.setItalic(init_italic != 0);
     bool ok = false;
     QFont f = QFontDialog::getFont(&ok, init, parent ? static_cast<QWidget*>(parent) : nullptr, from_utf8(title));

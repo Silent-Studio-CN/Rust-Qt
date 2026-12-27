@@ -40,7 +40,9 @@ thread_local! {
 extern "C" fn timer_trampoline(ctx: *mut c_void) {
     let id = ctx as usize;
     let slot = TIMER_SLOTS.with(|m| m.borrow_mut().remove(&id));
-    if let Some(f) = slot { f(); }
+    if let Some(f) = slot {
+        let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(f));
+    }
 }
 
 pub struct QTimer;
@@ -656,6 +658,7 @@ impl QColor {
     pub fn rgba(r: u8, g: u8, b: u8, a: u8) -> Self { Self { r, g, b, a } }
     pub fn from_hex(hex: &str) -> Option<Self> {
         let h = hex.trim().trim_start_matches('#');
+        if !h.is_ascii() { return None; }
         let d = |i: usize| u8::from_str_radix(&h[i..i + 2], 16).ok();
         match h.len() {
             6 => Some(Self { r: d(0)?, g: d(2)?, b: d(4)?, a: 255 }),
