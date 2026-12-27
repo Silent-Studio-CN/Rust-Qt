@@ -17,7 +17,7 @@
 - Code-review fixes: raw FFI is `pub(crate)`, slot registries cleared on QObject destruction, QTreeWidgetItem lifetime, font/property guards, timer panic boundary, etc.
 - Fluent light starter (`starter/`) source is in the repo; basic/full zips are not packaged or uploaded yet
 
-**Publishing 0.0.2 requires explicit approval from the project owner.** The [pre-release checklist](../development/release-checklist.md) is mandatory.
+0.0.2 is still in development and unreleased. Before release it goes through the [pre-release checklist](../development/release-checklist.md).
 
 ## Related
 

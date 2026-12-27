@@ -15,9 +15,8 @@
 - **Code review 修复**：raw FFI 私有化、QObject 析构清理槽表、QTreeWidgetItem 生命周期、timer panic 边界、字体/颜色参数校验、发布前审查清单
 - **文档**：编译 & 测试分组、当前版本 / 未来文档、官方 Qt Bridge for Rust 状态说明、独立社区声明
 
-发布前置条件：
+发布前要做的事：
 
-- 项目所有者明确同意发布
 - 完成 [发布前检查清单](../development/release-checklist.md)
 - 决定 starter zip 是否随该版本发布
 

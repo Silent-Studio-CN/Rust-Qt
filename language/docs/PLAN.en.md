@@ -70,6 +70,6 @@
 
 ## Next three actions
 
-1. Publish 0.0.2 (waiting for explicit owner approval; P2 / code review / build detection done)
+1. Publish 0.0.2 (P2 / code review / build detection done; run the pre-release checklist)
 2. Linux verification (before 0.1.0)
 3. rq-gen and packaging (0.1.0)

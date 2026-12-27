@@ -17,7 +17,7 @@
 - Code review 修复：raw FFI 收为 `pub(crate)`、QObject 析构清槽表、QTreeWidgetItem 生命周期、字体/属性校验、timer panic 边界等
 - Fluent light starter（`starter/`）源码在仓库里；basic/full zip 尚未打包/上传
 
-**0.0.2 的发布需要项目所有者明确放行。** 发布前必须走 [发布前检查清单](../development/release-checklist.md)。
+0.0.2 仍在开发中，尚未发布。发布前会按 [发布前检查清单](../development/release-checklist.md) 做完整检查。
 
 ## 相关
 

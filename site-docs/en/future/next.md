@@ -15,9 +15,8 @@
 - **Code-review fixes**: raw FFI private, slot cleanup on QObject destruction, QTreeWidgetItem lifetime, timer panic boundary, font/color validation, pre-release checklist
 - **Docs**: Build & test section, current/future pages, official Qt Bridge for Rust status, independent-community disclaimer
 
-Preconditions for release:
+Before release:
 
-- Explicit approval from the project owner
 - Complete the [pre-release checklist](../development/release-checklist.md)
 - Decide whether starter zips ship in this release
 
