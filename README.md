@@ -65,10 +65,10 @@ Qt 官方有 C++ 和 Python (PySide) 绑定；Rust 侧，官方的 **Qt Bridge f
 - macOS arm64 与 Windows x64 已实测（Qt 6.11.2）
 - **Linux：计划在 0.1.0 之前发布；之后每次更新都会继续包含 Linux**
 
-`build.rs` 通过 `RUST_QT_DIR`（兼容旧 `WEBTOOL_QT_DIR`）找 Qt：
+`build.rs` 通过 `RUST_QT_DIR`（兼容旧 `WEBTOOL_QT_DIR` 和 `QTDIR`）找 Qt：
 
 - macOS 默认：`~/Qt/6.11.2/macos`
-- Windows 默认：`D:/Qt/6.11.2/msvc2022_64`（需要 MSVC + `vcvars64.bat`）
+- Windows 默认：`D:/Qt/6.11.2/msvc2022_64`、`C:/Qt/6.11.2/msvc2022_64`、`%USERPROFILE%/Qt/6.11.2/msvc2022_64`（需要 MSVC + `vcvars64.bat`；0.0.2 起找不到 Qt 时会报正确的 Windows 路径提示，并检查 `Qt6Core/Gui/Widgets/Svg.lib` 是否存在）
 
 ```bash
 RUST_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example theme_demo

@@ -65,10 +65,10 @@ Qt ships official C++ and Python (PySide) bindings. On the Rust side, the offici
 - Tested on macOS arm64 and Windows x64 (Qt 6.11.2)
 - **Linux: planned to ship before 0.1.0; every subsequent release will continue to include Linux**
 
-`build.rs` locates Qt via `RUST_QT_DIR` (legacy `WEBTOOL_QT_DIR` also accepted):
+`build.rs` locates Qt via `RUST_QT_DIR` (legacy `WEBTOOL_QT_DIR` and `QTDIR` also accepted):
 
 - macOS default: `~/Qt/6.11.2/macos`
-- Windows default: `D:/Qt/6.11.2/msvc2022_64` (needs MSVC + `vcvars64.bat`)
+- Windows default: `D:/Qt/6.11.2/msvc2022_64`, `C:/Qt/6.11.2/msvc2022_64`, `%USERPROFILE%/Qt/6.11.2/msvc2022_64` (needs MSVC + `vcvars64.bat`; since 0.0.2 a missing Qt prints the correct Windows path and checks that `Qt6Core/Gui/Widgets/Svg.lib` exist)
 
 ```bash
 RUST_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example theme_demo

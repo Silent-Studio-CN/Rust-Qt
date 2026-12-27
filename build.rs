@@ -7,49 +7,110 @@ fn target_os() -> String {
     std::env::var("CARGO_CFG_TARGET_OS").unwrap_or_default()
 }
 
-fn default_qt_dir() -> Option<PathBuf> {
+fn default_candidates() -> Vec<PathBuf> {
+    let ver = DEFAULT_QT_VERSION;
     match target_os().as_str() {
         "macos" => {
-            let home = std::env::var("HOME").ok()?;
-            Some(PathBuf::from(home).join(format!(".local/Qt/{DEFAULT_QT_VERSION}/macos")))
+            let mut v = Vec::new();
+            if let Ok(home) = std::env::var("HOME") {
+                v.push(PathBuf::from(&home).join(format!("Qt/{ver}/macos")));
+                v.push(PathBuf::from(&home).join(format!(".local/Qt/{ver}/macos")));
+            }
+            v
         }
-        _ => None,
+        "windows" => {
+            let mut v = vec![
+                PathBuf::from(format!("D:/Qt/{ver}/msvc2022_64")),
+                PathBuf::from(format!("C:/Qt/{ver}/msvc2022_64")),
+            ];
+            for key in ["USERPROFILE", "HOME"] {
+                if let Ok(home) = std::env::var(key) {
+                    let p = Path::new(&home).join("Qt").join(ver).join("msvc2022_64");
+                    if !v.contains(&p) { v.push(p); }
+                }
+            }
+            v
+        }
+        _ => Vec::new(),
     }
 }
 
-fn qt_dir() -> PathBuf {
-    for var in ["RUST_QT_DIR", "WEBTOOL_QT_DIR"] {
+fn find_qt() -> PathBuf {
+    for var in ["RUST_QT_DIR", "WEBTOOL_QT_DIR", "QTDIR"] {
         if let Ok(v) = std::env::var(var) {
-            if !v.is_empty() { return PathBuf::from(v); }
-        }
-    }
-    if target_os() == "macos" {
-        if let Ok(home) = std::env::var("HOME") {
-            for p in [
-                PathBuf::from(&home).join(format!("Qt/{DEFAULT_QT_VERSION}/macos")),
-                PathBuf::from(&home).join(format!(".local/Qt/{DEFAULT_QT_VERSION}/macos")),
-            ] {
+            if !v.is_empty() {
+                let p = PathBuf::from(&v);
                 if p.is_dir() { return p; }
+                panic!(
+                    "{var} is set to '{}', but that directory does not exist.\n\
+                     Point it at the Qt 6 installation root (the directory that contains lib/ and include/),\n\
+                     for example: macOS ~/Qt/{ver}/macos or Windows D:/Qt/{ver}/msvc2022_64",
+                    p.display(), ver = DEFAULT_QT_VERSION
+                );
             }
         }
     }
-    if target_os() == "windows" {
-        for p in [
-            format!("D:/Qt/{DEFAULT_QT_VERSION}/msvc2022_64"),
-            format!("C:/Qt/{DEFAULT_QT_VERSION}/msvc2022_64"),
-        ] {
-            if Path::new(&p).is_dir() { return PathBuf::from(p); }
-        }
+    let candidates = default_candidates();
+    for p in &candidates {
+        if p.is_dir() { return p.clone(); }
     }
-    default_qt_dir().unwrap_or_else(|| PathBuf::from(format!("Qt/{DEFAULT_QT_VERSION}/macos")))
+    let checked = candidates.iter().map(|p| format!("  - {}", p.display())).collect::<Vec<_>>().join("\n");
+    let os = target_os();
+    let example = if os == "windows" {
+        format!("D:/Qt/{ver}/msvc2022_64", ver = DEFAULT_QT_VERSION)
+    } else {
+        format!("~/Qt/{ver}/macos", ver = DEFAULT_QT_VERSION)
+    };
+    let extra = if os == "windows" {
+        "\n  Install via Qt Online Installer: Qt 6.11.2 > MSVC 2022 64-bit (not MinGW).\n\
+         Build from an x64 MSVC developer prompt where vcvars64.bat has been run.\n\
+         Other Qt 6 versions are allowed: point RUST_QT_DIR at them explicitly."
+    } else {
+        "\n  Other Qt 6 versions are allowed: point RUST_QT_DIR at them explicitly."
+    };
+    panic!(
+        "Qt 6 development kit not found.\n\
+         Set RUST_QT_DIR to your Qt 6 installation root.\n\
+         Checked default locations:\n{checked}\n\
+         Example: RUST_QT_DIR={example}{extra}"
+    );
 }
 
 fn check_qt(qt: &Path) {
     if !qt.is_dir() {
-        panic!(
-            "Qt directory not found: {}. Set RUST_QT_DIR to your Qt 6 installation root              (macOS: ~/Qt/6.11.2/macos, Windows: D:\\Qt\\6.11.2\\msvc2022_64)",
-            qt.display()
-        );
+        panic!("Qt directory not found: {}", qt.display());
+    }
+    match target_os().as_str() {
+        "windows" => {
+            let lib = qt.join("lib");
+            let missing: Vec<&str> = ["Qt6Core.lib", "Qt6Gui.lib", "Qt6Widgets.lib", "Qt6Svg.lib"]
+                .into_iter()
+                .filter(|name| !lib.join(name).is_file())
+                .collect();
+            if !missing.is_empty() {
+                panic!(
+                    "Qt directory '{}' is missing {} in lib/.\n\
+                     Install the 'Qt 6.11.2 > MSVC 2022 64-bit' kit (including Qt SVG), or point RUST_QT_DIR at a complete development kit.",
+                    qt.display(), missing.join(", ")
+                );
+            }
+        }
+        "macos" => {
+            let lib = qt.join("lib");
+            let missing: Vec<&str> = ["QtCore", "QtGui", "QtWidgets", "QtSvg"]
+                .into_iter()
+                .filter(|name| !lib.join(format!("{name}.framework")).is_dir())
+                .map(|name| if name == "QtCore" { "QtCore.framework" } else if name == "QtGui" { "QtGui.framework" } else if name == "QtWidgets" { "QtWidgets.framework" } else { "QtSvg.framework" })
+                .collect();
+            if !missing.is_empty() {
+                panic!(
+                    "Qt directory '{}' is missing {} in lib/.\n\
+                     Install the Qt 6 development kit (Core, Gui, Widgets, Svg), or point RUST_QT_DIR at a complete kit.",
+                    qt.display(), missing.join(", ")
+                );
+            }
+        }
+        _ => {}
     }
 }
 
@@ -114,7 +175,8 @@ fn main() {
     println!("cargo:rerun-if-changed=cpp/qtshim.cpp");
     println!("cargo:rerun-if-env-changed=RUST_QT_DIR");
     println!("cargo:rerun-if-env-changed=WEBTOOL_QT_DIR");
-    let qt = qt_dir();
+    println!("cargo:rerun-if-env-changed=QTDIR");
+    let qt = find_qt();
     check_qt(&qt);
     match target_os().as_str() {
         "macos" => build_macos(&qt),
