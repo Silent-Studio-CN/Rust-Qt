@@ -136,7 +136,7 @@ fn main() {
         p.set_brush(&QBrush::solid(QColor::from_hex("#F2F6FA").unwrap()));
         p.draw_rounded_rect(&QRect::new(22, 86, w - 44, 120), 10.0);
         p.set_pen(&QPen::new(QColor::from_hex("#0067C0").unwrap()));
-        p.draw_text(38.0, 116.0, "原生标题栏区域 + 系统圆角（ExpandedClientAreaHint）");
+        p.draw_text(38.0, 116.0, if cfg!(target_os = "macos") { "原生标题栏区域 + 系统圆角（ExpandedClientAreaHint）" } else { "FramelessWindowHint（Windows 直角边框）" });
         p.set_pen(&QPen::new(QColor::from_hex("#4E5660").unwrap()));
         p.draw_text(38.0, 144.0, "标题栏：on_mouse_move → move_to()（手动拖）");
         p.draw_text(38.0, 168.0, "右下角：on_mouse_move → resize()（手动缩）");
