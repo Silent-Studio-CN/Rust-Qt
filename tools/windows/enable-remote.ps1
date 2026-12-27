@@ -19,7 +19,8 @@
 param(
     [switch]$SkipWinRm,
     [string]$FrpcConfig = "",
-    [switch]$StartJqtWsl
+    [switch]$StartJqtWsl,
+    [string]$WslDistro = ""
 )
 $ErrorActionPreference = "Stop"
 
@@ -81,22 +82,18 @@ if (-not $frpTouched) {
 
 if ($StartJqtWsl) {
     Write-Section "WSL JQt node (optional)"
-    $distro = (& wsl.exe -l -q 2>$null | Select-Object -First 1)
-    if ($distro) { $distro = $distro.Trim() }
-    if (-not $distro) {
-        Write-Host "No WSL distribution found."
+    $wslArgs = @()
+    if ($WslDistro) { $wslArgs += @("-d", $WslDistro) }
+    Write-Host ("WSL distro: {0}" -f $(if ($WslDistro) { $WslDistro } else { "(default)" }))
+    & wsl.exe @wslArgs -- sudo systemctl start nginx sslh jqt-auth jqt-term-silent jqt-term-root
+    $wslIp = (& wsl.exe @wslArgs -- sh -lc "hostname -I | tr ' ' '\n' | grep -E '^[0-9]+\.' | head -n1")
+    if ($wslIp) {
+        $wslIp = $wslIp.Trim()
+        netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=1104 2>$null | Out-Null
+        netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=1104 connectaddress=$wslIp connectport=1104 | Out-Null
+        Write-Host ("WSL IP: {0}; portproxy 0.0.0.0:1104 -> {0}:1104 refreshed." -f $wslIp)
     } else {
-        Write-Host ("WSL distro: {0}" -f $distro)
-        & wsl.exe -d $distro -- sudo systemctl start nginx sslh jqt-auth jqt-term-silent jqt-term-root
-        $wslIp = (& wsl.exe -d $distro -- sh -lc "hostname -I | tr ' ' '\n' | grep -E '^[0-9]+\.' | head -n1")
-        if ($wslIp) {
-            $wslIp = $wslIp.Trim()
-            netsh interface portproxy delete v4tov4 listenaddress=0.0.0.0 listenport=1104 2>$null | Out-Null
-            netsh interface portproxy add v4tov4 listenaddress=0.0.0.0 listenport=1104 connectaddress=$wslIp connectport=1104 | Out-Null
-            Write-Host ("WSL IP: {0}; portproxy 0.0.0.0:1104 -> {0}:1104 refreshed." -f $wslIp)
-        } else {
-            Write-Host "Could not read the WSL IP; portproxy was not changed."
-        }
+        Write-Host "Could not read the WSL IP; portproxy was not changed."
     }
 }
 
