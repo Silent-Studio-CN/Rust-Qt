@@ -9,6 +9,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::collections::HashSet;
 use std::ffi::c_void;
+use std::marker::PhantomData;
 use std::ops::{Deref, DerefMut};
 use std::rc::Rc;
 
@@ -118,13 +119,15 @@ extern "C" fn tab_trampoline(w: *mut c_void) {
 /// for this widget (i.e. the Qt signal needs to be connected).
 fn push_slot<T: 'static + ?Sized>(table: &'static std::thread::LocalKey<RefCell<HashMap<usize, Vec<Rc<T>>>>>,
                          key: usize, slot: Rc<T>) -> bool {
-    table.with(|m| {
+    let first = table.with(|m| {
         let mut m = m.borrow_mut();
         let v = m.entry(key).or_default();
         let first = v.is_empty();
         v.push(slot);
         first
-    })
+    });
+    if first { ffi::watch_destroyed(key as *mut c_void); }
+    first
 }
 
 // ---------------------------------------------------------------------------
@@ -152,6 +155,8 @@ impl QWidget {
     pub fn set_property_bool(&mut self, name: &str, value: bool) { ffi::widget_set_property_bool(self.raw, name, value); }
     pub fn show(&self) { ffi::widget_show(self.raw); }
     pub fn hide(&self) { ffi::widget_hide(self.raw); }
+    /// Gives ownership of `layout` to this widget. The layout and its child widgets
+    /// are destroyed with the widget; do not use their handles after that.
     pub fn set_layout<L: QLayoutLike>(&mut self, layout: &L) -> &mut Self {
         ffi::widget_set_layout(self.raw, layout.layout_raw());
         self
@@ -782,9 +787,11 @@ impl QTableWidget {
 impl Deref for QTableWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
 impl DerefMut for QTableWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
 
-pub struct QTreeWidgetItem { raw: ffi::Widget }
-impl QTreeWidgetItem {
-    pub fn add_child(&mut self, t: &str) -> Self { Self { raw: ffi::treewidget_add_child_item(self.raw, t) } }
+/// Borrowed item belonging to a QTreeWidget. The lifetime prevents the tree from
+/// being cleared or dropped while the item handle can still be used.
+pub struct QTreeWidgetItem<'a> { raw: ffi::Widget, _tree: PhantomData<&'a mut QTreeWidget> }
+impl<'a> QTreeWidgetItem<'a> {
+    pub fn add_child(&mut self, t: &str) -> Self { Self { raw: ffi::treewidget_add_child_item(self.raw, t), _tree: PhantomData } }
     pub fn set_text(&mut self, col: i32, t: &str) -> &mut Self { ffi::treewidget_item_set_text(self.raw, col, t); self }
     pub fn text(&self, col: i32) -> String { ffi::treewidget_item_text(self.raw, col) }
 }
@@ -793,11 +800,11 @@ pub struct QTreeWidget { pub(crate) widget: QWidget }
 impl QTreeWidget {
     pub fn new() -> Self { Self { widget: QWidget::from_raw(ffi::treewidget_new()) } }
     pub fn set_header_labels(&mut self, labels: &[&str]) -> &mut Self { ffi::treewidget_set_headers(self.widget.raw, labels); self }
-    pub fn add_top_level_item(&mut self, t: &str) -> QTreeWidgetItem { QTreeWidgetItem { raw: ffi::treewidget_add_top_item(self.widget.raw, t) } }
+    pub fn add_top_level_item<'a>(&'a mut self, t: &str) -> QTreeWidgetItem<'a> { QTreeWidgetItem { raw: ffi::treewidget_add_top_item(self.widget.raw, t), _tree: PhantomData } }
     pub fn expand_all(&mut self) -> &mut Self { ffi::treewidget_expand_all(self.widget.raw); self }
     pub fn clear(&mut self) -> &mut Self { ffi::treewidget_clear(self.widget.raw); self }
     pub fn top_level_count(&self) -> i32 { ffi::treewidget_top_count(self.widget.raw) }
-    pub fn top_level_item(&self, i: i32) -> QTreeWidgetItem { QTreeWidgetItem { raw: ffi::treewidget_top_item(self.widget.raw, i) } }
+    pub fn top_level_item<'a>(&'a self, i: i32) -> QTreeWidgetItem<'a> { QTreeWidgetItem { raw: ffi::treewidget_top_item(self.widget.raw, i), _tree: PhantomData } }
 }
 impl Deref for QTreeWidget { type Target = QWidget; fn deref(&self) -> &QWidget { &self.widget } }
 impl DerefMut for QTreeWidget { fn deref_mut(&mut self) -> &mut QWidget { &mut self.widget } }
@@ -1106,15 +1113,21 @@ extern "C" fn event_trampoline(w: *mut c_void, ev: *mut c_void) {
 
 fn ensure_event_hook(key: usize) {
     let new = EVENT_HOOKED.with(|s| s.borrow_mut().insert(key));
-    if new { ffi::widget_install_event_hook(key as *mut c_void, Some(event_trampoline)); }
+    if new {
+        ffi::watch_destroyed(key as *mut c_void);
+        ffi::widget_install_event_hook(key as *mut c_void, Some(event_trampoline));
+    }
 }
 
 impl QWidget {
     pub fn update(&self) -> &Self { ffi::widget_update(self.raw); self }
     pub fn set_mouse_tracking(&mut self, on: bool) -> &mut Self { ffi::widget_set_mouse_tracking(self.raw, on); self }
+    /// Reparents this widget. Its lifetime is then tied to `parent`; handles become
+    /// invalid when the parent is destroyed. Raw handles do not track lifetimes.
     pub fn set_parent(&mut self, parent: &QWidget) -> &mut Self { ffi::widget_set_parent(self.raw, parent.raw); self }
     pub fn on_paint<F: Fn(&QPainter) + 'static>(&self, slot: F) {
         if ffi::widget_set_paint_hook(self.raw, Some(paint_trampoline)) == 0 { panic!("on_paint is only supported on QWidget::new() (RqWidget)"); }
+        ffi::watch_destroyed(self.raw as *mut c_void);
         PAINT_SLOTS.with(|m| m.borrow_mut().entry(self.raw as usize).or_default().push(Rc::new(slot)));
     }
     pub fn on_mouse_press<F: Fn(MouseEvent) + 'static>(&self, slot: F) {
@@ -1351,4 +1364,36 @@ impl QWidget {
 impl QWidget {
     /// macOS only: hide the native title text and traffic-light buttons while keeping the native titled window shape (rounded corners, shadow). No-op on other platforms.
     pub fn hide_macos_titlebar_chrome(&mut self) -> &mut Self { ffi::widget_hide_macos_titlebar_chrome(self.raw); self }
+}
+
+// Called from C++ (QObject::destroyed) to drop all Rust closures registered for this object.
+#[no_mangle]
+pub extern "C" fn rq_rust_forget_object(obj: *mut c_void) {
+    let key = obj as usize;
+    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+        CLICK_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TEXT_EDITED_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TEXT_CHANGED_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TOGGLED_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        SPIN_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        COMBO_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TAB_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        ACTION_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        RADIO_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        SLIDER_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        DOUBLESPIN_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TEXTEDIT_CHANGED_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        LISTWIDGET_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TABLEWIDGET_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        SCROLLBAR_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        DATETIME_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        DBB_ACCEPT_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        DBB_REJECT_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        TRAY_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        SHORTCUT_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        PAINT_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        EVENT_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        PROP_ANIM_FINISHED_SLOTS.with(|t| { t.borrow_mut().remove(&key); });
+        EVENT_HOOKED.with(|t| { t.borrow_mut().remove(&key); });
+    }));
 }

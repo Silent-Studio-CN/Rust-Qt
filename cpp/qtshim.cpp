@@ -264,6 +264,7 @@ void rq_widget_set_min_width(void* w, int v) { W(w)->setMinimumWidth(v); }
 void rq_widget_set_min_height(void* w, int v) { W(w)->setMinimumHeight(v); }
 void rq_widget_set_max_width(void* w, int v) { W(w)->setMaximumWidth(v); }
 void rq_widget_set_property_bool(void* w, const char* name, int value) {
+    if (!name) return;
     QWidget* ww = W(w);
     ww->setProperty(name, value != 0);
     ww->style()->unpolish(ww);
@@ -272,6 +273,7 @@ void rq_widget_set_property_bool(void* w, const char* name, int value) {
 }
 void rq_widget_set_font(void* w, const char* family, int point_size, int bold, int italic) {
     QFont f(from_utf8(family));
+    if (point_size < 1) point_size = 1;
     f.setPointSize(point_size);
     f.setBold(bold != 0);
     f.setItalic(italic != 0);
@@ -940,5 +942,17 @@ void rq_widget_hide_macos_titlebar_chrome(void* w) {
 #else
     (void)w;
 #endif
+}
+
+// Ask Rust to drop all registered closures for a QObject once it is destroyed.
+extern "C" void rq_rust_forget_object(void* obj);
+void rq_watch_destroyed(void* obj) {
+    QObject* o = static_cast<QObject*>(obj);
+    if (!o) return;
+    if (o->property("__rq_watched_destroyed").toBool()) return;
+    o->setProperty("__rq_watched_destroyed", true);
+    QObject::connect(o, &QObject::destroyed, o, [](QObject* dead) {
+        rq_rust_forget_object(static_cast<void*>(dead));
+    });
 }
 }
