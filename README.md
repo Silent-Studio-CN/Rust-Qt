@@ -16,6 +16,8 @@ Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一�
 
 > 状态：**0.0.2 · 开发中（未发布）**。面向 Qt 6 Widgets 的 Rust 绑定——P2 起步：自定义绘制、事件、属性动画。
 
+> Rust-Qt 是独立的社区项目，与 Qt Group 无隶属或背书关系。Qt 是 The Qt Company Ltd. 的注册商标。
+
 ## 下载
 
 - crates.io（推荐）：[rust-qt 0.0.1](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.1`

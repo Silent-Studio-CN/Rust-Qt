@@ -16,6 +16,8 @@ Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a netwo
 
 > Status: **0.0.2 · development (unreleased)**. Rust bindings for Qt 6 Widgets — P2 begins: custom painting, events, property animation.
 
+> Rust-Qt is an independent community project, not affiliated with or endorsed by Qt Group. Qt is a registered trademark of The Qt Company Ltd.
+
 ## Downloads
 
 - crates.io (recommended): [rust-qt 0.0.1](https://crates.io/crates/rust-qt) → `cargo add rust-qt@0.0.1`
