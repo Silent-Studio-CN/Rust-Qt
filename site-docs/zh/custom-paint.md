@@ -79,3 +79,5 @@ anim.start();
 - 源控件：在 on_mouse_move 里调 start_drag_text(&str) → QDrag + QMimeData + exec(Qt::CopyAction)；返回值是 Qt::DropAction
 - 事件 filter 会在拖入/拖动/放下时自动 acceptProposedAction 并消费事件
 - 例：examples/p2_dnd.rs
+
+> 性能：`draw_image(path, rect)` 每次调用都会从磁盘重新加载图片；动画或频繁重绘请提前用 `QImage::from_file` / `QPixmap::from_file` 加载一次，然后反复调用 `draw_qimage` / `draw_pixmap`。

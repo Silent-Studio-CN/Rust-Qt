@@ -79,3 +79,5 @@ Examples: `examples/p2_paint.rs`, `examples/p2_anim.rs`.
 - Source: in on_mouse_move call start_drag_text(&str) → QDrag + QMimeData + exec(Qt::CopyAction); returns the Qt::DropAction
 - The event filter accepts the proposed action and consumes drag enter/move/drop
 - Example: examples/p2_dnd.rs
+
+> Performance: `draw_image(path, rect)` reloads the image from disk on every call. For animations or frequent repaints load once with `QImage::from_file` / `QPixmap::from_file` and call `draw_qimage` / `draw_pixmap`.
