@@ -46,6 +46,8 @@ fn main() {
 | [信号与槽](signals-slots.md) | 闭包槽、on_clicked/on_text_edited… |
 | [样式与 QSS](styling.md) | Fusion、QSS、theme.qss、对象名 |
 | [QComboBox 下拉菜单](combo.md) | 动画、全局速度、滚动条、hover |
+| [编译与 Qt 版本](build-and-test/qt-version.md) | Qt 自动发现、支持清单、强制编译 |
+| [测试与验收](build-and-test/testing.md) | 验证矩阵、examples、发布前检查 |
 | [API Reference](api.md) | 当前 facade 的完整方法表 |
 | [常见问题 (FAQ)](faq.md) | Qt QSS 坑 / Windows 构建问题 |
 | [开发文档](https://github.com/Silent-Studio-CN/Rust-Qt/tree/main/docs) | 规划、绑定计划、设计、rq-gen |

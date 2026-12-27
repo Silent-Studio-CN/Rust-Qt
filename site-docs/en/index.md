@@ -46,6 +46,8 @@ fn main() {
 | [Signals and slots](signals-slots.md) | closure slots, on_clicked / on_text_edited / … |
 | [Styling and QSS](styling.md) | Fusion, QSS, theme.qss, object names |
 | [QComboBox popup](combo.md) | animation, global speed, scrollbar, hover |
+| [Compiling and Qt versions](build-and-test/qt-version.md) | Qt auto-discovery, verified list, forced builds |
+| [Testing and verification](build-and-test/testing.md) | matrix, examples, pre-release checks |
 | [API Reference](api.md) | complete facade method tables |
 | [FAQ](faq.md) | Qt/QSS pitfalls and Windows build notes |
 | [Development docs](https://github.com/Silent-Studio-CN/Rust-Qt/tree/main/language/docs) | plan, binding plan, design, rq-gen |

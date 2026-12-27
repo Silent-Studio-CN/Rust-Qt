@@ -2,6 +2,8 @@
 
 > [简体中文](/Rust-Qt/getting-started/) · [Back to index](index.md)
 
+> **Version note**: the dependency snippet below uses **0.0.1**, the current crates.io release. Qt auto-discovery / verified list / forced builds are new in main (**0.0.2 development**); see [Compiling and Qt versions](build-and-test/qt-version.md).
+
 ## Requirements
 
 - **Rust** 1.85+ (MSRV not fixed yet)
@@ -10,8 +12,6 @@
   - Windows: Qt 6.11.2 `msvc2022_64` plus MSVC (VS 18 Insiders / vcvars64)
   - Linux: the include/lib branch exists but is awaiting an Ubuntu VM test
 - A Qt 6 SDK directory (`RUST_QT_DIR`)
-
-## As a dependency
 
 ## As a dependency
 
@@ -28,19 +28,17 @@ rust-qt = "0.0.1"
 
 Source / local development can still use a git or path dependency.
 
-## Point to Qt
+## Let the build find Qt
 
-`build.rs` reads `RUST_QT_DIR` (the old `WEBTOOL_QT_DIR` is also accepted):
+A Qt 6 development kit is required. `build.rs` uses `RUST_QT_DIR` first (legacy `WEBTOOL_QT_DIR` / `QTDIR` are also accepted); otherwise it scans common Qt install locations and checks the verified-version list. If it only finds an unverified version, the build is refused and suggests `RUST_QT_ALLOW_UNTESTED=1` to force it.
 
-```bash
-export RUST_QT_DIR="$HOME/Qt/6.11.2/macos"      # macOS
-# Windows: default D:/Qt/6.11.2/msvc2022_64
-```
+See **[Compiling and Qt versions](build-and-test/qt-version.md)** for the full rules, support list, force flag and Windows / macOS steps.
 
-- macOS default: `~/Qt/6.11.2/macos`
-- Windows default: `D:/Qt/6.11.2/msvc2022_64`
+> The current crates.io release **0.0.1** does not have auto-discovery / support-list / force-build logic; it only accepts `RUST_QT_DIR` manually.
 
 ## Build
+
+See [Compiling and Qt versions](build-and-test/qt-version.md) for full requirements and error handling.
 
 ```bash
 cargo build --example smoke

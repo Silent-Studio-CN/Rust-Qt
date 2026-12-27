@@ -14,7 +14,7 @@ Rust-Qt 是面向 **Qt 6 Widgets** 的 Rust 绑定。它要补上 QML-first 的 
 
 Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一个用 Rust 编写、使用 Qt Widgets 界面的网络诊断桌面工具。我们做 Rust-Qt，是因为 WebTool 必须用 Rust 写，同时保留真正的 Qt Widgets UI，并且对每一个像素有完全控制。绑定的每一部分都被这个真实应用检验：从窗口外壳到 QSS 主题和后台工作。
 
-> 状态：**0.0.2 · 开发中（未发布）**。面向 Qt 6 Widgets 的 Rust 绑定——P2 起步：自定义绘制、事件、属性动画。
+> 状态：**0.0.2 · 开发中（未发布）**。面向 Qt 6 Widgets 的 Rust 绑定——P2 已完成开发（0.0.2 未发布）：自定义绘制、事件、属性动画。
 
 > Rust-Qt 是独立的社区项目，与 Qt Group 无隶属或背书关系。Qt 是 The Qt Company Ltd. 的注册商标。
 
@@ -71,6 +71,7 @@ Qt 官方有 C++ 和 Python (PySide) 绑定；Rust 侧，官方的 **Qt Bridge f
 - 扫描到清单里的版本 → 直接编译
 - 只扫描到清单外版本 → 报错并列出检测到的 Qt 版本；确认风险后设 `RUST_QT_ALLOW_UNTESTED=1` 强制编译（会输出 `cargo:warning` 提示该版本未实测）
 - 用户自定义支持清单：`RUST_QT_SUPPORT_FILE=/path/to/qt-support.txt`（升级不覆盖，改坏自负）
+- 详细说明：[编译与 Qt 版本](https://silent-studio-cn.github.io/Rust-Qt/build-and-test/qt-version/) · [测试与验收](https://silent-studio-cn.github.io/Rust-Qt/build-and-test/testing/)
 
 ```bash
 RUST_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example theme_demo
@@ -108,23 +109,23 @@ Q 前缀的控件/槽 facade（P0）已经实现：`QWidget` / `QLabel` / `QPush
 
 完整绑定计划见 **[docs/BINDING-PLAN.md](docs/BINDING-PLAN.md)**（L1/L2/L3 分级、P0–P4 批次、工业模块）。当前状态见 **[docs/PLAN.md](docs/PLAN.md)**。
 
-### 阶段总览（当前：P2）
+### 阶段总览（当前：P2 开发完成，0.0.2 未发布）
 
 | 阶段 | 内容 | 状态 |
 |---|---|---|
 | **P0** | 地基：C++ shim / FFI / 双平台 build / Q facade + 槽 / theme | ✅ 已完成 |
 | **P1** | 常用控件、对话框、窗口壳 | ✅ 已完成（0.0.1） |
-| **P2** | 绘制 / 事件 / 动画 | ▶ 当前 |
+| **P2** | 绘制 / 事件 / 动画 | ✅ 开发完成（0.0.2 未发布） |
 | **P3** | 异步 / 线程 / 系统 | ⬜ |
 | **P4** | 工业模块 | ⬜ |
 
 - [x] P0：最小 Qt 6 Widgets C++ shim + FFI + Q facade + 闭包槽 + theme（macOS arm64 + Windows x64 已验证）
 - [x] P1：对话框、窗口壳、常用控件、文本/视图、值类型、QSettings/QShortcut（0.0.1 完成）
 - [x] API 文档站：GitHub Pages 中英双语
-- [ ] P2：绘制 / 事件 / 动画
+- [x] P2：绘制 / 事件 / 动画（0.0.2 开发完成，未发布）
 - [ ] 句柄注册表 + 安全所有权模型 / 线程感知信号
 - [ ] Linux build 说明（Ubuntu VM 待验证；计划 0.1.0 之前）
-- [ ] 自定义绘制钩子（QPainter）
+- [x] 自定义绘制钩子（QPainter）
 
 所有文档：
 

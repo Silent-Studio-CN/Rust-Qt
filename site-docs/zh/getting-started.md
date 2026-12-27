@@ -2,6 +2,8 @@
 
 > [English](/Rust-Qt/en/getting-started/) · [返回首页](index.md)
 
+> **版本说明**：本页依赖安装示例使用 crates.io 当前发布版 **0.0.1**；Qt 自动发现 / 支持清单 / 强制编译是 main（**0.0.2 开发版**）的新逻辑，见 [编译与 Qt 版本](build-and-test/qt-version.md)。
+
 ## 要求
 
 - **Rust** 1.85+（MSRV 未定）
@@ -10,8 +12,6 @@
   - Windows：Qt 6.11.2 `msvc2022_64` + MSVC（VS 18 Insiders / vcvars64）
   - Linux：include + lib 分支已写，等 Ubuntu VM 验证
 - 已有 Qt 6 SDK 的目录（`RUST_QT_DIR`）
-
-## 作为依赖
 
 ## 作为依赖
 
@@ -28,19 +28,17 @@ rust-qt = "0.0.1"
 
 源码 / 本地开发也可用 git 或 path 依赖。
 
-## 设置 Qt 路径
+## 让构建找到 Qt
 
-`build.rs` 读 `RUST_QT_DIR`（旧 `WEBTOOL_QT_DIR` 也认）：
+Qt 6 开发套件是编译前提。`build.rs` 会优先读 `RUST_QT_DIR`（也认旧 `WEBTOOL_QT_DIR` / `QTDIR`），否则自动扫描常见 Qt 安装目录，并对照已验证版本清单；只找到未验证版本时会拒绝编译并提示用 `RUST_QT_ALLOW_UNTESTED=1` 强制编译。
 
-```bash
-export RUST_QT_DIR="$HOME/Qt/6.11.2/macos"      # macOS
-# Windows: 默认 D:/Qt/6.11.2/msvc2022_64
-```
+完整规则、支持清单、强制编译开关和 Windows / macOS 步骤见 **[编译与 Qt 版本](build-and-test/qt-version.md)**。
 
-- macOS 默认：`~/Qt/6.11.2/macos`
-- Windows 默认：`D:/Qt/6.11.2/msvc2022_64`
+> crates.io 当前发布的 **0.0.1** 还没有自动发现 / 支持清单 / 强制编译逻辑，只能手动设置 `RUST_QT_DIR`。
 
 ## 构建
+
+更完整的构建要求与报错处理见 [编译与 Qt 版本](build-and-test/qt-version.md)。
 
 ```bash
 cargo build --example smoke

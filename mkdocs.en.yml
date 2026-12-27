@@ -71,6 +71,9 @@ nav:
   - Start:
       - Getting started: getting-started.md
       - Core concepts: concepts.md
+  - Build & test:
+      - Compiling and Qt versions: build-and-test/qt-version.md
+      - Testing and verification: build-and-test/testing.md
   - Guide:
       - Widgets: widgets.md
       - Layouts: layouts.md
@@ -87,3 +90,6 @@ nav:
       - Design: development/design.md
       - Generator: development/generator.md
       - Slots: development/slots.md
+  - Future:
+      - Current version: future/current.md
+      - Next update: future/next.md

@@ -6,7 +6,7 @@
 
 # Rust-Qt Plan — 2026-12-26 (status update)
 
-## Snapshot (0.0.2 · commit d176926)
+## Snapshot (0.0.2 in development · 2026-12-27)
 
 - Repo: https://github.com/Silent-Studio-CN/Rust-Qt
 - Code: src/lib.rs 700+ lines · src/facade.rs 1186 · cpp/qtshim.cpp 795
@@ -45,7 +45,7 @@
 - value types: QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings, QShortcut
 
-### P2 — Painting / events / animation — ▶ NEXT
+### P2 — Painting / events / animation — ✅ development complete (0.0.2 unreleased)
 - QPainter, QPen, QBrush, QPainterPath, QPixmap, QImage, QIcon
 - paintEvent / mouse / key / focus / resize / wheel / event filter hooks
 - QPropertyAnimation, QEasingCurve
@@ -70,6 +70,6 @@
 
 ## Next three actions
 
-1. P2: QPainter / event hooks / QPropertyAnimation
+1. Publish 0.0.2 (waiting for explicit owner approval; P2 / code review / build detection done)
 2. Linux verification (before 0.1.0)
 3. rq-gen and packaging (0.1.0)

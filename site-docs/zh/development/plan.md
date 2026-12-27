@@ -2,10 +2,10 @@
 
 > 源文件： [docs/PLAN.md](https://github.com/Silent-Studio-CN/Rust-Qt/blob/main/docs/PLAN.md)
 
-## 快照（0.0.2 · commit d176926）
+## 快照（0.0.2 开发中 · 2026-12-27）
 
 - 仓库：https://github.com/Silent-Studio-CN/Rust-Qt
-- 代码：src/lib.rs 700+ 行 · src/facade.rs 1186 · cpp/qtshim.cpp 795
+- 代码：src/lib.rs 917 行 · src/facade.rs 1399 · cpp/qtshim.cpp 957
 - 公共面：323 个自由 FFI wrapper 函数 + 342 个 facade 方法（65 个 pub struct）
 - Facade 类型：55 个 Q 前缀类型（窗口、布局、控件、对话框、菜单、值类型、QSettings、QShortcut…）
 - 信号/槽：on_clicked、on_text_edited、on_text_changed、on_toggled、on_value_changed、on_current_index_changed、on_current_changed、on_triggered、on_current_row_changed、on_cell_clicked、on_date_time_changed、on_accepted、on_rejected、on_activated
@@ -41,10 +41,12 @@
 - 值类型：QColor/QFont/QPoint/QSize/QRect/QKeySequence
 - QSettings、QShortcut
 
-### P2 — 绘制 / 事件 / 动画 — ▶ 下一阶段
-- QPainter、QPen、QBrush、QPainterPath、QPixmap、QImage、QIcon
-- paintEvent / mouse / key / focus / resize / wheel / event filter 钩子
-- QPropertyAnimation、QEasingCurve（focus underline / 按压手感）
+### P2 — 绘制 / 事件 / 动画 — ✅ 开发完成（0.0.2 未发布）
+- [x] QPainter、QPen、QBrush、QPainterPath、QPixmap、QImage、QIcon
+- [x] paintEvent / mouse / key / focus / resize / wheel / event filter 钩子
+- [x] QPropertyAnimation、QEasingCurve（focus underline / 按压手感）
+- [x] 原生 macOS 圆角无边框（ExpandedClientAreaHint）、手动拖动/缩放
+- [x] Qt 版本自动检测、qt-support.txt 支持清单、RUST_QT_ALLOW_UNTESTED 强制开关
 
 ### 横切 — rq-gen（Qt 7/8/9 就绪）
 - Qt metatypes JSON + libclang AST → model → 生成 cpp/*.inc + Rust
@@ -66,6 +68,6 @@
 
 ## 接下来三步
 
-1. P2：QPainter / event 钩子 / QPropertyAnimation
+1. 发布 0.0.2（等待项目所有者明确放行；已完成 P2 / code review / 构建检测）
 2. Linux 验证（0.1.0 之前）
 3. rq-gen 与打包 (0.1.0)

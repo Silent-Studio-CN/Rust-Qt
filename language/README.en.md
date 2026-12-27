@@ -14,7 +14,7 @@ Rust-Qt is a Rust binding for **Qt 6 Widgets**. It exists to fill a gap left by 
 
 Rust-Qt is developed in the open and is dogfooded by **WebTool 8.0** — a network diagnostics desktop tool written in Rust with a Qt Widgets interface. We built Rust-Qt because WebTool had to be written in Rust while keeping a real Qt Widgets UI and full control over every pixel. Every part of the binding is exercised by that real application: from window shell to QSS themes and background work.
 
-> Status: **0.0.2 · development (unreleased)**. Rust bindings for Qt 6 Widgets — P2 begins: custom painting, events, property animation.
+> Status: **0.0.2 · development (unreleased)**. Rust bindings for Qt 6 Widgets — P2 development complete (0.0.2 unreleased): custom painting, events, property animation.
 
 > Rust-Qt is an independent community project, not affiliated with or endorsed by Qt Group. Qt is a registered trademark of The Qt Company Ltd.
 
@@ -71,6 +71,7 @@ Qt ships official C++ and Python (PySide) bindings. On the Rust side, the offici
 - A scanned version in the list → build directly
 - Only unlisted versions found → error listing detected Qt installs; after accepting the risk set `RUST_QT_ALLOW_UNTESTED=1` to force the build (prints a `cargo:warning` that the version is untested)
 - Custom support list: `RUST_QT_SUPPORT_FILE=/path/to/qt-support.txt` (not overwritten on update; editing it is your responsibility)
+- Details: [Compiling and Qt versions](https://silent-studio-cn.github.io/Rust-Qt/en/build-and-test/qt-version/) · [Testing and verification](https://silent-studio-cn.github.io/Rust-Qt/en/build-and-test/testing/)
 
 ```bash
 RUST_QT_DIR="$HOME/Qt/6.11.2/macos" cargo run --example theme_demo
@@ -108,20 +109,20 @@ The Q-prefixed widget/slot facade (P0) is implemented: `QWidget` / `QLabel` / `Q
 
 See **[docs/BINDING-PLAN.en.md](docs/BINDING-PLAN.en.md)** for the full binding plan (L1/L2/L3 tiering, P0–P4 batches, industrial modules). Current status: **[docs/PLAN.en.md](docs/PLAN.en.md)**.
 
-### Phase overview (current: P2)
+### Phase overview (current: P2 complete in development; 0.0.2 unreleased)
 
 | Phase | Content | Status |
 |---|---|---|
 | **P0** | Foundation: C++ shim / FFI / dual-platform build / Q facade + slots / theme | ✅ DONE |
 | **P1** | Common widgets, dialogs, window shell | ✅ DONE (0.0.1) |
-| **P2** | Painting / events / animation | ▶ CURRENT |
+| **P2** | Painting / events / animation | ✅ development complete (0.0.2 unreleased) |
 | **P3** | Async / threads / system | ⬜ |
 | **P4** | Industrial modules | ⬜ |
 
 - [x] P0: minimal Qt 6 Widgets C++ shim + FFI + Q facade + closure slots + theme (verified macOS arm64 + Windows x64)
 - [x] P1: dialogs, window shell, common widgets, text/views, value types, QSettings/QShortcut (0.0.1 complete)
 - [x] Documentation site: GitHub Pages, bilingual
-- [ ] P2: painting / events / animation
+- [x] P2: painting / events / animation (0.0.2 development complete, unreleased)
 - [ ] Handle registry + safe ownership model and thread-aware signal/slot registration
 - [ ] Linux build instructions (Ubuntu VM pending; planned before 0.1.0)
 - [ ] Custom paint hooks (QPainter)

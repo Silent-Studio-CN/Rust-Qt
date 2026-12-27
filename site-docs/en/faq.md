@@ -7,6 +7,8 @@
 **Which Qt version is supported?**  
 Verified on **Qt 6.11.2** (macOS arm64 and Windows 10 x64). Qt 6.12 LTS has been released but is not in the verified matrix yet; Qt 6.8 LTS is likewise untested. Qt 6 only.
 
+On main (0.0.2 development), `build.rs` scans installed Qt versions and checks `qt-support.txt`; if it only finds an unverified version the build is refused. See [Compiling and Qt versions](build-and-test/qt-version.md).
+
 **Windows error C1189: "Qt requires a C++17 compiler … /Zc:__cplusplus"?**  
 Qt 6.11 requires `/Zc:__cplusplus` on MSVC. `build.rs` adds `/Zc:__cplusplus` and `/permissive-`; make sure you are on the recent `build.rs`.
 
@@ -18,6 +20,12 @@ Call `vcvars64.bat` first (VS 18 Insiders: `VC/Auxiliary/Build/vcvars64.bat`), s
 
 **Linux?**  
 The include/lib branch in `build.rs` is written but not yet verified (Ubuntu VM is pending).
+
+**I only have my own Qt version and `build.rs` refuses to build?**  
+On main (0.0.2) it scans standard install locations; if only unlisted versions are found it errors and lists them. After accepting the risk, set `RUST_QT_ALLOW_UNTESTED=1` to force the build (a warning is printed), or use `RUST_QT_SUPPORT_FILE` to point at your own support list. See [Compiling and Qt versions](build-and-test/qt-version.md).
+
+**Does Qt officially support Rust now?**  
+Yes, **Qt Bridge for Rust** (Technology Preview, Qt 6.10+) exists, but it is a Rust backend for Qt Quick/QML — not a full Qt API binding and it does not expose QWidget. Rust-Qt is a Qt 6 Widgets-first binding; they are complementary. See the [official blog](https://www.qt.io/blog/qt-bridges-technology-preview-rust-csharp) and [Qt Bridges docs](https://doc-snapshots.qt.io/qtbridges-dev/).
 
 ## QSS / widgets
 
