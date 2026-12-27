@@ -31,7 +31,7 @@ Rust-Qt 在开放中开发，并由 **WebTool 8.0** 吃自己的狗粮——一�
 - **qtrs** —— 社区年轻的 Qt6 Widgets 绑定（builder 风格 API）；一个相关实验
 - **qt_widgets / rust-qt-binding-generator** —— Qt5 时代，已经死了
 
-Qt 官方有 C++ 和 Python (PySide) 绑定——没有官方 Rust 绑定。这里仍有 **Qt 6 Widgets-first**、支持 QSS、围绕 Qt 信号/槽模型构建的 Rust 绑定的空档。Rust-Qt 就是那个项目。
+Qt 官方有 C++ 和 Python (PySide) 绑定；Rust 侧，官方的 **Qt Bridge for Rust** 目前提供的是 Qt Quick/QML 后端的 **Technology Preview**（Qt 6.10+，[官方博客](https://www.qt.io/blog/qt-bridges-technology-preview-rust-csharp)），它不是完整 Qt API 绑定，也不暴露 QWidget。这里仍有 **Qt 6 Widgets-first**、支持 QSS、围绕 Qt 信号/槽模型构建的 Rust 绑定的空档。Rust-Qt 就是那个项目。
 
 ## 原则
 

@@ -31,7 +31,7 @@ The mature Rust/Qt projects are QML-first:
 - **qtrs** — a young Qt6 Widgets binding by the community (builder-style API); a related experiment
 - **qt_widgets / rust-qt-binding-generator** — Qt5 era, effectively dead
 
-Qt itself ships official C++ and Python (PySide) bindings — no official Rust binding. There is still a gap for a **Qt 6 Widgets-first**, QSS-aware Rust binding built around Qt's signal/slot model. Rust-Qt is that project.
+Qt ships official C++ and Python (PySide) bindings. On the Rust side, the official **Qt Bridge for Rust** currently offers a Technology Preview for Qt Quick/QML backends (Qt 6.10+; [official blog](https://www.qt.io/blog/qt-bridges-technology-preview-rust-csharp)); it is not a full Qt API binding and does not expose QWidget. There is still a gap for a **Qt 6 Widgets-first**, QSS-aware Rust binding built around Qt's signal/slot model. Rust-Qt is that project.
 
 ## Principles
 
